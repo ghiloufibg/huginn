@@ -12,5 +12,5 @@
                                                                                                                         
                                                                                                                         
                                                                                                                         
- USAGE   containers all (sidecars included)  ·  sort memory                                                             
- enter expand  L logs  p detail  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? help            
+ USAGE   containers all (sidecars included)  ·  sort memory  ·  view numbers                                            
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? help    

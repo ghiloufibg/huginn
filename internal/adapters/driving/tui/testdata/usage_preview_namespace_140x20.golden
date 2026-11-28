@@ -16,5 +16,5 @@
  use 14.2 cpu / 38Gi  ·  requests 20.0 cpu / 41Gi  ·  limits 29.5 cpu / 49Gi                                                                
  31 of 31 pods report                                                                                                                       
  Averages over the metrics window: peaks between samples are not shown.                                                                     
- USAGE   sampled 12s ago · 1m window  ·  containers all (sidecars included)  ·  sort memory                                                 
- enter expand  L logs  p detail  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? help                                
+ USAGE   sampled 12s ago · 1m window  ·  containers all (sidecars included)  ·  sort memory  ·  view numbers                                
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? help                        

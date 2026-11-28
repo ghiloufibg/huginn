@@ -123,11 +123,18 @@ func usagePaymentPods() []domain.PodDetail {
 	return []domain.PodDetail{pod("payment-service-7c9f-x2", 2, 1950*mi, true), pod("payment-service-7c9f-k8", 0, 1600*mi, false)}
 }
 
+// openUsage opens the usage screen on the table of numbers; the graphic view
+// has its own tests (usagegraphic_test.go).
 func openUsage(t testing.TB, repo string) (*Model, *usageScreen, *fakeUsage) {
+	return openUsageView(t, repo, true)
+}
+
+func openUsageView(t testing.TB, repo string, numbers bool) (*Model, *usageScreen, *fakeUsage) {
 	t.Helper()
 	m, fc := newTestModel(t, 1, "")
 	fu := &fakeUsage{}
 	m.opts.Usage = fu
+	m.opts.UsageNumbers = numbers
 	_ = fc
 	snapshot(m, ports.CatalogSnapshot{Env: "rec", Synced: true, Services: []domain.ServiceSummary{{Repo: "payment-service"}, {Repo: "ledger-writer"}}})
 	_ = repo

@@ -41,6 +41,9 @@ type Options struct {
 	// UsageThresholds are the percentages of a limit shown as warning and
 	// critical on the usage screen; zero: 80 and 95.
 	UsageThresholds domain.Thresholds
+	// UsageNumbers opens the usage screen on the table of numbers instead
+	// of the graphic view.
+	UsageNumbers bool
 	// Sessions opens log sessions.
 	Sessions ports.LogSession
 	// Layouts draw entries, by the name of the format that decoded them;

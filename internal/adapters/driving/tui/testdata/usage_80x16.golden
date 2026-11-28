@@ -13,4 +13,4 @@
                                                                                 
  Averages over the metrics window: peaks between samples are not shown.         
  USAGE   sampled 12s ago · 1m window  ·  containers all (sidecars included)  ·… 
- enter expand  L logs  p detail  / filter  s sort  A containers  ? help         
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers  ? help 

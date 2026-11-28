@@ -34,7 +34,7 @@ func helpActions(s screen) (string, []Action) {
 	case *servicesScreen:
 		return "Services", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActKafka, ActUsage, ActFilter, ActSort, ActPreview, ActRefresh}
 	case *usageScreen:
-		return "Usage", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActUsageLogs, ActPause, ActPanLeft, ActPanRight, ActPreview, ActFilter, ActSort, ActAllContainers, ActRefresh}
+		return "Usage", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActUsageLogs, ActUsageView, ActPause, ActPanLeft, ActPanRight, ActPreview, ActFilter, ActSort, ActAllContainers, ActRefresh}
 	case *kafkaTopicsScreen:
 		return "Kafka topics", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActRefresh}
 	case *kafkaRecordsScreen:
@@ -81,6 +81,9 @@ func newHelpScreen(m *Model, from screen) *helpScreen {
 			helpLine{keys: "partition=<n>", desc: "records of partition n"},
 			helpLine{keys: "header.<name>=<text>", desc: "a header contains text"},
 			helpLine{keys: "<text>", desc: "key, value or a header contains text (upper case: exact case)"})
+	}
+	if u, ok := from.(*usageScreen); ok {
+		h.lines = append(h.lines, usageGlossary(m, u.thresholds(m))...)
 	}
 	if l, ok := from.(*logsScreen); ok {
 		h.lines = append(h.lines, l.mutedHelp(m)...)

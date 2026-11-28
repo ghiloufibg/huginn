@@ -117,6 +117,14 @@
             }
           },
           "type": "object"
+        },
+        "view": {
+          "description": "How the usage screen opens: graphic (a bar per resource scaled to the limit, a tick at the request, and the state of each service) or numbers (the table of percentages). Key v switches during a session. Default graphic.",
+          "enum": [
+            "graphic",
+            "numbers"
+          ],
+          "type": "string"
         }
       },
       "type": "object"

@@ -23,6 +23,10 @@ type column struct {
 type cell struct {
 	text  string
 	style lipgloss.Style
+	// styled is text drawn with several styles (a bar): it has the same
+	// visible width as text, and is used only on rows that are not selected
+	// (the selected row ignores cell colors, so it draws text).
+	styled string
 }
 
 // table renders rows of cells in a fixed-height viewport. Only visible
@@ -170,12 +174,22 @@ func (t *table) line(cells []cell, widths []int, w int, sel *lipgloss.Style) str
 			text = ansi.Truncate(text, widths[i], "…")
 		}
 		pad := strings.Repeat(" ", max(widths[i]-textWidth(text), 0))
-		if t.cols[i].right {
-			text = pad + text
-		} else {
-			text += pad
+		// A cell drawn with several styles keeps them, unless it was cut or
+		// the row is selected (then text is drawn, in the row's style).
+		body := text
+		if c.styled != "" && sel == nil && text == c.text {
+			body = c.styled
 		}
-		if sel == nil {
+		if t.cols[i].right {
+			text, body = pad+text, pad+body
+		} else {
+			text, body = text+pad, body+pad
+		}
+		switch {
+		case sel != nil:
+		case body != text:
+			text = body
+		default:
 			text = c.style.Render(text)
 		}
 		b.WriteString(text)

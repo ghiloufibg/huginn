@@ -89,6 +89,7 @@ var actions = map[Action]actionInfo{
 	ActKafka:         {"Services", "Kafka topics of the service, read only (services marked K)"},
 	ActUsage:         {"Services", "resource usage (CPU, memory) per namespace and service"},
 	ActUsageLogs:     {"Services", "usage screen: logs of the service under the cursor"},
+	ActUsageView:     {"Services", "usage screen: graphic bars (use against the limit, tick at the request) or the table of numbers"},
 	ActIsolation:     {"Time and stream", "Kafka isolation: every record, or committed records only"},
 	ActRawRecords:    {"Time and stream", "Kafka records decoded with the Schema Registry, or as their bytes (reads again)"},
 }

@@ -729,3 +729,14 @@ Status: accepted, pending the real-GitLab check.
 - **Not done.** No per-environment variant, no match on repository or image (the owner asked for names only), and no demo workload (it would change the demo's totals and goldens).
 
 Status: accepted.
+
+## D-080 The usage screen draws bars and the state of each service
+
+- **Choice.** The usage screen opens on a graphic view (`ui.yaml` `usage.view`, key `v` to switch, the numbers stay): one bar per resource scaled to the **limit**, a `│` at the **request**, the fill coloured by the existing thresholds, and a STATE column read from the services snapshot, so a crash-looping service no longer looks like any other row. A summary of the namespace under the cursor sits above the table, the detail panel draws each resource against its request and its limit, and `?` opens a glossary.
+- **Why the limit.** It is the cap that kills or throttles, so the right edge means danger. A bar against the request would sit full for every service that bursts, and a bar against the limit alone would look empty for most; the tick shows the reservation, so neither is lost. One scale means no toggle.
+- **Honest bars.** No limit gives a dim open bar (`▸`, `no lim`); no sample gives an empty bar and a dash. Every bar is followed by its number, so colour is never the only carrier.
+- **Rendering.** `bar` is a pure function (`usagebar.go`). A table cell may carry a `styled` variant; the selected row and a cut cell draw the plain text, since a selected row ignores cell colours and a cut could split an escape. The summary needs 20 screen rows, the long detail panel 22; below 100 columns the numbers are shown (the design said 80: the STATE column and two bars do not fit below 100).
+- **Not done.** No per-namespace state (a service has one status in the catalog), no history chart beyond the existing TREND sparkline, no sort by state.
+- **Not verified on a real cluster.** The look in each of the four themes and in a terminal without Unicode block elements.
+
+Status: accepted.

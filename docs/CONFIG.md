@@ -248,11 +248,14 @@ log_columns: [time, level, logger]
 | `usage.enabled` | bool | `true` | `false` removes the usage screen and its key; nothing is read from the Metrics API. |
 | `usage.refresh` | duration | `15s` | How often the metrics are read while the usage screen is open. At least `5s`. |
 | `usage.history` | duration | `15m` | How far back the TREND column reaches. Kept in memory while the screen is open; `0s` keeps none. |
+| `usage.view` | `graphic`, `numbers` | `graphic` | How the screen opens. `graphic`: a bar per resource, the state of each service and a summary of the namespace; `numbers`: the table of percentages. The key `v` switches during a session; a terminal narrower than 100 columns always shows the numbers. |
 | `usage.thresholds.warn` / `.crit` | int | `80` / `95` | Percentage of a limit from which a value is shown as a warning / as critical. `1` to `100`, `warn` below `crit`. |
 
 ### The usage screen (`u`)
 
 `u` on the services screen shows CPU and memory per namespace and per service (the rows of the services screen), from the Kubernetes Metrics API (`metrics.k8s.io`, served by metrics-server, which GKE installs by default). Open a service with `enter` to see its pods, and a pod to see its containers; `L` opens the logs of the service, `p` a detail panel, `A` switches between all containers (sidecars included, the default) and application containers only (the same `containers.yaml` rules as the logs), `s` sorts, `/` filters.
+
+**Two views, `v` switches.** The **graphic view** (the default) shows, for each row, its **state** (`● Healthy`, `▲ Progressing`, `✖ CrashLoopBackOff`: the status the services screen shows) and one bar per resource. A bar is scaled to the **limit**, the cap that kills (memory) or slows down (CPU) a container: the fill is the use, a `│` marks the **request** (what Kubernetes reserves), and the number after it is the use as a share of the limit. Green below `usage.thresholds.warn`, yellow from it, red from `crit`; the number is always printed, so colour only adds to it. A service without a limit has a dim bar that ends in `▸` and reads `no lim`. Above the table, a summary draws the namespace under the cursor (its pods by state and its CPU and memory); `p` opens a panel with each resource against its request and its limit, and says in words what stands out. `?` opens a glossary of these words and symbols. The **numbers view** is the table of percentages described below, unchanged. The graphic view needs 100 columns; below that the numbers are shown.
 
 How to read it:
 

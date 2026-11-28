@@ -170,6 +170,7 @@ type Usage struct {
 	Refresh    string          `yaml:"refresh" doc:"How often the metrics are read while the usage screen is open, a Go duration of at least 5s, e.g. 30s. One read per namespace each time. Default 15s."`
 	History    string          `yaml:"history" doc:"How far back the TREND column reaches, a Go duration kept in memory only while the screen is open, e.g. 30m; 0s keeps none (no TREND). Default 15m."`
 	Thresholds UsageThresholds `yaml:"thresholds" doc:"Where a share of a limit is shown as a warning and as critical."`
+	View       string          `yaml:"view" doc:"How the usage screen opens: graphic (a bar per resource scaled to the limit, a tick at the request, and the state of each service) or numbers (the table of percentages). Key v switches during a session. Default graphic." enum:"graphic,numbers"`
 }
 
 // UsageThresholds are percentages of a limit.

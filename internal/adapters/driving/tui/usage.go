@@ -86,6 +86,12 @@ type usageScreen struct {
 	preview   bool
 	selected  string
 	height    int
+	// graphic is the view chosen (key v); the graphic view is drawn only
+	// where it fits (graphicMinWidth), else the numbers are.
+	graphic bool
+	// states are the statuses of the services, read from the catalog snapshot
+	// at each frame, for the STATE column.
+	states map[string]domain.ServiceStatus
 }
 
 type (
@@ -107,19 +113,25 @@ type (
 func newUsageScreen(m *Model, focus string) *usageScreen {
 	return &usageScreen{
 		focus: focus, mode: domain.ContainersAll, collapsed: map[string]bool{}, expanded: map[string]bool{},
-		tbl: table{cols: []column{
-			{title: "NAMESPACE / SERVICE", width: 19, flex: true},
-			{title: "PODS", width: 5, right: true},
-			{title: "CPU", width: 6, right: true},
-			{title: "%REQ", width: 5, right: true, drop: 2},
-			{title: "%LIM", width: 5, right: true},
-			{title: "MEMORY", width: 7, right: true},
-			{title: "%REQ", width: 5, right: true, drop: 2},
-			{title: "%LIM", width: 5, right: true},
-			{title: "PEAK POD", width: 8, drop: 3},
-			{title: "TREND", width: trendWidth, drop: 1},
-			{title: "NOTE", width: 20, fill: true, drop: 4},
-		}},
+		graphic: !m.opts.UsageNumbers,
+		tbl:     table{cols: numberColumns()},
+	}
+}
+
+// numberColumns are the columns of the table of numbers.
+func numberColumns() []column {
+	return []column{
+		{title: "NAMESPACE / SERVICE", width: 19, flex: true},
+		{title: "PODS", width: 5, right: true},
+		{title: "CPU", width: 6, right: true},
+		{title: "%REQ", width: 5, right: true, drop: 2},
+		{title: "%LIM", width: 5, right: true},
+		{title: "MEMORY", width: 7, right: true},
+		{title: "%REQ", width: 5, right: true, drop: 2},
+		{title: "%LIM", width: 5, right: true},
+		{title: "PEAK POD", width: 8, drop: 3},
+		{title: "TREND", width: trendWidth, drop: 1},
+		{title: "NOTE", width: 20, fill: true, drop: 4},
 	}
 }
 
@@ -283,6 +295,9 @@ func (s *usageScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		}
 	case keys.Is(key, ActPreview):
 		s.preview = !s.preview
+	case keys.Is(key, ActUsageView):
+		s.graphic = !s.graphic
+		m.flash("usage: " + s.viewLabel())
 	case keys.Is(key, ActFilter):
 		s.editing = true
 	case keys.Is(key, ActSort):
@@ -306,6 +321,22 @@ func (s *usageScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		return false, nil
 	}
 	return true, nil
+}
+
+// helpWord is what the help key says on the key bar: on the graphic view the
+// help opens with the glossary of its bars and symbols.
+func (s *usageScreen) helpWord() string {
+	if s.graphic {
+		return "what do these mean"
+	}
+	return "help"
+}
+
+func (s *usageScreen) viewLabel() string {
+	if s.graphic {
+		return "graphic"
+	}
+	return "numbers"
 }
 
 func (s *usageScreen) containersLabel() string {
@@ -469,29 +500,59 @@ func (s *usageScreen) view(m *Model, w, h int) string {
 		return s.tbl.render(0, nil, 0, w, 1, t) + "\n" + centered(t.Dim.Render(msg), w, h-1)
 	}
 	th := s.thresholds(m)
+	graphic := s.graphic && w >= graphicMinWidth
+	s.tbl.cols = numberColumns()
+	var band []string
+	if graphic {
+		s.tbl.cols = graphicColumns()
+		s.readStates(m)
+		if h >= graphicBandRows {
+			band = s.band(m, th, w)
+			h -= len(band)
+		}
+	}
 	flex := 0
 	for _, r := range s.rows {
 		flex = max(flex, textWidth(usageName(r)))
 	}
 	get := func(i int) []cell { return s.cells(s.rows[i], t, th) }
-	if h < 6 {
-		return s.tbl.render(len(s.rows), get, flex, w, h, t)
+	if graphic {
+		get = func(i int) []cell { return s.graphicCells(s.rows[i], t, th) }
 	}
 	foot := " " + t.Dim.Render(usageFootnote)
-	if s.preview && h >= 12 && s.tbl.cursor < len(s.rows) {
+	if graphic {
+		foot = " " + t.Dim.Render(ansi.Truncate(usageLegend(th), w-2, "…"))
+	}
+	var body string
+	switch {
+	case h < 6:
+		body = s.tbl.render(len(s.rows), get, flex, w, h, t)
+	case s.preview && h >= 12 && s.tbl.cursor < len(s.rows):
 		panel := s.previewLines(m, s.rows[s.tbl.cursor], th)
-		panel = panel[:min(len(panel), 4)]
+		keep := 4
+		if graphic && h >= graphicDetailRows {
+			panel, keep = s.detailLines(m, s.rows[s.tbl.cursor], th, w), 9
+		}
+		panel = panel[:min(len(panel), keep)]
 		s.height = h - len(panel) - 2
 		var b strings.Builder
 		b.WriteString(s.tbl.render(len(s.rows), get, flex, w, h-len(panel)-2, t))
-		b.WriteString("\n" + t.Dim.Render(strings.Repeat("─", w)))
+		b.WriteString(sep + t.Dim.Render(strings.Repeat("─", w)))
 		for _, l := range panel {
-			b.WriteString("\n " + ansi.Truncate(l, w-2, "…"))
+			b.WriteString(sep + " " + ansi.Truncate(l, w-2, "…"))
 		}
-		return b.String() + "\n" + foot
+		body = b.String() + sep + foot
+	default:
+		body = s.tbl.render(len(s.rows), get, flex, w, h-1, t) + sep + foot
 	}
-	return s.tbl.render(len(s.rows), get, flex, w, h-1, t) + "\n" + foot
+	if len(band) == 0 {
+		return body
+	}
+	return strings.Join(band, sep) + sep + body
 }
+
+// sep separates the lines of a view.
+const sep = "\n"
 
 // usageFix says what to do about a usage error.
 func usageFix(t *Theme, err error) string {
@@ -743,7 +804,7 @@ func (s *usageScreen) statusLeft(m *Model) string {
 		}
 		parts = append(parts, bar.Render(sampled))
 	}
-	parts = append(parts, bar.Render("containers "+s.containersLabel()), bar.Render("sort "+s.sort.String()))
+	parts = append(parts, bar.Render("containers "+s.containersLabel()), bar.Render("sort "+s.sort.String()), bar.Render("view "+s.viewLabel()))
 	if f := s.filter.String(); f != "" {
 		parts = append(parts, bar.Render("filter "+f))
 	}
@@ -755,8 +816,8 @@ func (s *usageScreen) hints(m *Model) []hint {
 		return []hint{{"enter", "keep"}, {"esc", "clear"}, {"ctrl+u", "erase"}}
 	}
 	return []hint{
-		m.h(ActOpen, "expand"), m.h(ActUsageLogs, "logs"), m.h(ActPreview, "detail"), m.h(ActFilter, "filter"), m.h(ActSort, "sort"), m.h(ActAllContainers, "containers"),
-		m.h(ActRefresh, "reload"), m.h(ActKeyBar, "keys"), m.h(ActBack, "back"), m.h(ActQuit, "quit"), m.h(ActHelp, "help"),
+		m.h(ActOpen, "expand"), m.h(ActUsageLogs, "logs"), m.h(ActPreview, "detail"), m.h(ActUsageView, "view"), m.h(ActFilter, "filter"), m.h(ActSort, "sort"), m.h(ActAllContainers, "containers"),
+		m.h(ActRefresh, "reload"), m.h(ActKeyBar, "keys"), m.h(ActBack, "back"), m.h(ActQuit, "quit"), m.h(ActHelp, s.helpWord()),
 	}
 }
 
