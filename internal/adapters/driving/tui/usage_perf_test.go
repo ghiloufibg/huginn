@@ -50,6 +50,20 @@ func bigUsage(b testing.TB, n, ns int) (*Model, *usageScreen) {
 	return m, s
 }
 
+// bigGraphic is bigUsage on the graphic view, with the state of every service
+// in the services snapshot.
+func bigGraphic(b testing.TB, n, ns int) (*Model, *usageScreen) {
+	b.Helper()
+	m, s, _ := openUsageView(b, "", false)
+	m.snap.Services = nil
+	for j := range n {
+		m.snap.Services = append(m.snap.Services, domain.ServiceSummary{Repo: fmt.Sprintf("svc-%04d", j), Status: domain.ServiceStatus(j % 3)})
+	}
+	feedUsage(m, s, bigUsageSnapshot(n, ns, 0))
+	render(m, 200, 60)
+	return m, s
+}
+
 // BenchmarkUsageRebuild is the rows computed from one snapshot (sort, filter,
 // folds), without drawing.
 func BenchmarkUsageRebuild(b *testing.B) {
@@ -74,6 +88,49 @@ func BenchmarkUsageFrame(b *testing.B) {
 				_ = m.View()
 			}
 		})
+	}
+}
+
+// BenchmarkUsageGraphicFrame is one frame of the graphic view, which draws a
+// summary, a state and two bars per visible row.
+func BenchmarkUsageGraphicFrame(b *testing.B) {
+	for _, n := range []int{50, 500, 2000} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			m, _ := bigGraphic(b, n, 10)
+			b.ReportAllocs()
+			for b.Loop() {
+				_ = m.View()
+			}
+		})
+	}
+}
+
+// BenchmarkUsageGraphicSnapshotAndFrame is BenchmarkUsageSnapshotAndFrame on
+// the graphic view.
+func BenchmarkUsageGraphicSnapshotAndFrame(b *testing.B) {
+	for _, n := range []int{50, 500, 2000} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			m, s := bigGraphic(b, n, 10)
+			snaps := []ports.UsageSnapshot{bigUsageSnapshot(n, 10, 1), bigUsageSnapshot(n, 10, 2)}
+			b.ReportAllocs()
+			i := 0
+			for b.Loop() {
+				feedUsage(m, s, snaps[i%2])
+				_ = m.View()
+				i++
+			}
+		})
+	}
+}
+
+// BenchmarkBar is one bar.
+func BenchmarkBar(b *testing.B) {
+	th := domain.Thresholds{Warn: 80, Crit: 95}
+	theme := &Theme{}
+	spec := barSpec{Use: 700, Request: 500, Limit: 1000, Reporting: true}
+	b.ReportAllocs()
+	for b.Loop() {
+		_, _ = bar(theme, th, spec, usageBarWidth)
 	}
 }
 

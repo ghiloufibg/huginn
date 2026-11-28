@@ -21,6 +21,8 @@ const (
 	barOpen  = '▸' // the end of a bar without a limit
 	// barPctWidth is the width of the number after a bar: "100%", "no lim".
 	barPctWidth = 6
+	// barCacheMax bounds the drawn bars kept (a screen shows about a hundred).
+	barCacheMax = 2048
 )
 
 var barEighths = [...]rune{' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉'}
@@ -36,46 +38,101 @@ type barSpec struct {
 	Plain bool
 }
 
-// bar draws spec in width cells and returns the same bar without styles
-// (what the selected row shows) and styled, and the number that follows it.
-// A bar always has the same visible width: width cells, a space and the
-// number right-aligned on barPctWidth cells.
-func bar(t *Theme, th domain.Thresholds, spec barSpec, width int) (plain, styled string) {
+// barKind is the colour of a bar's fill.
+type barKind uint8
+
+const (
+	barOK barKind = iota
+	barWarn
+	barCrit
+	barDim
+)
+
+// barDraw is a bar before its colours: the cells, how many hold fill, the
+// colour of the fill and the number after the bar.
+type barDraw struct {
+	cells  []rune
+	filled int
+	kind   barKind
+	text   string
+}
+
+// plain is the bar as text, without styles (what the selected row shows).
+func (d barDraw) plain() string {
+	return string(d.cells) + " " + fmt.Sprintf("%*s", barPctWidth, d.text)
+}
+
+// drawBar lays spec out in width cells. A bar always has the same visible
+// width: width cells, a space and the number right-aligned on barPctWidth.
+func drawBar(th domain.Thresholds, spec barSpec, width int) barDraw {
 	width = max(width, 3)
-	cells := make([]rune, width)
-	for i := range cells {
-		cells[i] = barEmpty
+	d := barDraw{cells: make([]rune, width), text: "—"}
+	for i := range d.cells {
+		d.cells[i] = barEmpty
 	}
-	fillStyle := t.Ok
-	fillCells, text := 0, "—"
 	switch {
 	case !spec.Reporting:
 		// An empty bar and a dash: nothing was measured.
 	case spec.Limit > 0:
-		frac := math.Min(float64(spec.Use)/float64(spec.Limit), 1)
-		fillCells = drawFill(cells, frac)
+		d.filled = drawFill(d.cells, math.Min(float64(spec.Use)/float64(spec.Limit), 1))
 		p, _ := domain.Pct(spec.Use, spec.Limit)
-		text = fmt.Sprintf("%.0f%%", p)
+		d.text = fmt.Sprintf("%.0f%%", p)
 		if !spec.Plain {
-			fillStyle = sevStyle(t, th, p)
-			if th.Severity(p) == domain.SeverityOK {
-				fillStyle = t.Ok
+			switch th.Severity(p) {
+			case domain.SeverityCrit:
+				d.kind = barCrit
+			case domain.SeverityWarn:
+				d.kind = barWarn
 			}
 		}
 		if spec.Request > 0 {
 			tick := min(int(math.Round(float64(spec.Request)/float64(spec.Limit)*float64(width))), width) - 1
-			cells[max(tick, 0)] = barTick
+			d.cells[max(tick, 0)] = barTick
 		}
 	default:
 		// No limit: there is no cap to scale to. The bar is dim, scaled to the
 		// request when there is one, and ends open.
-		cells[width-1] = barOpen
-		fillStyle, text = t.Dim, "no lim"
+		d.cells[width-1] = barOpen
+		d.kind, d.text = barDim, "no lim"
 		if spec.Request > 0 {
-			drawFill(cells[:width-1], math.Min(float64(spec.Use)/float64(spec.Request), 1))
+			d.filled = drawFill(d.cells[:width-1], math.Min(float64(spec.Use)/float64(spec.Request), 1))
 		}
 	}
-	return composeBar(t, cells, fillCells, fillStyle, text, width)
+	return d
+}
+
+// bar draws spec in width cells and returns the same bar without styles and
+// styled.
+func bar(t *Theme, th domain.Thresholds, spec barSpec, width int) (plain, styled string) {
+	d := drawBar(th, spec, width)
+	return d.plain(), d.styled(t)
+}
+
+// barCache keeps the styled bars drawn: a frame draws the same visible rows
+// again and again (every key press, every tick), while a bar changes only
+// with a snapshot. Styling is the costly part of drawing one.
+type barCache map[barKey]string
+
+type barKey struct {
+	plain string
+	kind  barKind
+	theme string
+}
+
+// bar is the cached bar() of the usage screen.
+func (c *barCache) bar(t *Theme, th domain.Thresholds, spec barSpec, width int) (plain, styled string) {
+	d := drawBar(th, spec, width)
+	plain = d.plain()
+	k := barKey{plain, d.kind, t.Name}
+	if s, ok := (*c)[k]; ok {
+		return plain, s
+	}
+	if *c == nil || len(*c) >= barCacheMax {
+		*c = barCache{}
+	}
+	styled = d.styled(t)
+	(*c)[k] = styled
+	return plain, styled
 }
 
 // drawFill paints frac of cells with blocks, in eighths of a cell, and
@@ -94,25 +151,49 @@ func drawFill(cells []rune, frac float64) int {
 	return n
 }
 
-func composeBar(t *Theme, cells []rune, filled int, fill lipgloss.Style, text string, width int) (plain, styled string) {
-	plain = string(cells) + " " + fmt.Sprintf("%*s", barPctWidth, text)
+// fillStyle is the style of the fill of kind k.
+func (t *Theme) fillStyle(k barKind) lipgloss.Style {
+	switch k {
+	case barWarn:
+		return t.Warn
+	case barCrit:
+		return t.Bad
+	case barDim:
+		return t.Dim
+	}
+	return t.Ok
+}
+
+// styled draws the bar with its colours: the cells come in runs of one
+// style (a fill, then the rest), one Render per run, not per cell.
+func (d barDraw) styled(t *Theme) string {
+	fill := t.fillStyle(d.kind)
+	num := fmt.Sprintf("%*s", barPctWidth, d.text)
 	var b strings.Builder
-	for i, r := range cells {
-		switch {
-		case r == barTick && i < filled:
-			b.WriteString(fill.Render(string(r)))
-		case r == barTick, r == barEmpty, r == barOpen:
-			b.WriteString(t.Dim.Render(string(r)))
-		case i < filled:
-			b.WriteString(fill.Render(string(r)))
-		default:
-			b.WriteString(t.Dim.Render(string(r)))
+	runStart, runFill := 0, d.filled > 0
+	flush := func(end int) {
+		if end <= runStart {
+			return
+		}
+		st := t.Dim
+		if runFill {
+			st = fill
+		}
+		b.WriteString(st.Render(string(d.cells[runStart:end])))
+		runStart = end
+	}
+	for i, r := range d.cells {
+		inFill := i < d.filled && r != barEmpty && r != barOpen
+		if inFill != runFill {
+			flush(i)
+			runFill = inFill
 		}
 	}
+	flush(len(d.cells))
 	numStyle := t.Dim
-	if filled > 0 && fill.GetBold() {
+	if d.filled > 0 && fill.GetBold() {
 		numStyle = fill
 	}
-	b.WriteString(" " + numStyle.Render(fmt.Sprintf("%*s", barPctWidth, text)))
-	return plain, b.String()
+	b.WriteString(" " + numStyle.Render(num))
+	return b.String()
 }

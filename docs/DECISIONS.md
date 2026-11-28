@@ -738,5 +738,6 @@ Status: accepted.
 - **Rendering.** `bar` is a pure function (`usagebar.go`). A table cell may carry a `styled` variant; the selected row and a cut cell draw the plain text, since a selected row ignores cell colours and a cut could split an escape. The summary needs 20 screen rows, the long detail panel 22; below 100 columns the numbers are shown (the design said 80: the STATE column and two bars do not fit below 100).
 - **Not done.** No per-namespace state (a service has one status in the catalog), no history chart beyond the existing TREND sparkline, no sort by state.
 - **Not verified on a real cluster.** The look in each of the four themes and in a terminal without Unicode block elements.
+- **Cost, measured (M23 review).** A frame of the graphic view draws the same rows as the numbers view and costs about the same (500 services: about 3 ms and 4 500 allocations, against 11 000 before): styling a bar is the costly part, so a bar is styled once per run of one style and kept in a bounded cache (2 048) that frames reuse; the states, the pod counts and the width of a line are computed once per snapshot or by arithmetic instead of at each frame. `hide_workloads` copies the pods only when one is hidden, so a cluster with nothing to hide pays the pattern match and no allocation.
 
 Status: accepted.

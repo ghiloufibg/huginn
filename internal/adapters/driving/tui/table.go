@@ -27,6 +27,9 @@ type cell struct {
 	// visible width as text, and is used only on rows that are not selected
 	// (the selected row ignores cell colors, so it draws text).
 	styled string
+	// width is the visible width of text when the producer knows it (a bar
+	// is all non-ASCII, which textWidth measures slowly); 0 means measure.
+	width int
 }
 
 // table renders rows of cells in a fixed-height viewport. Only visible
@@ -161,19 +164,28 @@ func (t *table) line(cells []cell, widths []int, w int, sel *lipgloss.Style) str
 	var b strings.Builder
 	b.WriteString(" ")
 	first := true
+	// lw is the width of the line, known without measuring it: every cell is
+	// cut or padded to exactly its column.
+	lw := 1
 	for i, c := range cells {
 		if widths[i] == 0 {
 			continue
 		}
 		if !first {
 			b.WriteString(strings.Repeat(" ", colGap))
+			lw += colGap
 		}
 		first = false
-		text := c.text
-		if textWidth(text) > widths[i] {
-			text = ansi.Truncate(text, widths[i], "…")
+		lw += widths[i]
+		text, tw := c.text, c.width
+		if tw == 0 {
+			tw = textWidth(text)
 		}
-		pad := strings.Repeat(" ", max(widths[i]-textWidth(text), 0))
+		if tw > widths[i] {
+			text = ansi.Truncate(text, widths[i], "…")
+			tw = textWidth(text)
+		}
+		pad := strings.Repeat(" ", max(widths[i]-tw, 0))
 		// A cell drawn with several styles keeps them, unless it was cut or
 		// the row is selected (then text is drawn, in the row's style).
 		body := text
@@ -195,10 +207,11 @@ func (t *table) line(cells []cell, widths []int, w int, sel *lipgloss.Style) str
 		b.WriteString(text)
 	}
 	out := b.String()
-	if lw := textWidth(out); lw > w {
+	if lw > w {
 		out = ansi.Truncate(out, w, "")
+		lw = w
 	}
-	out += strings.Repeat(" ", max(w-textWidth(out), 0))
+	out += strings.Repeat(" ", max(w-lw, 0))
 	if sel != nil {
 		return sel.Render(out)
 	}

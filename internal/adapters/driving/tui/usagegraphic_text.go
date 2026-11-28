@@ -47,6 +47,16 @@ func stateCounts(ns domain.NamespaceUsage) (healthy, starting, failing int) {
 	return healthy, starting, failing
 }
 
+// podStates is stateCounts of ns, computed once per usage snapshot.
+func (s *usageScreen) podStates(ns domain.NamespaceUsage) (healthy, starting, failing int) {
+	c := &s.counts
+	if c.snap != s.snap || c.ns != ns.Name {
+		c.healthy, c.starting, c.failing = stateCounts(ns)
+		c.snap, c.ns = s.snap, ns.Name
+	}
+	return c.healthy, c.starting, c.failing
+}
+
 // band is the summary above the table: the namespace under the cursor, its
 // pods by state, and its CPU and memory as bars. It always has graphicBand
 // lines, so the table does not jump when the cursor changes namespace.
@@ -64,7 +74,7 @@ func (s *usageScreen) band(m *Model, th domain.Thresholds, w int) []string {
 	if ns.Err != nil {
 		return []string{" " + t.Bold.Render(ns.Name) + "  " + t.Warn.Render(usageErrNote(ns.Err)), "", "", rule}
 	}
-	healthy, starting, failing := stateCounts(ns)
+	healthy, starting, failing := s.podStates(ns)
 	counts := []string{
 		t.Ok.Render(fmt.Sprintf("● %d healthy", healthy)),
 		t.Info.Render(fmt.Sprintf("▲ %d starting", starting)),

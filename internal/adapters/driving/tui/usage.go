@@ -91,7 +91,21 @@ type usageScreen struct {
 	graphic bool
 	// states are the statuses of the services, read from the catalog snapshot
 	// at each frame, for the STATE column.
-	states map[string]domain.ServiceStatus
+	states    map[string]domain.ServiceStatus
+	statesFor *ports.CatalogSnapshot // the snapshot states was read from
+	// counts are the pods of the namespace under the cursor by state, kept
+	// for the usage snapshot and the namespace they were counted for.
+	counts countsMemo
+	// bars keeps the bars drawn, which frames draw again.
+	bars barCache
+}
+
+// countsMemo is stateCounts of one namespace of one usage snapshot: it
+// changes only with the snapshot, while the summary is drawn at every frame.
+type countsMemo struct {
+	snap                       *ports.UsageSnapshot
+	ns                         string
+	healthy, starting, failing int
 }
 
 type (

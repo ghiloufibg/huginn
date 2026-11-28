@@ -223,7 +223,15 @@ func TestCatalogUnknownEnv(t *testing.T) {
 	}
 }
 
-func BenchmarkSnapshot500Repos(b *testing.B) {
+func BenchmarkSnapshot500Repos(b *testing.B) { benchSnapshot(b, domain.NameFilter{}) }
+
+// BenchmarkSnapshot500ReposHiding is the same cluster with hide_workloads
+// naming three patterns that match nothing: the cost of looking at every pod.
+func BenchmarkSnapshot500ReposHiding(b *testing.B) {
+	benchSnapshot(b, domain.NameFilter{Patterns: []string{"cloud-sql-proxy*", "*-db-proxy", "redis-tunnel"}})
+}
+
+func benchSnapshot(b *testing.B, hide domain.NameFilter) {
 	st := &state{workloads: map[string]domain.Workload{}, pods: map[string]domain.Pod{}, nsErr: map[string]error{}, connected: map[string]bool{"ns": true}}
 	for i := range 500 {
 		name := "svc-" + string(rune('a'+i%26)) + string(rune('a'+i/26))
@@ -234,6 +242,8 @@ func BenchmarkSnapshot500Repos(b *testing.B) {
 		}
 	}
 	c := newCatalog(nil, portstest.NewFakeClock(t0), "ns")
+	c.Hide = hide
+	b.ReportAllocs()
 	b.ResetTimer()
 	for b.Loop() {
 		c.snapshot(context.Background(), domain.Env("rec"), []string{"ns"}, st)

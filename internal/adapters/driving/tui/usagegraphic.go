@@ -57,7 +57,10 @@ func stateCell(t *Theme, st domain.ServiceStatus, word string) cell {
 // readStates keeps the status of each service of the catalog snapshot, for
 // the STATE column; it is read once per frame.
 func (s *usageScreen) readStates(m *Model) {
-	s.states = map[string]domain.ServiceStatus{}
+	if s.states != nil && s.statesFor == m.snap {
+		return // the services change with the catalog, not at every frame
+	}
+	s.states, s.statesFor = make(map[string]domain.ServiceStatus, 64), m.snap
 	if m.snap == nil {
 		return
 	}
@@ -108,8 +111,8 @@ func (s *usageScreen) graphicCells(r usageRow, t *Theme, th domain.Thresholds) [
 		spec(ro.Use.CPUMilli, ro.Request.CPUMilli, ro.Limit.CPUMilli, ro.RequestSet.CPU, ro.LimitSet.CPU),
 		spec(ro.Use.MemBytes, ro.Request.MemBytes, ro.Limit.MemBytes, ro.RequestSet.Mem, ro.LimitSet.Mem),
 	} {
-		plain, styled := bar(t, th, b, usageBarWidth)
-		bars[i] = cell{text: plain, styled: styled}
+		plain, styled := s.bars.bar(t, th, b, usageBarWidth)
+		bars[i] = cell{text: plain, styled: styled, width: usageBarWidth + 1 + barPctWidth}
 	}
 	return []cell{n[0], s.state(r, t), n[1], n[2], bars[0], n[5], bars[1], n[9], n[10]}
 }

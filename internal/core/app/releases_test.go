@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -482,4 +483,34 @@ func TestReleasesNoTrunkRequestWithoutACommit(t *testing.T) {
 	if calls, _ := g.Calls(); calls["tip"] != 0 || calls["default"] != 0 {
 		t.Errorf("calls = %v: no trunk request without a commit to count", calls)
 	}
+}
+
+// TestReleasesKeepsBoundedHistoryOfMerges: a long session meets many merges,
+// each remembered once; the memory of them stays bounded, and a merge with
+// nothing to show is not asked again before Refresh.
+func TestReleasesKeepsBoundedHistoryOfMerges(t *testing.T) {
+	g := &portstest.FakeCommitLog{Merged: map[string]ports.Commit{}}
+	r, clock := newReleases(&portstest.FakeReleaseHistory{}, g)
+	p := ports.ReleaseProject{Path: "payments/payment-service"}
+	for i := range 3*maxRemembered + 10 {
+		second := fmt.Sprintf("%040d", i)
+		if i%2 == 0 { // half have a real commit, half only merges
+			g.Merged[second] = ports.Commit{SHA: second, Subject: "s"}
+		}
+		_, _ = r.introduced(context.Background(), p, sha("1"), second)
+	}
+	r.mu.Lock()
+	commits, unknown := len(r.commits), len(r.unknown)
+	r.mu.Unlock()
+	if commits > maxRemembered || unknown > maxRemembered {
+		t.Errorf("remembered %d commits and %d unknown ones, bound %d", commits, unknown, maxRemembered)
+	}
+	before, _ := g.Calls()
+	_, _ = r.introduced(context.Background(), p, sha("1"), fmt.Sprintf("%040d", 3*maxRemembered+9)) // the last, with nothing to show
+	_, _ = r.introduced(context.Background(), p, sha("1"), fmt.Sprintf("%040d", 3*maxRemembered+9))
+	after, _ := g.Calls()
+	if after["introduced"]-before["introduced"] > 1 {
+		t.Errorf("a merge with nothing to show was asked %d times within Refresh", after["introduced"]-before["introduced"])
+	}
+	clock.Advance(0)
 }

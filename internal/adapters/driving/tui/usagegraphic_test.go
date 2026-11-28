@@ -1,8 +1,10 @@
 package tui
 
 import (
+	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"charm.land/lipgloss/v2"
 
@@ -166,5 +168,35 @@ func TestTableSelectedRowDrawsThePlainBar(t *testing.T) {
 	}
 	if got := tbl.line([]cell{c}, []int{4}, 12, nil); strings.Contains(got, red.Render("████")) {
 		t.Errorf("a cut bar kept its colors (the cut would split an escape): %q", got)
+	}
+}
+
+// TestUsageGraphicDoesNotLeak: frames and snapshots of the graphic view keep
+// no goroutine and no growing state: the bars kept are bounded, the states
+// follow the catalog, the pod counts are one entry.
+func TestUsageGraphicDoesNotLeak(t *testing.T) {
+	m, s := bigGraphic(t, 200, 5)
+	runtime.GC()
+	goroutines := runtime.NumGoroutine()
+	for tick := range 300 {
+		feedUsage(m, s, bigUsageSnapshot(200, 5, tick))
+		_ = m.View()
+		if tick%50 == 0 {
+			press(m, "v", "v", "p", "j", "p")
+		}
+	}
+	// The flash of a key press ends by itself: give the timers time to.
+	deadline := time.Now().Add(10 * time.Second)
+	for runtime.NumGoroutine() > goroutines && time.Now().Before(deadline) {
+		time.Sleep(50 * time.Millisecond)
+	}
+	if got := runtime.NumGoroutine(); got > goroutines {
+		t.Errorf("goroutines went from %d to %d and stayed", goroutines, got)
+	}
+	if len(s.bars) > barCacheMax {
+		t.Errorf("%d bars kept, bound %d", len(s.bars), barCacheMax)
+	}
+	if len(s.states) > 200 {
+		t.Errorf("%d states kept for 200 services", len(s.states))
 	}
 }

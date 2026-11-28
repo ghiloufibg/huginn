@@ -312,10 +312,22 @@ func (c *Catalog) snapshot(ctx context.Context, env domain.Env, namespaces []str
 	if len(c.Hide.Patterns) > 0 {
 		// Ownership is read with every workload known, before any is dropped:
 		// else the pods of a hidden one would come back as standalone rows.
-		pods = make(map[string]domain.Pod, len(st.pods))
+		// The pods are copied only when one is hidden.
+		var hidden map[string]struct{}
 		for k, p := range st.pods {
-			if !c.Hide.Hides(p, ws) {
-				pods[k] = p
+			if c.Hide.Hides(p, ws) {
+				if hidden == nil {
+					hidden = map[string]struct{}{}
+				}
+				hidden[k] = struct{}{}
+			}
+		}
+		if len(hidden) > 0 {
+			pods = make(map[string]domain.Pod, len(st.pods)-len(hidden))
+			for k, p := range st.pods {
+				if _, gone := hidden[k]; !gone {
+					pods[k] = p
+				}
 			}
 		}
 		ws = slices.DeleteFunc(ws, func(w domain.Workload) bool { return c.Hide.Matches(w.Ref.Name) })
