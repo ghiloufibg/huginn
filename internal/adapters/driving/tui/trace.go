@@ -31,6 +31,9 @@ type traceState struct {
 	start, end time.Time
 	pods       int
 	partial    bool // the trace may start before the loaded lines
+	// services and namespaces count the origins of an aggregated search
+	// (correlation.go); zero in a trace of one service.
+	services, namespaces int
 }
 
 // enterTrace opens the trace of the entry seq, or switches to it from
@@ -84,12 +87,18 @@ func (l *logsScreen) exitTrace(m *Model) {
 }
 
 // traceBase is the number of filters the trace itself stacks: esc removes
-// the filters added in the trace before it leaves the trace.
-const traceBase = 1
+// the filters added in the trace before it leaves the trace. An aggregated
+// search (correlation.go) stacks none: its lines are the ones found.
+func (l *logsScreen) traceBase() int {
+	if l.corr != nil {
+		return 0
+	}
+	return 1
+}
 
 // traceHasExtraFilters reports filters added inside the trace.
 func (l *logsScreen) traceHasExtraFilters() bool {
-	return l.input.String() != "" || len(l.committed) > traceBase
+	return l.input.String() != "" || len(l.committed) > l.traceBase()
 }
 
 // orderTrace puts the trace rows in the order of their entries' time, the
@@ -113,15 +122,27 @@ func (l *logsScreen) orderTrace() {
 	}
 	t.start, t.end = timeOf(l.rows[0]), timeOf(l.rows[len(l.rows)-1])
 	pods := map[string]bool{}
+	services, namespaces := map[string]bool{}, map[string]bool{}
 	for _, r := range l.rows {
 		if i, ok := l.buf.Index(r.seq); ok {
-			pods[l.buf.At(i).Pod] = true
+			e := l.buf.At(i)
+			// Pod names repeat across namespaces: an aggregated search counts pods per origin.
+			if e.Origin != nil {
+				pods[e.Origin.Namespace+"/"+e.Pod] = true
+				services[e.Origin.String()] = true
+				namespaces[e.Origin.Namespace] = true
+			} else {
+				pods[e.Pod] = true
+			}
 		}
-		if r.seq == l.buf.FirstSeq() {
+		if r.seq == l.buf.FirstSeq() && l.corr == nil {
 			t.partial = true // older lines of the trace may have been dropped or not loaded
 		}
 	}
 	t.pods = len(pods)
+	if l.corr != nil {
+		t.services, t.namespaces = len(services), len(namespaces)
+	}
 }
 
 // keepCursor runs reorder, which moves rows, keeping the cursor on the
@@ -160,9 +181,9 @@ func (l *logsScreen) traceSummary() []string {
 	if t.partial {
 		out = append(out, "may start before the loaded lines (t: wider window)")
 	}
-	if len(l.filter.Texts) > traceBase {
+	if len(l.filter.Texts) > l.traceBase() {
 		var extra []string
-		for _, f := range l.filter.Texts[traceBase:] {
+		for _, f := range l.filter.Texts[l.traceBase():] {
 			extra = append(extra, f.String())
 		}
 		out = append(out, "filter "+strings.Join(extra, " AND "))

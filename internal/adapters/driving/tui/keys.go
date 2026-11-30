@@ -102,6 +102,15 @@ const (
 	ActRawRecords    Action = "kafka_raw"
 )
 
+// Actions of the correlation search (docs/plan/M24-correlation-search.md):
+// ActCorrelationFromLine aggregates, across every namespace of the
+// environment, the lines of the correlation id of the line under the cursor;
+// ActCorrelationSearch asks for an id to aggregate.
+const (
+	ActCorrelationFromLine Action = "correlation_from_line"
+	ActCorrelationSearch   Action = "correlation_search"
+)
+
 // defaultKeys are the default bindings (docs/DECISIONS.md D-007, D-008,
 // D-019, D-020). Every core action has a binding reachable on AZERTY and
 // QWERTZ without AltGr; the number-row presets also accept the unshifted
@@ -122,7 +131,7 @@ var defaultKeys = map[Action][]string{
 	ActNextMatch: {"n"}, ActPrevMatch: {"N"}, ActNextError: {">"}, ActPrevError: {"<"},
 	ActPanLeft: {"left"}, ActPanRight: {"right"}, ActPanLeftHalf: {"H"}, ActPanRightHalf: {"L"},
 	ActNextEntry: {"J"}, ActPrevEntry: {"K"},
-	ActJSONView: {"p"}, ActViewTrace: {"v"}, ActDiagnostics: {"d"}, ActPreviousLogs: {"P"},
+	ActJSONView: {"p"}, ActViewTrace: {"v"}, ActCorrelationFromLine: {"ctrl+g"}, ActCorrelationSearch: {"ctrl+x"}, ActDiagnostics: {"d"}, ActPreviousLogs: {"P"},
 	ActErrorGroups: {"E"}, ActPodScope: {"tab"}, ActPodSelector: {"S"}, ActFullscreen: {"F"},
 	ActWrap: {"W"}, ActTimestamps: {"ctrl+t"}, ActCycleColumns: {"c"}, ActResetDisplay: {"R"}, ActPodID: {"I"}, ActMark: {"m"}, ActAllContainers: {"A"},
 	ActCopy: {"y", "ctrl+y"}, ActCopyRaw: {"Y"}, ActSelect: {"V"}, ActSave: {"ctrl+s"}, ActBugReport: {"B"},

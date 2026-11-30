@@ -1,0 +1,14 @@
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services / correlation / 3f2a91c4-1b7…                         demo · watching · synced 19:14:02 
+ pods  all 0                                                                                                                                          
+                                                                                                                                                      
+                                                                                                                                                      
+                                                     no line with this id in 4 containers over 1h                                                     
+                                            check fields.trace_id in the formats of the services involved                                             
+                            2 lines of app-rec/orders mention the id but no field maps it (fields.trace_id in its format)                             
+                                                                                                                                                      
+                                                             t longer window  ·  esc back                                                             
+                                                                                                                                                      
+                                                                                                                                                      
+                                                                                                                                                      
+ sort name   CORRELATION   id 3f2a91c4-1b7…  ·  no line found  ·  1 notice: 2 lines of app-rec/orders mention the id but no field maps it (fields.tr… 
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help                                                                                 

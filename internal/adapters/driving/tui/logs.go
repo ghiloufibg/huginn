@@ -147,7 +147,12 @@ type logsScreen struct {
 	pending   bool        // a debounce tick is scheduled
 
 	trace *traceState // the trace view (trace.go), nil outside it
-	sel   selection   // lines selected for copying (selection.go)
+	// corr is set when the screen aggregates the lines of one correlation
+	// id across the namespaces (correlation.go); it shows the trace view's
+	// rows, time ordered. originWidth is the width of its origin column.
+	corr        *corrState
+	originWidth int
+	sel         selection // lines selected for copying (selection.go)
 	// mouse (mouse.go): the display position of the line on each screen
 	// row of the last frame, the screen row of the first one, and a drag.
 	screenRows []int
@@ -176,6 +181,9 @@ func newLogsScreen(m *Model, repo string) *logsScreen {
 }
 
 func (l *logsScreen) crumbs() []string {
+	if l.corr != nil {
+		return []string{"services", "correlation", shortTrace(l.corr.id.String())}
+	}
 	if l.previous {
 		return []string{"services", l.repo, "logs", "previous instance"}
 	}
@@ -195,6 +203,9 @@ func (l *logsScreen) open(m *Model) tea.Cmd {
 	l.ctx = contextTail{last: -1}
 	l.formats = map[string]bool{}
 	l.levels, l.live, l.rate, l.muted, l.mutedBy, l.skipped = [domain.LevelError + 1]int{}, false, rateMeter{}, 0, nil, 0
+	if l.corr != nil {
+		return l.openCorrelation(m)
+	}
 	if m.opts.Sessions == nil {
 		return nil
 	}
@@ -232,6 +243,8 @@ func (l *logsScreen) wait(gen int, ch <-chan ports.LogBatch) tea.Cmd {
 
 func (l *logsScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 	switch msg := msg.(type) {
+	case corrPlannedMsg, corrStartedMsg, corrBatchMsg:
+		return l.updateCorrelation(m, msg)
 	case logStartedMsg:
 		if msg.screen != l || msg.gen != l.gen {
 			return false, nil
@@ -824,7 +837,7 @@ func (l *logsScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		l.clearSelection(m)
 	case keys.Is(key, ActBack) && l.fullscreen:
 		l.fullscreen = false
-	case keys.Is(key, ActBack) && l.trace != nil && !l.traceHasExtraFilters():
+	case keys.Is(key, ActBack) && l.trace != nil && l.corr == nil && !l.traceHasExtraFilters():
 		l.exitTrace(m)
 	case keys.Is(key, ActBack) && l.clearLastFilter(m):
 	case keys.Is(key, ActSelect):
@@ -837,9 +850,17 @@ func (l *logsScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		return true, l.copyLines(m, l.selected(), copyRaw)
 	case keys.Is(key, ActSave):
 		return true, l.save(m)
+	case keys.Is(key, ActViewTrace) && l.corr != nil:
+		m.flash("this view already shows every line of the id")
 	case keys.Is(key, ActViewTrace):
 		if e, ok := l.entryAt(l.displayCursor()); ok {
 			l.enterTrace(m, e.Seq)
+		}
+	case keys.Is(key, ActCorrelationFromLine) && l.corr != nil:
+		m.flash("this view already shows every line of the id")
+	case keys.Is(key, ActCorrelationFromLine):
+		if e, ok := l.entryAt(l.displayCursor()); ok {
+			return true, m.openCorrelationFor(e)
 		}
 	case keys.Is(key, ActPodScope):
 		l.cycleScope()
@@ -1021,6 +1042,8 @@ func (l *logsScreen) view(m *Model, w, h int) string {
 	case l.err != nil:
 		parts = append(parts, errorPanel(t, "Cannot read the logs of "+l.repo+": "+errKind(l.err), l.err, errFix(t, l.err),
 			l.keyHint(m, ActRefresh, "retry", ActBack, "back"), w, h))
+	case l.shown() == 0 && l.corr != nil:
+		parts = append(parts, centered(l.corrEmptyMessage(m), w, h))
 	case l.shown() == 0 && l.loading:
 		parts = append(parts, centered(t.Key.Render(m.spinner())+t.Dim.Render(fmt.Sprintf(" loading %s of %s", l.window.Label(), l.repo)), w, h))
 	case l.shown() == 0:
@@ -1183,8 +1206,13 @@ func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int
 	if l.trace != nil {
 		b.WriteString(m.segmentInk(e, ports.RoleTimestamp).paint(l.traceDelta(e)))
 	}
+	podColor := l.podColor[e.Pod]
+	if e.Origin != nil { // an aggregated search: the service names the pod's color too
+		b.WriteString(l.originSegment(m, e.Origin))
+		podColor = l.podColor[originKey(e.Origin)]
+	}
 	if id := l.podLabel(e.Pod); id != "" {
-		b.WriteString(m.podInk(l.podColor[e.Pod]).paint(id))
+		b.WriteString(m.podInk(podColor).paint(id))
 		if l.multiContainer && e.Container != "" {
 			// Several containers in one pod: say which wrote it, sidecars
 			// dimmer.
@@ -1402,6 +1430,8 @@ func (l *logsScreen) statusLeft(m *Model) string {
 	var chip string
 	gone := l.repoGone(m)
 	switch {
+	case l.corr != nil:
+		chip = t.Chip.Render("CORRELATION")
 	case l.trace != nil:
 		chip = t.Chip.Render("TRACE")
 	case l.sel.active():
@@ -1458,7 +1488,9 @@ func (l *logsScreen) statusLeft(m *Model) string {
 	if c := l.containersLabel(m); c != "" {
 		fields = append(fields[:2], append([]string{c}, fields[2:]...)...)
 	}
-	if l.trace != nil {
+	if l.corr != nil {
+		fields = append(l.corrSummary(), window)
+	} else if l.trace != nil {
 		fields = append(l.traceSummary(), window)
 	} else if f := l.filterSummary(); f != "" {
 		fields = append(fields, f)
@@ -1511,6 +1543,11 @@ func (l *logsScreen) hints(m *Model) []hint {
 		return []hint{
 			m.h(ActCopy, "copy"), m.h(ActCopyRaw, "copy raw"), m.h(ActSave, "save"), m.h(ActSelect, "range"), m.h(ActMark, "mark"),
 			m.pair(ActDown, ActUp, "move"), m.h(ActBack, "clear"), m.h(ActHelp, "help"),
+		}
+	case l.corr != nil:
+		return []hint{
+			m.h(ActBack, "back"), m.h(ActOpen, "zoom"), m.h(ActFilter, "filter"), m.pair(ActNextError, ActPrevError, "error"),
+			m.h(ActWindowNext, "window"), m.h(ActOrder, "order"), m.h(ActHelp, "help"),
 		}
 	case l.trace != nil:
 		return []hint{

@@ -83,6 +83,9 @@ func run(m *Model, cmd tea.Cmd) {
 		if msg.err != nil {
 			m.Update(msg)
 		}
+	case corrPlannedMsg, corrStartedMsg:
+		_, next := m.Update(msg) // the plan starts the search, which starts the wait for batches
+		run(m, next)
 	case eventsMsg, releasesMsg, kafkaReposMsg, kafkaOpenedMsg:
 		m.Update(msg)
 	case kafkaStartedMsg:

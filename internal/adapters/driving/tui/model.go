@@ -46,6 +46,15 @@ type Options struct {
 	UsageNumbers bool
 	// Sessions opens log sessions.
 	Sessions ports.LogSession
+	// Correlation aggregates the lines of one correlation id across the
+	// namespaces of the environment (nil: the feature is off).
+	// CorrelationWindow is the history it reads (default 1h) and
+	// CorrelationConfirmAbove the number of containers above which it asks
+	// for confirmation first (default 20; a production environment always
+	// asks).
+	Correlation             ports.CorrelationSearch
+	CorrelationWindow       domain.TimeWindow
+	CorrelationConfirmAbove int
 	// Layouts draw entries, by the name of the format that decoded them;
 	// Layout draws the others. Columns are the optional columns of all
 	// layouts, in order, names merged (the columns picker and c use them).
@@ -206,6 +215,12 @@ func NewModel(o Options) *Model {
 	}
 	if o.BufferLines <= 0 {
 		o.BufferLines = 50000
+	}
+	if o.CorrelationWindow == (domain.TimeWindow{}) {
+		o.CorrelationWindow = domain.TimeWindow{Since: time.Hour}
+	}
+	if o.CorrelationConfirmAbove <= 0 {
+		o.CorrelationConfirmAbove = 20
 	}
 	kb, _ := ParseKeyBar(o.KeyBar) // validated by the composition root
 	return &Model{opts: o, width: 80, height: 24, env: o.Env, keyBar: kb, note: o.Notice, stack: []screen{newServicesScreen(o.Repo)}}
@@ -421,6 +436,8 @@ func (m *Model) dispatchKey(k tea.KeyPressMsg) tea.Cmd {
 		m.cycleKeyBar()
 	case keys.Is(key, ActSwitchEnv):
 		m.popup = newEnvPicker(m)
+	case keys.Is(key, ActCorrelationSearch) && m.opts.Correlation != nil:
+		m.popup = &correlationPrompt{}
 	case keys.Is(key, ActRefresh):
 		m.resyncing = true
 		return m.startWatch()

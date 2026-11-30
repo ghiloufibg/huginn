@@ -92,4 +92,7 @@ var actions = map[Action]actionInfo{
 	ActUsageView:     {"Services", "usage screen: graphic bars (use against the limit, tick at the request) or the table of numbers"},
 	ActIsolation:     {"Time and stream", "Kafka isolation: every record, or committed records only"},
 	ActRawRecords:    {"Time and stream", "Kafka records decoded with the Schema Registry, or as their bytes (reads again)"},
+
+	ActCorrelationFromLine: {"Inspect", "every line with this line's trace_id in every namespace of the environment, in time order (reads the logs of every container)"},
+	ActCorrelationSearch:   {"Inspect", "ask for a correlation id and show its lines in every namespace of the environment"},
 }

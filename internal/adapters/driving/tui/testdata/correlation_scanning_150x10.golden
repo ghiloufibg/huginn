@@ -1,0 +1,10 @@
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services / correlation / 3f2a91c4-1b7…                         demo · watching · synced 19:14:02 
+ pods  all 0                                                                                                                                          
+     +0 ms app-rec/gateway  q8w2e 19:14:02.000  INFO [exec-1] i.g.gateway : request received POST /v1/orders                                          
+   +100 ms app-rec/orders   x4v7b 19:14:02.100  INFO [exec-1] i.g.orders : order created                                                              
+   +310 ms app-pay/payments n5m1z 19:14:02.310 ERROR [exec-1] i.g.payments : charge failed                                                            
+   +700 ms app-rec/orders   k2j9x 19:14:02.700  INFO [exec-1] i.g.orders : order confirmed                                                            
+                                                                                                                                                      
+                                                                                                                                                      
+ sort name   CORRELATION   1 error  ·  id 3f2a91c4-1b7…  ·  4 lines · 3 services · 2 namespaces · 4 pods · +700 ms  ·  scanning 2/4 containers  ·  1… 
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help                                                                                 

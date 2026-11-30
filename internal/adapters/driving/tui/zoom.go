@@ -100,6 +100,12 @@ func (z *zoomScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 			form = copyRaw
 		}
 		return true, z.logs.copyLines(m, []*domain.LogEntry{e}, form)
+	case keys.Is(key, ActViewTrace) && z.logs.corr != nil:
+		m.flash("this view already shows every line of the id")
+	case keys.Is(key, ActCorrelationFromLine):
+		if e, ok := z.entry(); ok {
+			return true, m.openCorrelationFor(e)
+		}
 	case keys.Is(key, ActViewTrace):
 		l, seq := z.logs, z.seq
 		m.pop()
@@ -374,6 +380,9 @@ func (z *zoomScreen) hints(m *Model) []hint {
 	}
 	if e, ok := z.entry(); ok && e.TraceID != "" {
 		hs = append(hs, m.h(ActViewTrace, "trace"))
+		if m.opts.Correlation != nil {
+			hs = append(hs, m.h(ActCorrelationFromLine, "all namespaces"))
+		}
 	}
 	return append(hs, m.h(ActOpen, "hidden fields"), m.h(ActBack, "back"), m.h(ActHelp, "help"))
 }
