@@ -1,0 +1,476 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"sync"
+
+	"github.com/ghiloufibg/huginn/internal/core/domain"
+	"github.com/ghiloufibg/huginn/internal/core/ports"
+)
+
+const (
+	defaultCorrelationParallel = 8
+	defaultCorrelationLines    = 200_000
+	defaultCorrelationMatches  = 50_000
+)
+
+// CorrelationSearches implements ports.CorrelationSearch: it finds the lines
+// of one correlation id across the pods of an environment by reading the
+// logs of every application container and keeping the lines whose decoded
+// trace_id is the id. The Kubernetes log API has no content search, so the
+// cost is the volume of the window: it is bounded (parallelism, lines per
+// container, matches) and reported (progress, truncation notices).
+//
+// A raw-text test for the id skips decoding for almost every line.
+type CorrelationSearches struct {
+	Cluster  ports.ClusterClient
+	Logs     ports.LogSource
+	Resolver ports.RepoResolver
+	Scopes   ScopeFunc
+	Filter   domain.ContainerFilter
+	// Decoders picks each container's decoder (its format maps trace_id).
+	Decoders ports.LogDecoders
+	// MaxParallel is the number of containers read at once (default 8).
+	MaxParallel int
+	// MaxLines is the most lines read of one container (default 200 000):
+	// the newest of a relative window or tail, the oldest of a range.
+	MaxLines int
+	// MaxMatches is the most matching lines kept (default 50 000, the
+	// default size of the logs view's buffer).
+	MaxMatches int
+	Log        *slog.Logger
+}
+
+func (s *CorrelationSearches) parallel() int {
+	if s.MaxParallel > 0 {
+		return s.MaxParallel
+	}
+	return defaultCorrelationParallel
+}
+
+func (s *CorrelationSearches) maxLines() int {
+	if s.MaxLines > 0 {
+		return s.MaxLines
+	}
+	return defaultCorrelationLines
+}
+
+func (s *CorrelationSearches) maxMatches() int {
+	if s.MaxMatches > 0 {
+		return s.MaxMatches
+	}
+	return defaultCorrelationMatches
+}
+
+func (s *CorrelationSearches) logger() *slog.Logger {
+	if s.Log != nil {
+		return s.Log
+	}
+	return slog.New(slog.DiscardHandler)
+}
+
+// corrTarget is one container to read.
+type corrTarget struct {
+	pod       domain.Pod
+	container string
+	repo      string // the repository, for the container's format
+	origin    *domain.Origin
+}
+
+// corrPlan is what a search reads.
+type corrPlan struct {
+	scope      ports.Scope
+	namespaces []string
+	targets    []corrTarget
+	pods       int
+	services   int
+	notices    []ports.LogNotice
+}
+
+// Plan implements ports.CorrelationSearch.
+func (s *CorrelationSearches) Plan(ctx context.Context, q ports.CorrelationQuery) (ports.CorrelationPlan, error) {
+	p, err := s.plan(ctx, q)
+	if err != nil {
+		return ports.CorrelationPlan{}, err
+	}
+	return ports.CorrelationPlan{
+		Namespaces: p.namespaces, Pods: p.pods, Containers: len(p.targets), Services: p.services, Notices: p.notices,
+	}, nil
+}
+
+// Open implements ports.CorrelationSearch.
+func (s *CorrelationSearches) Open(ctx context.Context, q ports.CorrelationQuery) (<-chan ports.CorrelationBatch, error) {
+	p, err := s.plan(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	out := make(chan ports.CorrelationBatch, 1)
+	go s.run(ctx, q, p, out)
+	return out, nil
+}
+
+func validateCorrelation(q ports.CorrelationQuery) error {
+	w := q.Window
+	switch {
+	case q.ID.IsZero():
+		return errors.New("a correlation id is required")
+	case w.IsHead():
+		return errors.New("a head window cannot search an id: use a time window, a tail or a range")
+	case !w.IsTail() && !w.IsRange() && w.Since <= 0:
+		return errors.New("a time window is required: a search never reads everything")
+	}
+	return nil
+}
+
+// correlationNamespaces returns the namespaces to read: those of the
+// environment, narrowed to the ones asked for. An environment without a
+// namespace list reads the whole cluster, as the services screen does.
+func correlationNamespaces(scope ports.Scope, asked []string) ([]string, error) {
+	if len(scope.Namespaces) == 0 {
+		if len(asked) == 0 {
+			return []string{""}, nil
+		}
+		return slices.Clone(asked), nil
+	}
+	if len(asked) == 0 {
+		return slices.Clone(scope.Namespaces), nil
+	}
+	for _, ns := range asked {
+		if !slices.Contains(scope.Namespaces, ns) {
+			return nil, fmt.Errorf("namespace %q is not in environment %s: %w", ns, scope.Env, domain.ErrNotFound)
+		}
+	}
+	return slices.Clone(asked), nil
+}
+
+// plan lists the containers a search reads, namespace by namespace and
+// concurrently: a namespace the user cannot read gives a notice and does not
+// hide the others.
+func (s *CorrelationSearches) plan(ctx context.Context, q ports.CorrelationQuery) (*corrPlan, error) {
+	if err := validateCorrelation(q); err != nil {
+		return nil, err
+	}
+	scope, err := s.Scopes(ctx, q.Env)
+	if err != nil {
+		return nil, err
+	}
+	namespaces, err := correlationNamespaces(scope, q.Namespaces)
+	if err != nil {
+		return nil, err
+	}
+	type nsResult struct {
+		workloads []domain.Workload
+		pods      []domain.Pod
+		wlErr     error
+		err       error
+	}
+	results := make([]nsResult, len(namespaces))
+	var wg sync.WaitGroup
+	for i, ns := range namespaces {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sc := scope
+			sc.Namespaces = []string{ns}
+			pods, err := s.Cluster.ListPods(ctx, sc, nil)
+			if err != nil {
+				results[i].err = err
+				return
+			}
+			results[i].pods = pods
+			// Workloads only name the services: without them the pods are
+			// named after their owner.
+			results[i].workloads, results[i].wlErr = s.Cluster.ListWorkloads(ctx, sc)
+		}()
+	}
+	wg.Wait()
+
+	p := &corrPlan{scope: scope}
+	var workloads []domain.Workload
+	var pods []domain.Pod
+	var failed error
+	for i, r := range results {
+		ns := namespaces[i]
+		if r.err != nil {
+			failed = errors.Join(failed, r.err)
+			p.notices = append(p.notices, ports.LogNotice{Text: fmt.Sprintf("namespace %s not searched: %v", nsLabel(ns), r.err)})
+			continue
+		}
+		p.namespaces = append(p.namespaces, ns)
+		if r.wlErr != nil {
+			p.notices = append(p.notices, ports.LogNotice{Text: fmt.Sprintf("workloads of %s not readable, services are named after pod owners: %v", nsLabel(ns), r.wlErr)})
+		}
+		workloads = append(workloads, r.workloads...)
+		pods = append(pods, r.pods...)
+	}
+	if len(p.namespaces) == 0 {
+		return nil, failed
+	}
+	repoOf, err := s.repoNames(ctx, q.Env, workloads)
+	if err != nil {
+		return nil, err
+	}
+	p.addTargets(s.Filter, q.Containers, pods, workloads, repoOf)
+	return p, nil
+}
+
+func nsLabel(ns string) string {
+	if ns == "" {
+		return "(cluster)"
+	}
+	return ns
+}
+
+// repoNames maps each workload to the repository that owns it; a workload no
+// resolver claims keeps its own name.
+func (s *CorrelationSearches) repoNames(ctx context.Context, env domain.Env, ws []domain.Workload) (map[domain.WorkloadRef]string, error) {
+	out := map[domain.WorkloadRef]string{}
+	if len(ws) == 0 {
+		return out, nil
+	}
+	repos, _, err := s.Resolver.Resolve(ctx, env, ws)
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range repos {
+		for _, ref := range r.Workloads {
+			ref.Env = ""
+			out[ref] = r.Name
+		}
+	}
+	return out, nil
+}
+
+// addTargets turns the pods into the containers to read, each with the
+// service it belongs to.
+func (p *corrPlan) addTargets(f domain.ContainerFilter, mode domain.ContainerMode, pods []domain.Pod, ws []domain.Workload, repoOf map[domain.WorkloadRef]string) {
+	slices.SortFunc(pods, func(a, b domain.Pod) int {
+		if a.Namespace != b.Namespace {
+			return cmpString(a.Namespace, b.Namespace)
+		}
+		return cmpString(a.Name, b.Name)
+	})
+	origins := map[domain.Origin]*domain.Origin{} // one value per service, shared by its entries
+	services := map[string]bool{}
+	for _, pod := range pods {
+		service, workload := pod.OwnerName, pod.OwnerName
+		if i := slices.IndexFunc(ws, func(w domain.Workload) bool { return w.Owns(pod) }); i >= 0 {
+			ref := ws[i].Ref
+			workload = ref.Name
+			ref.Env = ""
+			if repo, ok := repoOf[ref]; ok {
+				service = repo
+			} else {
+				service = workload
+			}
+		}
+		if service == "" {
+			service = pod.Name
+		}
+		key := domain.Origin{Namespace: pod.Namespace, Service: service, Workload: workload}
+		origin := origins[key]
+		if origin == nil {
+			o := key
+			origin = &o
+			origins[key] = origin
+		}
+		containers := f.StreamContainers(pod, mode)
+		if len(containers) == 0 {
+			continue
+		}
+		p.pods++
+		services[service+"\x00"+pod.Namespace] = true
+		for _, c := range containers {
+			p.targets = append(p.targets, corrTarget{pod: pod, container: c.Name, repo: service, origin: origin})
+		}
+	}
+	p.services = len(services)
+}
+
+func cmpString(a, b string) int {
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	}
+	return 0
+}
+
+// corrResult is what reading one container found.
+type corrResult struct {
+	target   corrTarget
+	entries  []domain.LogEntry
+	lines    uint64
+	unmapped int // lines that mention the id but have no trace_id
+	notices  []ports.LogNotice
+}
+
+func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery, p *corrPlan, out chan<- ports.CorrelationBatch) {
+	defer close(out)
+	total := len(p.targets)
+	results := make(chan corrResult, total) // never blocks a worker
+	jobs := make(chan corrTarget)
+	var wg sync.WaitGroup
+	for range min(s.parallel(), max(total, 1)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for t := range jobs {
+				results <- s.scan(ctx, q, p.scope, t)
+			}
+		}()
+	}
+	go func() {
+		defer close(jobs)
+		for _, t := range p.targets {
+			select {
+			case jobs <- t:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	prog := ports.CorrelationProgress{Containers: total}
+	pending := ports.CorrelationBatch{Progress: prog, Notices: slices.Clone(p.notices)}
+	dirty := len(pending.Notices) > 0 || total == 0
+	unmapped := map[string]int{}
+	kept, capped := 0, false
+	for prog.ContainersDone < total {
+		var send chan<- ports.CorrelationBatch
+		if dirty {
+			send = out
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case r := <-results:
+			prog.ContainersDone++
+			prog.Lines += r.lines
+			if room := s.maxMatches() - kept; len(r.entries) > room {
+				r.entries = r.entries[:max(room, 0)]
+				if !capped {
+					capped = true
+					pending.Notices = append(pending.Notices, ports.LogNotice{Text: fmt.Sprintf("stopped keeping lines at %d matches: narrow the window or the namespaces", s.maxMatches())})
+				}
+			}
+			kept += len(r.entries)
+			prog.Matches = uint64(kept)
+			pending.Entries = append(pending.Entries, r.entries...)
+			pending.Notices = append(pending.Notices, r.notices...)
+			pending.Progress = prog
+			if r.unmapped > 0 {
+				unmapped[r.target.origin.String()] += r.unmapped
+			}
+			dirty = true
+		case send <- pending:
+			pending = ports.CorrelationBatch{Progress: prog}
+			dirty = false
+		}
+	}
+	for _, key := range slices.Sorted(mapsKeys(unmapped)) {
+		pending.Notices = append(pending.Notices, ports.LogNotice{
+			Text: fmt.Sprintf("%d lines of %s mention the id but no field maps it (fields.trace_id in its format)", unmapped[key], key),
+		})
+	}
+	pending.Progress, pending.Done = prog, true
+	select {
+	case out <- pending:
+	case <-ctx.Done():
+	}
+	wg.Wait()
+}
+
+func mapsKeys(m map[string]int) func(yield func(string) bool) {
+	return func(yield func(string) bool) {
+		for k := range m {
+			if !yield(k) {
+				return
+			}
+		}
+	}
+}
+
+// scan reads one container's window and keeps the lines of the id.
+func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery, scope ports.Scope, t corrTarget) (res corrResult) {
+	res.target = t
+	defer recovered(s.logger(), "correlation scan of "+t.pod.Name+"/"+t.container, func(err error) {
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.pod.Name, Text: err.Error()})
+	})
+	limit := s.maxLines()
+	req := ports.LogRequest{Scope: scope, Namespace: t.pod.Namespace, Pod: t.pod.Name, Container: t.container, Window: q.Window}
+	rng := q.Window.IsRange()
+	if !rng { // a range is oldest first and cut here: tailLines would cut its old end
+		req.Limit = limit
+	}
+	sctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	st, err := s.Logs.Stream(sctx, req)
+	if err != nil {
+		res.addReadError(t, err)
+		return res
+	}
+	format := s.Decoders.For(t.repo, t.container)
+	from, to := q.Window.From, q.Window.To
+	stopped, truncated := false, false
+	for l := range st.Lines() {
+		if ctx.Err() != nil {
+			return res
+		}
+		if rng && !l.Time.IsZero() {
+			if l.Time.Before(from) { // the source honors the start to the second only
+				continue
+			}
+			if !to.IsZero() && !l.Time.Before(to) {
+				stopped = true // lines are in time order: the rest is past the range
+				break
+			}
+		}
+		res.lines++
+		if q.ID.MatchesRaw(l.Text) {
+			e := safeDecode(format.Decoder, l)
+			switch {
+			case q.ID.Equal(e.TraceID):
+				e.Origin = t.origin
+				if e.Pod == "" {
+					e.Pod = t.pod.Name
+				}
+				if e.Container == "" {
+					e.Container = t.container
+				}
+				res.entries = append(res.entries, e)
+			case e.TraceID == "":
+				res.unmapped++
+			}
+		}
+		if len(res.entries) >= s.maxMatches() || res.lines >= uint64(limit) {
+			truncated = true
+			break
+		}
+	}
+	switch {
+	case truncated && rng:
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.pod.Name, Text: fmt.Sprintf("read only the first %d lines of the range of %s/%s", res.lines, t.pod.Name, t.container)})
+	case truncated:
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.pod.Name, Text: fmt.Sprintf("read only the newest %d lines of %s/%s: the window may hold more", res.lines, t.pod.Name, t.container)})
+	case !stopped:
+		if err := st.Err(); err != nil && ctx.Err() == nil {
+			res.addReadError(t, err)
+		}
+	}
+	return res
+}
+
+// addReadError notes why a container could not be read. A container that has
+// no logs (not started, gone) is not a problem of the search.
+func (r *corrResult) addReadError(t corrTarget, err error) {
+	if errors.Is(err, domain.ErrNotFound) || errors.Is(err, domain.ErrNotStarted) {
+		return
+	}
+	r.notices = append(r.notices, ports.LogNotice{Pod: t.pod.Name, Text: fmt.Sprintf("%s/%s/%s not read: %v", t.pod.Namespace, t.pod.Name, t.container, err)})
+}
