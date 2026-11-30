@@ -145,3 +145,69 @@ type PodEvents interface {
 	// Recent returns the pod's events, most recently seen first.
 	Recent(ctx context.Context, env domain.Env, namespace, pod string) ([]domain.Event, error)
 }
+
+// CorrelationQuery asks for every line carrying one correlation id in the
+// namespaces of an environment (docs/plan/M24-correlation-search.md).
+type CorrelationQuery struct {
+	Env domain.Env
+	ID  domain.CorrelationID
+	// Window is the history to read of every container. It is required: a
+	// search never reads "everything". A relative window, a tail (the last
+	// lines of each container) or a range is accepted; a head is not. The
+	// search never follows.
+	Window domain.TimeWindow
+	// Namespaces narrows the search to some namespaces of the environment;
+	// empty means all of them. Namespaces outside the environment are an
+	// error: a search never reads another environment.
+	Namespaces []string
+	// Containers says which containers are read: application containers
+	// (default) or all of them.
+	Containers domain.ContainerMode
+}
+
+// CorrelationPlan is what a search would read, known before any log is
+// read, so the view can ask for confirmation.
+type CorrelationPlan struct {
+	// Namespaces are the namespaces that will be read.
+	Namespaces []string
+	Pods       int
+	Containers int
+	// Services is the number of distinct services among the pods.
+	Services int
+	// Notices say what could not be planned (a namespace the user cannot
+	// read).
+	Notices []LogNotice
+}
+
+// CorrelationProgress says how far a search is.
+type CorrelationProgress struct {
+	// Containers is the number to read, ContainersDone those finished.
+	Containers, ContainersDone int
+	// Lines is the number of lines read so far, Matches those with the id.
+	Lines, Matches uint64
+}
+
+// CorrelationBatch is what a search delivers.
+type CorrelationBatch struct {
+	// Entries are the lines with the id found since the previous batch, in
+	// no particular order (domain.SortCorrelated). Each carries its Origin.
+	Entries []domain.LogEntry
+	// Progress is cumulative.
+	Progress CorrelationProgress
+	// Notices are new messages since the previous batch: an unreadable
+	// container, a truncated one, lines that mention the id but no field
+	// maps it.
+	Notices []LogNotice
+	// Done is set on the last batch.
+	Done bool
+}
+
+// CorrelationSearch is the driving port behind the aggregated view: it finds
+// the lines of one correlation id across the pods of an environment.
+type CorrelationSearch interface {
+	// Plan says what Open would read, without reading any log.
+	Plan(ctx context.Context, q CorrelationQuery) (CorrelationPlan, error)
+	// Open reads the logs and streams the matching lines. The channel
+	// closes after the batch with Done, or when ctx is cancelled.
+	Open(ctx context.Context, q CorrelationQuery) (<-chan CorrelationBatch, error)
+}

@@ -55,6 +55,10 @@ type LogEntry struct {
 	// Format is the name of the log format that decoded the entry; the
 	// view draws it with that format's layout.
 	Format string
+	// Origin says which namespace and service the entry came from. Only
+	// the entries of an aggregated search carry it (nil elsewhere); the
+	// entries of one container share one value.
+	Origin *Origin
 
 	search string // cached lower-cased searchable text, see searchText
 }
