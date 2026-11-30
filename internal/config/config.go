@@ -54,8 +54,10 @@ type Huginn struct {
 	ReposRoot  string  `yaml:"repos_root" doc:"Folder containing your repositories, used by the manifests rule of services.yaml and by {repo_dir} in kafka/. ~ is expanded."`
 	Windows    Windows `yaml:"windows" doc:"Time-window presets of the logs screen."`
 	Logs       Logs    `yaml:"logs" doc:"Log loading limits."`
-	Demo       Demo    `yaml:"demo" doc:"Synthetic cluster used by --demo."`
-	Kafka      Kafka   `yaml:"kafka" doc:"Limits of the Kafka screen (used only when the folder has kafka/ profiles)."`
+	// Correlation bounds the search of one correlation id across the namespaces of an environment.
+	Correlation Correlation `yaml:"correlation" doc:"Search of one correlation id across the namespaces of the environment."`
+	Demo        Demo        `yaml:"demo" doc:"Synthetic cluster used by --demo."`
+	Kafka       Kafka       `yaml:"kafka" doc:"Limits of the Kafka screen (used only when the folder has kafka/ profiles)."`
 }
 
 // Windows configures the time-window presets.
@@ -69,6 +71,16 @@ type Windows struct {
 // Logs configures log loading.
 type Logs struct {
 	BufferLines int `yaml:"buffer_lines" doc:"Maximum lines kept in memory per logs screen; older lines are dropped. At least 1000. Default 50000."`
+}
+
+// Correlation configures the search of one correlation id (docs/plan/M24).
+// The field that holds the id is not here: it is fields.trace_id of each
+// format.
+type Correlation struct {
+	DefaultWindow          string `yaml:"default_window" doc:"History read of every container: a duration such as 30m or 1h. Default 1h."`
+	MaxParallel            int    `yaml:"max_parallel" doc:"Containers read at once, from 1 to 32. Default 8."`
+	MaxLinesPerContainer   int    `yaml:"max_lines_per_container" doc:"Most lines read of one container; the search says when a container was cut. At least 1000. Default 200000."`
+	ConfirmAboveContainers int    `yaml:"confirm_above_containers" doc:"A search reading more containers than this asks for confirmation first; one in a production environment always does. Default 20."`
 }
 
 // Demo configures the synthetic cluster.

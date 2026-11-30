@@ -2,6 +2,29 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "correlation": {
+      "additionalProperties": false,
+      "description": "Search of one correlation id across the namespaces of the environment.",
+      "properties": {
+        "confirm_above_containers": {
+          "description": "A search reading more containers than this asks for confirmation first; one in a production environment always does. Default 20.",
+          "type": "integer"
+        },
+        "default_window": {
+          "description": "History read of every container: a duration such as 30m or 1h. Default 1h.",
+          "type": "string"
+        },
+        "max_lines_per_container": {
+          "description": "Most lines read of one container; the search says when a container was cut. At least 1000. Default 200000.",
+          "type": "integer"
+        },
+        "max_parallel": {
+          "description": "Containers read at once, from 1 to 32. Default 8.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "default_env": {
       "description": "Environment opened when none is given on the command line; a key of environments.yaml.",
       "type": "string"

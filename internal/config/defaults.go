@@ -35,6 +35,7 @@ func applyDefaults(c *Config) {
 	if h.Logs.BufferLines == 0 {
 		h.Logs.BufferLines = 50000
 	}
+	correlationDefaults(&h.Correlation)
 	if h.Demo.Seed == 0 {
 		h.Demo.Seed = 42
 	}

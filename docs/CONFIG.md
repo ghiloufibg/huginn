@@ -110,6 +110,11 @@ windows:
   default: 15m
 logs:
   buffer_lines: 50000
+correlation:
+  default_window: 1h
+  max_parallel: 8
+  max_lines_per_container: 200000
+  confirm_above_containers: 20
 demo:
   seed: 42
   rate: 1
@@ -125,6 +130,10 @@ demo:
 | `windows.head_lines` | int | | `500` | Lines loaded **per container** by the head window (key `9`): the first lines the node still keeps. At most `logs.buffer_lines`. |
 | `windows.default` | duration, `tail` or `head` | | `15m` | Window used when a logs screen opens. `--since` overrides it. `tail:N` and `head:N` set the size. |
 | `logs.buffer_lines` | int | | `50000` | Lines kept in memory per logs screen; older ones are dropped. At least 1000. |
+| `correlation.default_window` | duration | | `1h` | History read of every container by the correlation search (`ctrl+g`, `ctrl+x`). |
+| `correlation.max_parallel` | int | | `8` | Containers read at once, 1 to 32. Each is one log request to the API server. |
+| `correlation.max_lines_per_container` | int | | `200000` | Most lines read of one container; the search says when one was cut. At least 1000. |
+| `correlation.confirm_above_containers` | int | | `20` | A search reading more containers than this asks for confirmation; one in a `production: true` environment always does. |
 | `demo.seed` | int | | `42` | `--demo` only: the same seed gives the same synthetic cluster. |
 | `demo.rate` | number | | `1` | `--demo` only: live lines per second per pod. |
 | `kafka.*` | | | | Limits of the Kafka screen, see [Kafka limits](#limits-huginnyaml-kafka). |

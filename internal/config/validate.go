@@ -163,6 +163,7 @@ func (v *validator) huginn() {
 	if h.Logs.BufferLines < 1000 {
 		v.add(FileHuginn, "logs.buffer_lines", "must be at least 1000")
 	}
+	v.correlation(h.Correlation)
 	if h.Demo.Rate < 0 {
 		v.add(FileHuginn, "demo.rate", "must not be negative")
 	}
