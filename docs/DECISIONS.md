@@ -98,7 +98,7 @@ Supersedes the symbol part of D-011 and the keys of D-019 where they differ.
 - **Compact Spring view by default**: `pod time LEVEL [thread] logger : message`. PID, `---` and app name are hidden in the stream (same service on every line) and shown in zoom; a `spring-full` renderer is available in config.
 - **Scan aids**: ERROR rows get a light red background, WARN rows a light amber one; a right-hand rail shows the viewport and marks error positions in the whole buffer; marked lines get a `*` in the gutter; matches are yellow and underlined.
 - **Debugging views**: zoom shows fields, stack trace with own frames bold and framework frames dimmed/folded, and 3 lines of same-pod context; `v` (view trace) filters every pod of the service on the entry's traceId and shows a time delta column; error groups show a per-group trend sparkline and correlate onset with rollouts; the error state keeps showing the last cached data greyed out.
-- **Keys**: `c` timestamps, `I` pod id, `v` view trace, `ctrl+a` stack another filter, `a` all levels, `ctrl+t` search trace across repos (V2).
+- **Keys**: `c` timestamps, `I` pod id, `v` view trace, `ctrl+a` stack another filter, `a` all levels, `ctrl+g` / `ctrl+x` search a correlation id across namespaces (M24, D-081; `ctrl+t` became the time format, below).
 Status: accepted, pending design review.
 
 ## D-021 Toolchain: Go 1.26, Bubble Tea v2, client-go v0.37
@@ -741,3 +741,16 @@ Status: accepted.
 - **Cost, measured (M23 review).** A frame of the graphic view draws the same rows as the numbers view and costs about the same (500 services: about 3 ms and 4 500 allocations, against 11 000 before): styling a bar is the costly part, so a bar is styled once per run of one style and kept in a bounded cache (2 048) that frames reuse; the states, the pod counts and the width of a line are computed once per snapshot or by arithmetic instead of at each frame. `hide_workloads` copies the pods only when one is hidden, so a cluster with nothing to hide pays the pattern match and no allocation.
 
 Status: accepted.
+
+## D-081 Correlation search: one id across the namespaces of an environment (M24)
+Plan: [`docs/plan/M24-correlation-search.md`](plan/M24-correlation-search.md).
+- **Client side only.** The Kubernetes log API has no content search, so the search reads the logs of every application container in a required time window and keeps the lines whose decoded `trace_id` is the id. No Cloud Logging or other backend, no gcloud, no new dependency (owner's choice). `ports.CorrelationSearch` is a use-case-level driving port, so a backend could implement it later and reach lines the kubelet no longer holds.
+- **Bounded and visible.** `correlation.max_parallel` containers at once, `max_lines_per_container` lines each (the newest of a relative window, the oldest of a range), matches capped at `logs.buffer_lines`. A cut container, an unreadable namespace or container, and lines that mention the id while no field maps it (`fields.trace_id` of their format) become notices. A raw-text test for the id runs before decoding, so only lines with the id reach a decoder (tested; the speed gain is not measured).
+- **Scope is the environment's namespaces.** Never another environment: environments of one cluster share it, and a search from `dev` must not read `prd`. A narrower list of namespaces is allowed, a wider one is refused. Pods are named after their workload's repository for the service column and the format.
+- **Confirmation.** Always in a `production: true` environment, and above `correlation.confirm_above_containers` (20) elsewhere. The plan (containers, pods, services, namespaces) is known before any log is read.
+- **Strict match.** A line counts when its decoded `trace_id` equals the id, ignoring case (UUIDs are written in both). Ids shorter than 8 characters are refused.
+- **`LogEntry.Origin *Origin`** (namespace, service, workload; 8 bytes per entry, shared by a service's entries), since pod names repeat across namespaces. Only aggregated entries carry it.
+- **The view is the logs screen in a mode** (`logsScreen.corr`): the trace view's time-ordered rows, delta column and summary, an origin column, filters, zoom and select. Esc clears filters first, then leaves and cancels the search. `v` and `ctrl+g` do nothing inside it. Entry points: `ctrl+g` (id of the line under the cursor, or the zoomed line), `ctrl+x` (typed id, from any screen). Both remappable (`correlation_from_line`, `correlation_search`) and absent from help when the feature is not wired.
+- **Demo.** One slot in five of every demo service belongs to a request shared by all of them for 20 seconds, so `--demo` shows a real cross-service trace.
+- **Left out** (plan §12): `o` grouping by service, the path strip, the `huginn trace` CLI, the origin in copies, a throughput benchmark. **Not run against a real cluster.**
+Status: accepted; to verify on a real cluster.
