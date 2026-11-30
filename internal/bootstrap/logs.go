@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/ghiloufibg/huginn/internal/adapters/driven/layout"
 	"github.com/ghiloufibg/huginn/internal/adapters/driven/logformat"
@@ -183,6 +184,26 @@ func newLogSessions(c *config.Config, sc app.ScopeFunc, cluster Cluster, clock p
 		Cluster:    cluster, Logs: cluster, Resolver: resolverChain(c, log), Scopes: sc,
 		Filter: filter, Decoders: dec, Clock: clock, Log: log, MaxHistory: c.Huginn.Logs.BufferLines,
 	}
+}
+
+// newCorrelation searches one correlation id across the namespaces of an
+// environment, reading the logs through the cluster client.
+func newCorrelation(c *config.Config, sc app.ScopeFunc, cluster Cluster, filter domain.ContainerFilter, dec ports.LogDecoders, log *slog.Logger) *app.CorrelationSearches {
+	cc := c.Huginn.Correlation
+	return &app.CorrelationSearches{
+		Cluster: cluster, Logs: cluster, Resolver: resolverChain(c, log), Scopes: sc,
+		Filter: filter, Decoders: dec, Log: log,
+		MaxParallel: cc.MaxParallel, MaxLines: cc.MaxLinesPerContainer, MaxMatches: c.Huginn.Logs.BufferLines,
+	}
+}
+
+// correlationWindow is the history the correlation search reads by default.
+func correlationWindow(c *config.Config) domain.TimeWindow {
+	w, err := domain.ParseTimeWindow(c.Huginn.Correlation.DefaultWindow, 0, 0)
+	if err != nil || w.Since <= 0 { // validated at load; a safe value for a Config built by hand
+		return domain.TimeWindow{Since: time.Hour}
+	}
+	return w
 }
 
 // newPodEvents reads pod events on demand for the services preview.

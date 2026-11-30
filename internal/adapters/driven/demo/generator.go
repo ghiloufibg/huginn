@@ -71,6 +71,13 @@ func (g generator) withMDC(k int64, e entry) string {
 		route, method, corr, e.message, req, status, result)
 }
 
+const (
+	// sharedRequestEvery is how often a slot belongs to the request shared
+	// by every service (1 in 5), sharedRequestSpan how long it lasts.
+	sharedRequestEvery = 5
+	sharedRequestSpan  = 20 * time.Second
+)
+
 // plainAt returns the application entry for slot k at time t, without
 // context in its message.
 func (g generator) plainAt(k int64, t time.Time) entry {
@@ -82,6 +89,13 @@ func (g generator) plainAt(k int64, t time.Time) entry {
 		// One request is served by several pods: neighbouring slots of
 		// every pod share a trace id, for the trace view (v).
 		trace = fmt.Sprintf("%016x%016x", hashOf(g.spec.repo.name, "trace", k/2), hashOf(g.spec.repo.name, "span", k/2))
+	}
+	if k%sharedRequestEvery == 0 {
+		// One in sharedRequestEvery slots belongs to a request that crosses
+		// every service: they share a trace id for each sharedRequestSpan of
+		// time, so the correlation search (ctrl+g) finds one in all of them.
+		bucket := t.Unix() / int64(sharedRequestSpan/time.Second)
+		trace = fmt.Sprintf("%016x%016x", hashOf("demo-request", "trace", bucket), hashOf("demo-request", "span", bucket))
 	}
 	path := "/v1/" + noun(g.spec.repo.name) + "s"
 	roll := r.IntN(100)
