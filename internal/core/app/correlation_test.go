@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -622,5 +623,54 @@ func TestCorrelationCancelStopsEveryStream(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("the channel did not close after the cancel")
+	}
+}
+
+// A search leaves no goroutine behind, however it ends: read to its end, cut
+// by the match cap, or cancelled while streams are open.
+func TestCorrelationLeavesNoGoroutineBehind(t *testing.T) {
+	f := newCorrFixture(t)
+	settled := func() int {
+		deadline := time.Now().Add(5 * time.Second)
+		n := runtime.NumGoroutine()
+		for time.Now().Before(deadline) {
+			time.Sleep(10 * time.Millisecond)
+			m := runtime.NumGoroutine()
+			if m == n {
+				return n
+			}
+			n = m
+		}
+		return n
+	}
+	base := settled()
+
+	for range 20 { // repeated: a leak per search would add up
+		ch, err := f.s.Open(t.Context(), f.query())
+		if err != nil {
+			t.Fatal(err)
+		}
+		collectCorrelation(t, ch)
+	}
+
+	f.s.MaxMatches = 1
+	ch, err := f.s.Open(t.Context(), f.query())
+	if err != nil {
+		t.Fatal(err)
+	}
+	collectCorrelation(t, ch)
+
+	gate := &gateSource{release: make(chan struct{})}
+	f.s.Logs, f.s.MaxParallel = gate, 4
+	ctx, cancel := context.WithCancel(t.Context())
+	if _, err := f.s.Open(ctx, f.query()); err != nil { // never read: the consumer left
+		t.Fatal(err)
+	}
+	eventually(t, "streams open", func() bool { c, _, _ := gate.snapshot(); return c == 4 })
+	cancel()
+
+	if n := settled(); n > base {
+		buf := make([]byte, 1<<16)
+		t.Errorf("%d goroutines after the searches, %d before:\n%s", n, base, buf[:runtime.Stack(buf, true)])
 	}
 }
