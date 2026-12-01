@@ -129,3 +129,37 @@ func TestKafkaReadRangeFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestTraceSubcommand(t *testing.T) {
+	var got TraceOptions
+	var called bool
+	h := Handlers{Trace: func(_ context.Context, o TraceOptions, _ io.Writer) error { called, got = true, o; return nil }}
+	exec := func(args ...string) error {
+		called = false
+		cmd := NewRootCommand(h, "v1")
+		cmd.SetArgs(args)
+		cmd.SetOut(io.Discard)
+		cmd.SetErr(io.Discard)
+		return cmd.ExecuteContext(context.Background())
+	}
+	const id = "3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10"
+	if err := exec("trace", id, "-e", "rec", "--since", "30m", "--namespace", "a", "--namespace", "b", "--containers", "all", "--yes", "--raw", "--demo", "--config", "/c"); err != nil || !called {
+		t.Fatal(err, called)
+	}
+	if got.ID != id || got.EnvFlag != "rec" || got.Since != "30m" || len(got.Namespaces) != 2 || got.Containers != "all" || !got.Yes || !got.Raw || !got.Demo || got.ConfigPath != "/c" {
+		t.Errorf("got %+v", got)
+	}
+	if err := exec("trace", id, "--from", "14:30", "--to", "15:00"); err != nil || got.From != "14:30" || got.To != "15:00" {
+		t.Errorf("%+v, %v", got, err)
+	}
+	for _, args := range [][]string{
+		{"trace"},
+		{"trace", id, "extra"},
+		{"trace", id, "--since", "1h", "--from", "14:30"},
+		{"trace", id, "--to", "15:00"},
+	} {
+		if err := exec(args...); err == nil || called {
+			t.Errorf("%v must be rejected before the search", args)
+		}
+	}
+}

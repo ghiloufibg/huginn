@@ -48,6 +48,25 @@ type KafkaOptions struct {
 	NoDecode bool
 }
 
+// TraceOptions are the options of "huginn trace".
+type TraceOptions struct {
+	Options
+	// ID is the correlation id to follow.
+	ID string
+	// Since is a window such as 1h; From and To are the bounds of an
+	// absolute range. Without any, the window of the correlation section
+	// of huginn.yaml is used.
+	Since, From, To string
+	// Namespaces narrows the search to some namespaces of the environment.
+	Namespaces []string
+	// Yes confirms a search that the TUI would ask about: a production
+	// environment, or many containers.
+	Yes bool
+	// Raw prints each line as received, one per line (for jq), without the
+	// origin.
+	Raw bool
+}
+
 // Handlers are supplied by the composition root.
 type Handlers struct {
 	// Run starts the TUI.
@@ -56,6 +75,9 @@ type Handlers struct {
 	// topics; KafkaRead prints the records of one topic. Both write to w.
 	KafkaCheck func(ctx context.Context, o KafkaOptions, w io.Writer) error
 	KafkaRead  func(ctx context.Context, o KafkaOptions, w io.Writer) error
+	// Trace prints the lines of one correlation id across the namespaces
+	// of an environment, in time order.
+	Trace func(ctx context.Context, o TraceOptions, w io.Writer) error
 }
 
 // NewRootCommand builds the huginn command tree.
@@ -96,6 +118,7 @@ func NewRootCommand(h Handlers, version string) *cobra.Command {
 	f.StringVar(&o.LogLevel, "log-level", "", "write Huginn's diagnostic log at this level (debug, info, warn, error)")
 	root.SetVersionTemplate("huginn {{.Version}}\n")
 	root.AddCommand(kafkaCommand(h))
+	root.AddCommand(traceCommand(h))
 	return root
 }
 
@@ -171,4 +194,47 @@ func checkRangeFlags(cmd *cobra.Command, since bool, from, to string) error {
 		return fmt.Errorf("--to needs --from: the range has no start")
 	}
 	return nil
+}
+
+// traceCommand is "huginn trace": the aggregated view of the TUI, from a
+// shell. It reads the logs of the environment's namespaces and prints the
+// lines of one correlation id in time order; nothing is written anywhere.
+func traceCommand(h Handlers) *cobra.Command {
+	var o TraceOptions
+	c := &cobra.Command{
+		Use:   "trace <correlation-id>",
+		Short: "Print every line of one correlation id across the namespaces of an environment, in time order (no TUI)",
+		Long: "Reads the application containers of every namespace of the environment over a window and prints, in time\n" +
+			"order, the lines whose trace_id (as mapped by the log formats) is the id, each with its namespace/service.\n" +
+			"Filtering is done here: nothing is searched or written on the cluster. Notices (a container cut, a namespace\n" +
+			"that cannot be read, lines that mention the id but have no mapped trace_id) go to stderr.\n\n" +
+			"A production environment, or a search over many containers (correlation.confirm_above_containers), is\n" +
+			"refused unless --yes is given, as the TUI asks first.",
+		Example: "  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 -e rec\n" +
+			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 -e prd --since 30m --yes\n" +
+			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 --raw | jq .",
+		Args:          cobra.ExactArgs(1),
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			o.ID = args[0]
+			if err := checkRangeFlags(cmd, o.Since != "", o.From, o.To); err != nil {
+				return err
+			}
+			return h.Trace(cmd.Context(), o, cmd.OutOrStdout())
+		},
+	}
+	f := c.Flags()
+	f.StringVarP(&o.EnvFlag, "env", "e", "", "environment: a name of environments.yaml (default: default_env)")
+	f.StringVar(&o.Since, "since", "", "history to read of every container, e.g. 15m, 1h, 2d (default: correlation.default_window)")
+	f.StringVar(&o.From, "from", "", "start of an absolute range, e.g. \"2026-11-01 14:30\", 14:30 or now-90m (local time)")
+	f.StringVar(&o.To, "to", "", "end of the range (exclusive); without it, up to now")
+	f.StringSliceVar(&o.Namespaces, "namespace", nil, "only these namespaces of the environment (repeatable; default: all of them)")
+	f.StringVar(&o.Containers, "containers", "", "containers read: app (application) or all (sidecars too); default from containers.yaml")
+	f.BoolVar(&o.Yes, "yes", false, "confirm a search in a production environment or over many containers")
+	f.BoolVar(&o.Raw, "raw", false, "print each line as received, one per line, without the origin")
+	f.StringVar(&o.ConfigPath, "config", "", "config folder (default: $HUGINN_CONFIG, else <user config dir>/huginn)")
+	f.BoolVar(&o.Demo, "demo", false, "use a synthetic in-memory cluster and, without --config, the embedded example folder")
+	f.StringVar(&o.LogLevel, "log-level", "", "write Huginn's diagnostic log at this level (debug, info, warn, error)")
+	return c
 }

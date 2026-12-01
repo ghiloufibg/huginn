@@ -18,7 +18,7 @@ import (
 func env(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
 
 // demoConfig is the embedded example folder, as --demo loads it.
-func demoConfig(t *testing.T) *config.Config {
+func demoConfig(t testing.TB) *config.Config {
 	t.Helper()
 	c, err := LoadConfig(cli.Options{Demo: true}, noFiles())
 	if err != nil {
