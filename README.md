@@ -85,6 +85,19 @@ huginn kafka read <repo> <topic> [-e env]          last records of each partitio
 
 `check` exits with `1` when a topic cannot be read, so it can run in a script. `read` prints `time  partition  #offset  key=…  value` per record; notices (`brokers unreachable, retrying…`) go to standard error.
 
+One correlation id across the namespaces of an environment, from a shell (the aggregated view of `ctrl+g`, without the TUI):
+
+```
+huginn trace <id> [-e env]                         the lines of the id in time order: time, namespace/service, pod, level, message
+      --since 1h | --from T [--to T]               how far back (default: correlation.default_window)
+      --namespace NS                               only this namespace of the environment (repeatable)
+      --containers app|all                         application containers, or sidecars too
+      --yes                                        confirm a production environment or more than correlation.confirm_above_containers containers
+      --raw                                        the lines as received, one per line (for jq)
+```
+
+It reads the logs of the environment's containers and filters here (nothing is searched on the cluster). Without `--yes` a search in a `production: true` environment is refused, as the TUI asks first. Notices (a container cut, a namespace that cannot be read, lines that mention the id without a mapped `trace_id`) go to standard error; no line found exits with `1`.
+
 Environment variables: `HUGINN_ENV`, `HUGINN_CONFIG`, `HUGINN_THEME`, `NO_COLOR` (forces the `none` theme), `HUGINN_DEBUG=1` (diagnostic log in the user cache directory, never on screen), `HUGINN_CPUPROFILE=<file>` (CPU profile of the session for `go tool pprof`).
 
 ## Services screen
@@ -133,7 +146,7 @@ The pod strip shows each pod's state: a container that is not running says `wait
 | `ctrl+s` | save the selected lines, or every displayed line, to a file (`save.dir` in `ui.yaml`), in the form of the last copy; `redact` patterns hide secrets in copies and saves |
 | mouse | click moves the cursor, `shift`+click selects from the cursor, drag selects lines, wheel scrolls; `mouse: false` in `ui.yaml` leaves the mouse to the terminal |
 | `v` | trace view: every line of the service with the same `trace_id`, on all pods, ordered by their own time, with the time since the first one. Filters, levels and pod scope are set aside and come back with `esc`. Also from zoom |
-| `ctrl+g` | every line with this line's `trace_id` in every namespace of the environment, in time order (reads the logs of every container; asks first in production, or above `correlation.confirm_above_containers`). In zoom too. |
+| `ctrl+g` | every line with this line's `trace_id` in every namespace of the environment, in time order (reads the logs of every container; asks first in production, or above `correlation.confirm_above_containers`). In zoom too. There `o` cycles oldest first, newest first and grouped by service, the strip above names the services in the order the request went through them, and `y` copies each line with its `namespace/service`. |
 | `ctrl+x` | the same for an id you type or paste, from any screen. |
 | `enter` | zoom on the entry (`J`/`K` next/previous, `p` raw JSON, `enter` hidden fields, `tab`/`shift+tab` select a field, then `=` keep or `!` hide the lines whose field has exactly this value) |
 | `f` | follow on/off |

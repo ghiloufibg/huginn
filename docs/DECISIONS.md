@@ -752,5 +752,20 @@ Plan: [`docs/plan/M24-correlation-search.md`](plan/M24-correlation-search.md).
 - **`LogEntry.Origin *Origin`** (namespace, service, workload; 8 bytes per entry, shared by a service's entries), since pod names repeat across namespaces. Only aggregated entries carry it.
 - **The view is the logs screen in a mode** (`logsScreen.corr`): the trace view's time-ordered rows, delta column and summary, an origin column, filters, zoom and select. Esc clears filters first, then leaves and cancels the search. `v` and `ctrl+g` do nothing inside it. Entry points: `ctrl+g` (id of the line under the cursor, or the zoomed line), `ctrl+x` (typed id, from any screen). Both remappable (`correlation_from_line`, `correlation_search`) and absent from help when the feature is not wired.
 - **Demo.** One slot in five of every demo service belongs to a request shared by all of them for 20 seconds, so `--demo` shows a real cross-service trace.
-- **Left out** (plan §12): `o` grouping by service, the path strip, the `huginn trace` CLI, the origin in copies, a throughput benchmark. **Not run against a real cluster.**
+- **Left out** (plan §12, as built): ids typed in mixed case differently from the line's are not seen by the raw pre-filter (the decoded `trace_id` is compared ignoring case, but only lines that pass the pre-filter are decoded). **Not run against a real cluster.**
+Status: accepted; to verify on a real cluster.
+
+## D-082 The correlation search from a shell, and the rest of its view (M24)
+
+Context: the first version of D-081 left out the extras of the plan. They are built now, each small.
+
+- **`huginn trace <id>`** runs the same use case as `ctrl+g` (`ports.CorrelationSearch`), with no TUI. It builds the search in `internal/bootstrap` from the folder like the TUI does, plans it, reads it to its end and prints the lines in `domain.SortCorrelated` order. Output: time, `namespace/service`, pod, level, message and stack, control characters escaped (D-037), passed through `ui.redact`; `--raw` prints the lines as received (escaped only on a terminal).
+- **The confirmation of D-081 becomes `--yes`.** There is no popup in a script, so a `production: true` environment, or more containers than `correlation.confirm_above_containers`, is refused with the plan in the message unless `--yes` is given. A script cannot read a production cluster by default.
+- **No line found is exit 1**, like grep, and notices go to standard error, so `huginn trace … | jq` stays clean.
+- **`o` in the aggregated view** cycles oldest first, newest first, grouped by service (oldest first inside each). Grouping reorders the rows only: the summary and the delta column still count from the earliest line.
+- **The path strip** replaces the pod strip there: services in the order of their first line. The pod strip says nothing in this view (pods of many namespaces, scope not offered).
+- **Origin in `y` copies and saves** (`namespace/service` before the pod); `Y` stays the line as received.
+- **Measured** (one laptop): the raw test for the id costs about 0.25 µs per line against about 3.6 µs to decode one, so about 15 times less for every skipped line. The scan speed of the demo cluster (about 250,000 lines/s) includes the demo's own line generation and no network: it is not a figure for a real cluster.
+- **A demo bug found by running it**: the demo generator sliced three letters off an empty repository name, so the lines of a job without repository (`nightly-report`) panicked. The search recovered and showed a notice; the generator now has a fallback and a test.
+
 Status: accepted; to verify on a real cluster.

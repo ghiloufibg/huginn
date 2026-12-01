@@ -184,19 +184,22 @@ Open, none blocking:
 
 ## 12. As built
 
-Built and tested: steps 1 to 5 of §9 (domain types, port and use case, config section and schema, the TUI result view with `ctrl+g` and `ctrl+x`, the demo request shared across services with its end-to-end test).
+Built and tested: every step of §9 (domain types, port and use case, config section and schema, the TUI result view with `ctrl+g` and `ctrl+x`, the demo request shared across services with its end-to-end test) and the extras that were first left out:
 
-**Not built, on purpose, to keep the first version small:**
+- `o` in the aggregated view cycles oldest first, newest first, and grouped by service (oldest first inside each). The summary and the delta column keep counting from the earliest line.
+- The path strip replaces the pod strip: the services in the order their first line came (`path app-rec/gateway → app-rec/orders → app-pay/payments`).
+- `y` copies and saves name the origin before the pod (`+310 ms app-pay/payments n5m1z …`); `Y` (raw) is the line as received.
+- `huginn trace <id>` prints the lines in time order from a shell (`--since`, `--from/--to`, `--namespace`, `--containers`, `--raw`). A production environment, or more containers than `correlation.confirm_above_containers`, is refused unless `--yes` is given, as the TUI asks first. Notices go to stderr, and no line found is an error (exit 1), as for grep. Output goes through `ui.redact`.
+- Benchmarks (`internal/bootstrap/correlation_bench_test.go`).
+
+**Still not built:**
 
 | Left out | Why / what happens instead |
 |---|---|
-| `o` cycling `time` / `service, time` | `o` keeps its meaning on the logs screen (newest first). |
-| The path strip (`gateway → order → …`) | The pod strip of the logs screen stays, and shows `pods all 0` here. |
-| `huginn trace <id>` CLI (step 6) | Optional in the plan; the use case is ready for it. |
-| Origin in the text of `y` / `Y` copies and saves | The copy of an aggregated line is the line as the logs screen copies it, plus the trace delta, without the origin column. |
-| A benchmark of the scan throughput | The "skips decoding" claim is tested (only matching lines reach the decoder), but its speed gain is **not measured**. |
 | Ids written in mixed case differently from the typed one | Not matched by the raw pre-filter (§4.4). |
 
 **Checked while building:** `tailer.history` cannot be reused without its session collector, so the scan reads `LogSource` directly (about 120 lines in `app/correlation.go`). `ctrl+g` and `ctrl+x` were free in the keymap. The clipboard port has no read method, so the prompt has no clipboard default: paste into it.
+
+**Measured** (`go test ./internal/bootstrap -run xxx -bench 'Correlation|Decode'`, one laptop, i7-8850H, Windows): decoding one line of the example JSON format costs about 3.6 µs and 15 allocations; the raw test that lets the search skip it costs about 0.25 µs and none, about 15 times less per skipped line. A scan of the whole demo cluster ran at about 250,000 lines/s; that includes the demo's own line generation and no network, so it says nothing about a real cluster's read speed.
 
 **Not run against a real cluster.** The tests use fakes and the demo cluster.
