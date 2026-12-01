@@ -138,6 +138,8 @@ demo:
 | `demo.rate` | number | | `1` | `--demo` only: live lines per second per pod. |
 | `kafka.*` | | | | Limits of the Kafka screen, see [Kafka limits](#limits-huginnyaml-kafka). |
 
+**The correlation search from a shell.** `huginn trace <id> [-e env]` prints the lines of one correlation id across the namespaces of an environment, in time order (the aggregated view of `ctrl+g`, without the TUI). It uses the `correlation:` section above and the `trace_id` field of each format (`fields.trace_id`). Flags: `--since` or `--from`/`--to` (default `correlation.default_window`), `--namespace` (repeatable), `--containers app|all`, `--raw` (lines as received, for `jq`), and `--yes`, needed for a `production: true` environment or more than `correlation.confirm_above_containers` containers. Notices go to standard error; no line found exits with `1`. See the README.
+
 ## 4. `environments.yaml`
 
 Where each environment lives. The environment picker (`ctrl+e`) lists them **in file order**.

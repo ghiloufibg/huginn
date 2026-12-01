@@ -16,3 +16,9 @@ windows:                       # keys 1…7, then 0 for the tail
 
 logs:
   buffer_lines: 50000          # lines kept per logs screen
+
+correlation:                   # search of one id across the namespaces (ctrl+g, ctrl+x, huginn trace)
+  default_window: 1h           # history read of every container
+  max_parallel: 8              # containers read at once (1 to 32)
+  max_lines_per_container: 200000
+  confirm_above_containers: 20 # more containers than this asks first; production always does

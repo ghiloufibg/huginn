@@ -6,3 +6,6 @@ default_env: prod
 windows:
   presets: [5m, 15m, 1h, 6h, 1d]
   default: 5m
+correlation:                   # defaults shown; all optional
+  default_window: 1h
+  max_parallel: 8
