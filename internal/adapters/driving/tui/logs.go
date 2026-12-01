@@ -802,6 +802,8 @@ func (l *logsScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		return true, l.nextPage(m)
 	case keys.Is(key, ActPagePrev):
 		return true, l.prevPage(m)
+	case keys.Is(key, ActOrder) && l.corr != nil:
+		l.cycleCorrelationOrder(m)
 	case keys.Is(key, ActOrder):
 		l.newestTop = !l.newestTop
 		l.cursor = l.shown() - 1 - l.displayCursor()
@@ -1033,7 +1035,11 @@ func (l *logsScreen) view(m *Model, w, h int) string {
 	var parts []string
 	l.linesTop, l.screenRows = 1, l.screenRows[:0] // below the header; rows filled by lines
 	if !l.fullscreen {
-		parts = append(parts, l.podStrip(m, w))
+		if l.corr != nil {
+			parts = append(parts, l.pathStrip(m, w))
+		} else {
+			parts = append(parts, l.podStrip(m, w))
+		}
 		h--
 		l.linesTop++
 	}

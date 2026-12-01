@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/ghiloufibg/huginn/internal/core/domain"
 	"github.com/ghiloufibg/huginn/internal/core/ports"
@@ -29,6 +31,8 @@ type corrState struct {
 	progress ports.CorrelationProgress
 	notices  []string
 	done     bool
+	// byService groups the rows by service, in time order inside each (o).
+	byService bool
 }
 
 // Messages of the search, tagged with the screen and its generation.
@@ -380,4 +384,50 @@ func padLines(lines []string) string {
 		out[i] = l + strings.Repeat(" ", w-lipgloss.Width(l))
 	}
 	return strings.Join(out, "\n")
+}
+
+// cycleCorrelationOrder is o in the aggregated view: oldest first, newest
+// first, then grouped by service (oldest first inside each).
+func (l *logsScreen) cycleCorrelationOrder(m *Model) {
+	var keep uint64
+	if !l.tail {
+		if e, ok := l.entryAt(l.displayCursor()); ok {
+			keep = e.Seq
+		}
+	}
+	c := l.corr
+	var label string
+	switch {
+	case c.byService:
+		c.byService, l.newestTop, label = false, false, "oldest first"
+	case l.newestTop:
+		c.byService, l.newestTop, label = true, false, "by service, oldest first"
+	default:
+		l.newestTop, label = true, "newest first"
+	}
+	l.orderTrace()
+	if i := slices.IndexFunc(l.rows, func(r viewRow) bool { return r.seq == keep }); keep != 0 && i >= 0 {
+		l.cursor = i
+		if l.newestTop {
+			l.cursor = len(l.rows) - 1 - i
+		}
+	}
+	m.flash(label)
+}
+
+// pathStrip replaces the pod strip of the aggregated view: the services the
+// request went through, in the order their first line came.
+func (l *logsScreen) pathStrip(m *Model, w int) string {
+	t := &m.opts.Theme
+	parts := []string{t.Dim.Render(" path ")}
+	if len(l.trace.path) == 0 {
+		parts = append(parts, t.Dim.Render("no line yet"))
+	}
+	for i, o := range l.trace.path {
+		if i > 0 {
+			parts = append(parts, t.Dim.Render(" → "))
+		}
+		parts = append(parts, m.podInk(l.podColor[originKey(o)]).paint(o.String()))
+	}
+	return ansi.Truncate(strings.Join(parts, ""), w, "…")
 }

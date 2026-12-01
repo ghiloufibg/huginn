@@ -341,3 +341,91 @@ func TestCorrelationPlanErrorIsShown(t *testing.T) {
 		t.Errorf("a failed plan is shown as an error: %v", c.err)
 	}
 }
+
+// doneCorrelation opens the aggregated view over smallPlan and feeds it the
+// four lines of the test request.
+func doneCorrelation(t *testing.T) (*Model, *logsScreen) {
+	t.Helper()
+	m, _, _ := openCorrelationOf(t, smallPlan)
+	c := m.top().(*logsScreen)
+	feedCorr(m, c, corrBatch(true, finished(4)))
+	return m, c
+}
+
+func shownMessages(l *logsScreen) string {
+	var msgs []string
+	for i := range l.shown() {
+		e, _ := l.entryAt(i)
+		msgs = append(msgs, e.Message)
+	}
+	return strings.Join(msgs, " | ")
+}
+
+func TestCorrelationOrderCyclesTimeNewestFirstThenByService(t *testing.T) {
+	m, c := doneCorrelation(t)
+	const oldest = "request received POST /v1/orders | order created | charge failed | order confirmed"
+	if got := shownMessages(c); got != oldest {
+		t.Fatalf("start:\n got %s\nwant %s", got, oldest)
+	}
+
+	press(m, "o")
+	if got, want := shownMessages(c), "order confirmed | charge failed | order created | request received POST /v1/orders"; got != want {
+		t.Errorf("newest first:\n got %s\nwant %s", got, want)
+	}
+
+	press(m, "o")
+	// By namespace/service, oldest first inside each: app-pay/payments,
+	// app-rec/gateway, app-rec/orders-api.
+	if got, want := shownMessages(c), "charge failed | request received POST /v1/orders | order created | order confirmed"; got != want {
+		t.Errorf("by service:\n got %s\nwant %s", got, want)
+	}
+	if !strings.Contains(render(m, 170, 10), "+700 ms") {
+		t.Error("the summary still spans the whole request when grouped")
+	}
+
+	press(m, "o")
+	if got := shownMessages(c); got != oldest {
+		t.Errorf("back to oldest first:\n got %s\nwant %s", got, oldest)
+	}
+}
+
+func TestCorrelationOrderKeepsTheCursorOnItsLine(t *testing.T) {
+	m, c := doneCorrelation(t)
+	c.cursor, c.tail = 2, false // "charge failed"
+	press(m, "o")
+	press(m, "o")
+	if e, _ := c.entryAt(c.displayCursor()); e == nil || e.Message != "charge failed" {
+		t.Fatalf("the cursor must stay on its line when the order changes, got %+v", e)
+	}
+}
+
+func TestCorrelationCopyNamesTheOriginOfEachLine(t *testing.T) {
+	m, c := doneCorrelation(t)
+	e, _ := c.entryAt(2) // the payments line
+	var shown, raw strings.Builder
+	c.lineWriter(m, copyShown).write(&shown, e)
+	c.lineWriter(m, copyRaw).write(&raw, e)
+	if !strings.HasPrefix(shown.String(), "+310 ms app-pay/payments ") {
+		t.Errorf("a copy as shown starts with the delta and the origin, got %q", shown.String())
+	}
+	if strings.Contains(raw.String(), "app-pay/payments") {
+		t.Errorf("a raw copy is the line as received, got %q", raw.String())
+	}
+}
+
+func TestCorrelationPathStripListsServicesInTheOrderOfTheirFirstLine(t *testing.T) {
+	m, _ := doneCorrelation(t)
+	out := render(m, 170, 10)
+	want := "path app-rec/gateway → app-rec/orders → app-pay/payments"
+	if !strings.Contains(out, want) {
+		t.Errorf("missing %q in:\n%s", want, out)
+	}
+	if strings.Contains(out, "pods all") {
+		t.Errorf("the pod strip gives way to the path:\n%s", out)
+	}
+	press(m, "o")
+	press(m, "o") // grouped by service: the path stays the order of time
+	if !strings.Contains(render(m, 170, 10), want) {
+		t.Error("grouping by service must not change the path")
+	}
+}

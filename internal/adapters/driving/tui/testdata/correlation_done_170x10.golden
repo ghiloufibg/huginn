@@ -1,5 +1,5 @@
  huginn  REC  gke_acme_europe-west1_main / app-rec   services / correlation / 3f2a91c4-1b7…                                             demo · watching · synced 19:14:02 
- pods  all 0                                                                                                                                                              
+ path app-rec/gateway → app-rec/orders → app-pay/payments                                                                                                                 
      +0 ms app-rec/gateway  q8w2e 19:14:02.000  INFO [exec-1] i.g.gateway : request received POST /v1/orders                                                              
    +100 ms app-rec/orders   x4v7b 19:14:02.100  INFO [exec-1] i.g.orders : order created                                                                                  
    +310 ms app-pay/payments n5m1z 19:14:02.310 ERROR [exec-1] i.g.payments : charge failed                                                                                

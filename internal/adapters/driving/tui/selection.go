@@ -249,6 +249,10 @@ func (w lineWriter) write(b *strings.Builder, e *domain.LogEntry) {
 		b.WriteString(formatDelta(e.Time.Sub(w.traceStart)))
 		b.WriteByte(' ')
 	}
+	if e.Origin != nil { // an aggregated search: where the line came from
+		b.WriteString(e.Origin.String())
+		b.WriteByte(' ')
+	}
 	if id := podLabelFor(e.Pod, w.podID); id != "" {
 		b.WriteString(id)
 		if w.containers && e.Container != "" {

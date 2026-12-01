@@ -34,6 +34,8 @@ type traceState struct {
 	// services and namespaces count the origins of an aggregated search
 	// (correlation.go); zero in a trace of one service.
 	services, namespaces int
+	// path lists the services in the order their first line came.
+	path []*domain.Origin
 }
 
 // enterTrace opens the trace of the entry seq, or switches to it from
@@ -112,23 +114,58 @@ func (l *logsScreen) orderTrace() {
 		}
 		return time.Time{}
 	}
-	sorted := slices.IsSortedFunc(l.rows, func(a, b viewRow) int { return timeOf(a).Compare(timeOf(b)) })
-	if !sorted {
-		slices.SortStableFunc(l.rows, func(a, b viewRow) int { return timeOf(a).Compare(timeOf(b)) })
+	// The aggregated view can group the rows by service (o); time orders
+	// the rows of one service.
+	serviceOf := func(r viewRow) string {
+		if i, ok := l.buf.Index(r.seq); ok {
+			if o := l.buf.At(i).Origin; o != nil {
+				return o.String()
+			}
+		}
+		return ""
+	}
+	byService := l.corr != nil && l.corr.byService
+	compare := func(a, b viewRow) int {
+		if byService {
+			if c := strings.Compare(serviceOf(a), serviceOf(b)); c != 0 {
+				return c
+			}
+		}
+		return timeOf(a).Compare(timeOf(b))
+	}
+	if !slices.IsSortedFunc(l.rows, compare) {
+		slices.SortStableFunc(l.rows, compare)
 	}
 	t.start, t.end, t.pods, t.partial = time.Time{}, time.Time{}, 0, false
 	if len(l.rows) == 0 {
 		return
 	}
 	t.start, t.end = timeOf(l.rows[0]), timeOf(l.rows[len(l.rows)-1])
+	if byService { // the first row is no longer the earliest
+		for _, r := range l.rows {
+			if at := timeOf(r); at.Before(t.start) {
+				t.start = at
+			} else if at.After(t.end) {
+				t.end = at
+			}
+		}
+	}
 	pods := map[string]bool{}
 	services, namespaces := map[string]bool{}, map[string]bool{}
+	firstSeen := map[string]time.Time{} // per service: its earliest line, for the path
+	var origins []*domain.Origin
 	for _, r := range l.rows {
 		if i, ok := l.buf.Index(r.seq); ok {
 			e := l.buf.At(i)
 			// Pod names repeat across namespaces: an aggregated search counts pods per origin.
 			if e.Origin != nil {
 				pods[e.Origin.Namespace+"/"+e.Pod] = true
+				if at, seen := firstSeen[e.Origin.String()]; !seen {
+					origins = append(origins, e.Origin)
+					firstSeen[e.Origin.String()] = e.Time
+				} else if e.Time.Before(at) {
+					firstSeen[e.Origin.String()] = e.Time
+				}
 				services[e.Origin.String()] = true
 				namespaces[e.Origin.Namespace] = true
 			} else {
@@ -142,6 +179,13 @@ func (l *logsScreen) orderTrace() {
 	t.pods = len(pods)
 	if l.corr != nil {
 		t.services, t.namespaces = len(services), len(namespaces)
+		slices.SortStableFunc(origins, func(a, b *domain.Origin) int {
+			if c := firstSeen[a.String()].Compare(firstSeen[b.String()]); c != 0 {
+				return c
+			}
+			return strings.Compare(a.String(), b.String())
+		})
+		t.path = origins
 	}
 }
 
