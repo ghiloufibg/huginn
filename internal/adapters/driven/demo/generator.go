@@ -125,7 +125,7 @@ func (g generator) plainAt(k int64, t time.Time) entry {
 		case 1:
 			return entry{
 				at: t, level: "DEBUG", logger: pkg + ".cache.IdempotencyCache", thread: thread, trace: trace,
-				message: fmt.Sprintf("cache hit key=%s_%05x ttl=%ds", noun(g.spec.repo.name)[:3], r.IntN(1<<20), 30+r.IntN(270)),
+				message: fmt.Sprintf("cache hit key=%s_%05x ttl=%ds", keyPrefix(g.spec.repo.name), r.IntN(1<<20), 30+r.IntN(270)),
 			}
 		default:
 			return entry{

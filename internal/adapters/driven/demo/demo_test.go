@@ -313,3 +313,15 @@ func TestDemoDeployments(t *testing.T) {
 		}
 	}
 }
+
+// A workload without a repository (a job such as nightly-report) has an
+// empty repository name: its lines must still be generated, whatever the
+// slot.
+func TestLinesOfAWorkloadWithoutRepository(t *testing.T) {
+	g := generator{seed: 42, pod: "nightly-report-9cdnjrvpkq-grzww", start: time.Date(2026, 9, 26, 19, 0, 0, 0, time.UTC)}
+	for k := range int64(2000) {
+		if e := g.plainAt(k, g.start.Add(time.Duration(k)*time.Second)); e.message == "" {
+			t.Fatalf("slot %d: no message", k)
+		}
+	}
+}

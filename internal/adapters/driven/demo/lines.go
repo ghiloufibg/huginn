@@ -147,3 +147,14 @@ func domainClass(workload string) string {
 	}
 	return c
 }
+
+// keyPrefix is the first three letters of a repository's noun, the start of
+// a generated cache key; a workload without repository ("nightly-report"
+// has none) gets "key".
+func keyPrefix(repo string) string {
+	n := noun(repo)
+	if len(n) < 3 {
+		return "key"
+	}
+	return n[:3]
+}
