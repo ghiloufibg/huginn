@@ -63,9 +63,65 @@ func TestLabLogSourceContract(t *testing.T) {
 		t.Skip("the lab needs a restarted container and a running one never restarted (kubectl rollout restart deploy/payment-worker)")
 	}
 	portstest.RunLogSourceContract(t, func(t *testing.T) portstest.LogFixture {
-		return portstest.LogFixture{Source: c, Clock: wallClock{}, Request: *prev, NoPrevRequest: *noPrev}
+		return portstest.LogFixture{Source: retryPrevious{c}, Clock: wallClock{}, Request: *prev, NoPrevRequest: *noPrev}
 	})
 }
+
+// retryPrevious absorbs a race of the lab only: a crash-looping container
+// restarts every few seconds, and the kubelet can remove the dead container
+// the pod status named between our request and its read. The next terminated
+// instance is readable, so a previous read that ends in "logs no longer on
+// the node" is asked again. Everything else passes through unchanged, and the
+// synchronous ErrNotFound of "no previous instance" is never retried.
+type retryPrevious struct{ ports.LogSource }
+
+func (r retryPrevious) Stream(ctx context.Context, req ports.LogRequest) (ports.LogStream, error) {
+	if !req.Previous || req.Follow {
+		return r.LogSource.Stream(ctx, req)
+	}
+	for try := 0; ; try++ {
+		st, err := r.LogSource.Stream(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		var lines []domain.RawLine
+		for l := range st.Lines() {
+			lines = append(lines, l)
+		}
+		if err := st.Err(); errors.Is(err, domain.ErrNotFound) && try < 5 {
+			select {
+			case <-time.After(2 * time.Second):
+				continue
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+		}
+		return replayed{lines: lines, err: st.Err()}.stream(), nil
+	}
+}
+
+// replayed is a finished stream: its lines are already read.
+type replayed struct {
+	lines []domain.RawLine
+	err   error
+}
+
+func (r replayed) stream() ports.LogStream {
+	ch := make(chan domain.RawLine, len(r.lines))
+	for _, l := range r.lines {
+		ch <- l
+	}
+	close(ch)
+	return replayedStream{ch: ch, err: r.err}
+}
+
+type replayedStream struct {
+	ch  chan domain.RawLine
+	err error
+}
+
+func (s replayedStream) Lines() <-chan domain.RawLine { return s.ch }
+func (s replayedStream) Err() error                   { return s.err }
 
 // labLogRequests picks a crash-looping container whose previous instance
 // can be read, and a running container never restarted.
