@@ -150,7 +150,10 @@ type logsScreen struct {
 	// corr is set when the screen aggregates the lines of one correlation
 	// id across the namespaces (correlation.go); it shows the trace view's
 	// rows, time ordered. originWidth is the width of its origin column.
-	corr        *corrState
+	corr *corrState
+	// zoom is the zoom opened over this screen, if any: it follows its entry
+	// when the buffer is renumbered.
+	zoom        *zoomScreen
 	originWidth int
 	sel         selection // lines selected for copying (selection.go)
 	// mouse (mouse.go): the display position of the line on each screen
@@ -439,10 +442,21 @@ func (l *logsScreen) mergeLate(late []domain.LogEntry) {
 	if keep != 0 {
 		keep, _ = renumber(keep)
 	}
+	l.renumberPinned(renumber)
+	l.rebuildFrom(keep)
+}
+
+// renumberPinned moves the sequence numbers the screen keeps (the entry the
+// trace was entered on, the entry zoomed) to where InsertLate put the
+// entries; one that left the buffer becomes 0.
+func (l *logsScreen) renumberPinned(renumber func(uint64) (uint64, bool)) {
 	if l.trace != nil {
 		l.trace.seq, _ = renumber(l.trace.seq)
 	}
-	l.rebuildFrom(keep)
+	if l.zoom != nil {
+		l.zoom.seq, _ = renumber(l.zoom.seq)
+	}
+	l.sel.renumber(renumber)
 }
 
 // ingest appends entries to the buffer and the view.
@@ -465,15 +479,25 @@ func (l *logsScreen) ingest(entries []domain.LogEntry) {
 			added++
 		}
 	}
+	// With the newest entry on top, the rows just appended are displayed
+	// above the cursor: keep the same entries on screen.
+	shift := func() {
+		if l.newestTop && !l.tail && !l.paused {
+			l.cursor += added
+			l.offset += added
+		}
+	}
 	if l.dirty && !l.editing {
 		l.rebuild()
-	} else if l.trace != nil && added > 0 {
-		l.keepCursor(l.orderTrace)
+		shift()
+		return
 	}
-	if l.newestTop && !l.tail && !l.paused {
-		// New entries are inserted above: keep the same entries on screen.
-		l.cursor += added
-		l.offset += added
+	// The shift comes first: keepCursor finds the entry under the cursor in
+	// the rows as they are now, then follows it while the trace rows are
+	// sorted by time (shifting after it moved the cursor to another entry).
+	shift()
+	if l.trace != nil && added > 0 {
+		l.keepCursor(l.orderTrace)
 	}
 }
 
@@ -490,16 +514,18 @@ func (l *logsScreen) evict() {
 	if l.trace != nil {
 		// Trace rows are ordered by entry time, not by sequence: drop the
 		// evicted ones wherever they are.
-		kept := l.rows[:0]
-		for _, r := range l.rows {
-			if r.seq < first {
-				l.count(r, -1)
-				continue
+		l.keepCursor(func() {
+			kept := l.rows[:0]
+			for _, r := range l.rows {
+				if r.seq < first {
+					l.count(r, -1)
+					continue
+				}
+				kept = append(kept, r)
 			}
-			kept = append(kept, r)
-		}
-		l.rows = kept
-		l.orderTrace()
+			l.rows = kept
+			l.orderTrace()
+		})
 		return
 	}
 	n := 0
@@ -593,6 +619,7 @@ func (l *logsScreen) rebuildFrom(keep uint64) {
 			if keep != 0 {
 				keep, _ = renumber(keep)
 			}
+			l.renumberPinned(renumber)
 		}
 	}
 	idx := l.idxBuf[:0]

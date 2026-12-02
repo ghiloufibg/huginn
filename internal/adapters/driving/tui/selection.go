@@ -27,6 +27,32 @@ type selection struct {
 // active reports whether any line is selected.
 func (s *selection) active() bool { return s.anchor != 0 || len(s.marks) > 0 }
 
+// renumber follows the entries InsertLate moved; one that left the buffer
+// leaves the selection (a range with an end gone is dropped).
+func (s *selection) renumber(renumber func(uint64) (uint64, bool)) {
+	moved := func(old uint64) uint64 {
+		if seq, ok := renumber(old); ok {
+			return seq
+		}
+		return 0
+	}
+	if s.anchor != 0 {
+		s.anchor, s.end = moved(s.anchor), moved(s.end)
+		if s.anchor == 0 || s.end == 0 {
+			s.anchor, s.end, s.extending = 0, 0, false
+		}
+	}
+	if len(s.marks) > 0 {
+		marks := make(map[uint64]bool, len(s.marks))
+		for old := range s.marks {
+			if seq := moved(old); seq != 0 {
+				marks[seq] = true
+			}
+		}
+		s.marks = marks
+	}
+}
+
 // toggleRange starts a range at the cursor, or ends the one being
 // extended (it stays selected).
 func (l *logsScreen) toggleRange(m *Model) {

@@ -45,7 +45,18 @@ func zoomFields(e *domain.LogEntry) []zoomField {
 	return out
 }
 
-func newZoomScreen(l *logsScreen, seq uint64) *zoomScreen { return &zoomScreen{logs: l, seq: seq} }
+func newZoomScreen(l *logsScreen, seq uint64) *zoomScreen {
+	z := &zoomScreen{logs: l, seq: seq}
+	l.zoom = z
+	return z
+}
+
+// close detaches the zoom from the logs once left.
+func (z *zoomScreen) close() {
+	if z.logs.zoom == z {
+		z.logs.zoom = nil
+	}
+}
 
 func (z *zoomScreen) crumbs() []string {
 	return []string{"services", z.logs.repo, "logs", fmt.Sprintf("entry %d", z.seq)}
