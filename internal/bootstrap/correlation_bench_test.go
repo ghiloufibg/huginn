@@ -40,7 +40,11 @@ func BenchmarkCorrelationScan(b *testing.B) {
 	var lines uint64
 	b.ResetTimer()
 	for range b.N {
-		ch, err := search.Open(b.Context(), q)
+		plan, err := search.Plan(b.Context(), q)
+		if err != nil {
+			b.Fatal(err)
+		}
+		ch, err := search.Open(b.Context(), plan)
 		if err != nil {
 			b.Fatal(err)
 		}

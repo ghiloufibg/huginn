@@ -129,6 +129,15 @@ func (f found) noticeContaining(s string) bool {
 }
 
 // collectCorrelation reads a search to its end.
+// planOpen plans a search and opens the plan, as the views do.
+func planOpen(s *CorrelationSearches, ctx context.Context, q ports.CorrelationQuery) (<-chan ports.CorrelationBatch, error) {
+	p, err := s.Plan(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	return s.Open(ctx, p)
+}
+
 func collectCorrelation(t *testing.T, ch <-chan ports.CorrelationBatch) found {
 	t.Helper()
 	var out found
@@ -157,7 +166,7 @@ func collectCorrelation(t *testing.T, ch <-chan ports.CorrelationBatch) found {
 
 func TestCorrelationFindsTheIdAcrossNamespaces(t *testing.T) {
 	f := newCorrFixture(t)
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,7 +209,7 @@ func TestCorrelationFindsTheIdAcrossNamespaces(t *testing.T) {
 
 func TestCorrelationEntriesOfAServiceShareOneOrigin(t *testing.T) {
 	f := newCorrFixture(t)
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -251,7 +260,7 @@ func TestCorrelationNarrowsToNamespaces(t *testing.T) {
 	f := newCorrFixture(t)
 	q := f.query()
 	q.Namespaces = []string{"ns-b"}
-	ch, err := f.s.Open(t.Context(), q)
+	ch, err := planOpen(f.s, t.Context(), q)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -270,7 +279,7 @@ func TestCorrelationNeverReadsAnotherEnvironmentsNamespace(t *testing.T) {
 	f := newCorrFixture(t)
 	q := f.query()
 	q.Namespaces = []string{"ns-other-env"}
-	_, err := f.s.Open(t.Context(), q)
+	_, err := planOpen(f.s, t.Context(), q)
 	if !errors.Is(err, domain.ErrNotFound) {
 		t.Fatalf("a namespace outside the environment must be refused with ErrNotFound, got %v", err)
 	}
@@ -290,7 +299,7 @@ func TestCorrelationOneForbiddenNamespaceDoesNotHideTheOthers(t *testing.T) {
 	if !slices.Equal(plan.Namespaces, []string{"ns-a", "ns-b"}) || len(plan.Notices) != 1 || !strings.Contains(plan.Notices[0].Text, "ns-c") {
 		t.Errorf("plan = %+v, want ns-a and ns-b with one notice naming ns-c", plan)
 	}
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := f.s.Open(t.Context(), plan)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -298,15 +307,15 @@ func TestCorrelationOneForbiddenNamespaceDoesNotHideTheOthers(t *testing.T) {
 	if len(got.entries) != 4 {
 		t.Errorf("the 4 lines of ns-a and ns-b must still be found, got %q", got.messages())
 	}
-	if !got.noticeContaining("ns-c") {
-		t.Errorf("the search must say ns-c was not searched, notices = %q", got.notices)
+	if got.noticeContaining("ns-c") {
+		t.Errorf("the plan's notice is said once, with the plan, notices = %q", got.notices)
 	}
 }
 
 func TestCorrelationFailsWhenNoNamespaceCanBeRead(t *testing.T) {
 	f := newCorrFixture(t)
 	f.cluster.SetErr(domain.KindError(domain.ErrUnreachable, "no route to the cluster"))
-	_, err := f.s.Open(t.Context(), f.query())
+	_, err := planOpen(f.s, t.Context(), f.query())
 	if !errors.Is(err, domain.ErrUnreachable) {
 		t.Fatalf("got %v, want the cause (ErrUnreachable)", err)
 	}
@@ -318,7 +327,7 @@ func TestCorrelationMatchesIdsWhateverTheirCase(t *testing.T) {
 	f.logs.SetLines("ns-a", "gateway-0", "gateway", []domain.RawLine{
 		corrLine("gateway-0", "gateway", t0.Add(-time.Minute), "shouted trace="+upper),
 	}, nil)
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -330,7 +339,7 @@ func TestCorrelationMatchesIdsWhateverTheirCase(t *testing.T) {
 
 func TestCorrelationDoesNotDecodeLinesWithoutTheId(t *testing.T) {
 	f := newCorrFixture(t)
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -345,7 +354,7 @@ func TestCorrelationReportsLinesNoFormatMaps(t *testing.T) {
 	f := newCorrFixture(t)
 	blind := &blindDecoder{}
 	f.s.Decoders = decodersByRepo{byRepo: map[string]ports.LogDecoder{"payments": blind}, fallback: f.dec}
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -370,7 +379,7 @@ func TestCorrelationIgnoresLinesThatOnlyMentionTheId(t *testing.T) {
 	f.logs.SetLines("ns-a", "gateway-0", "gateway", []domain.RawLine{
 		corrLine("gateway-0", "gateway", t0.Add(-time.Minute), "debug: looked up "+corrUUID+" trace=11111111-2222-4333-8444-555555555555"),
 	}, nil)
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -393,7 +402,7 @@ func TestCorrelationTellsWhenAContainerWasCut(t *testing.T) {
 		corrLine("gateway-0", "gateway", t0.Add(-4*time.Minute), "two trace="+corrUUID),
 		corrLine("gateway-0", "gateway", t0.Add(-3*time.Minute), "three trace="+corrUUID),
 	}, nil)
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -409,7 +418,7 @@ func TestCorrelationTellsWhenAContainerWasCut(t *testing.T) {
 func TestCorrelationStopsKeepingMatchesAtTheCap(t *testing.T) {
 	f := newCorrFixture(t)
 	f.s.MaxMatches = 3
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -429,7 +438,7 @@ func TestCorrelationRangeWindow(t *testing.T) {
 	// Only the lines of the first 350 ms: gateway "request received",
 	// orders "order created" and both payments lines.
 	q.Window = domain.TimeWindow{From: base, To: base.Add(350 * time.Millisecond)}
-	ch, err := f.s.Open(t.Context(), q)
+	ch, err := planOpen(f.s, t.Context(), q)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -456,7 +465,7 @@ func TestCorrelationRejectsBadQueries(t *testing.T) {
 	for _, tt := range tests {
 		q := good
 		tt.mutate(&q)
-		if _, err := f.s.Open(t.Context(), q); err == nil || !strings.Contains(err.Error(), tt.want) {
+		if _, err := planOpen(f.s, t.Context(), q); err == nil || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("%s: Open error = %v, want one containing %q", tt.name, err, tt.want)
 		}
 		if _, err := f.s.Plan(t.Context(), q); err == nil {
@@ -475,7 +484,7 @@ func TestCorrelationEmptyResultStillEnds(t *testing.T) {
 	q := f.query()
 	id, _ := domain.ParseCorrelationID("99999999-9999-4999-8999-999999999999")
 	q.ID = id
-	ch, err := f.s.Open(t.Context(), q)
+	ch, err := planOpen(f.s, t.Context(), q)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -488,7 +497,7 @@ func TestCorrelationEmptyResultStillEnds(t *testing.T) {
 func TestCorrelationWithNothingToReadStillEnds(t *testing.T) {
 	f := newCorrFixture(t)
 	f.s.Scopes = scopes("ns-empty")
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -501,7 +510,7 @@ func TestCorrelationWithNothingToReadStillEnds(t *testing.T) {
 func TestCorrelationSkipsContainersWithoutLogs(t *testing.T) {
 	f := newCorrFixture(t)
 	f.cluster.PutPod(appPod("ns-a", "gateway-1", "gateway", false)) // no lines set: its stream says not found
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -514,7 +523,7 @@ func TestCorrelationSkipsContainersWithoutLogs(t *testing.T) {
 func TestCorrelationReportsAContainerItCannotRead(t *testing.T) {
 	f := newCorrFixture(t)
 	f.logs.SetErr(domain.KindError(domain.ErrForbidden, "pods/log is forbidden"))
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -585,7 +594,7 @@ func TestCorrelationNeverReadsMoreThanMaxParallelContainersAtOnce(t *testing.T) 
 	}
 	gate := &gateSource{release: make(chan struct{})}
 	f.s.Logs, f.s.MaxParallel = gate, 3
-	ch, err := f.s.Open(t.Context(), f.query()) // 10 containers
+	ch, err := planOpen(f.s, t.Context(), f.query()) // 10 containers
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -609,7 +618,7 @@ func TestCorrelationCancelStopsEveryStream(t *testing.T) {
 	gate := &gateSource{release: make(chan struct{})}
 	f.s.Logs, f.s.MaxParallel = gate, 4
 	ctx, cancel := context.WithCancel(t.Context())
-	ch, err := f.s.Open(ctx, f.query())
+	ch, err := planOpen(f.s, ctx, f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -646,7 +655,7 @@ func TestCorrelationLeavesNoGoroutineBehind(t *testing.T) {
 	base := settled()
 
 	for range 20 { // repeated: a leak per search would add up
-		ch, err := f.s.Open(t.Context(), f.query())
+		ch, err := planOpen(f.s, t.Context(), f.query())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -654,7 +663,7 @@ func TestCorrelationLeavesNoGoroutineBehind(t *testing.T) {
 	}
 
 	f.s.MaxMatches = 1
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -663,7 +672,7 @@ func TestCorrelationLeavesNoGoroutineBehind(t *testing.T) {
 	gate := &gateSource{release: make(chan struct{})}
 	f.s.Logs, f.s.MaxParallel = gate, 4
 	ctx, cancel := context.WithCancel(t.Context())
-	if _, err := f.s.Open(ctx, f.query()); err != nil { // never read: the consumer left
+	if _, err := planOpen(f.s, ctx, f.query()); err != nil { // never read: the consumer left
 		t.Fatal(err)
 	}
 	eventually(t, "streams open", func() bool { c, _, _ := gate.snapshot(); return c == 4 })
@@ -681,7 +690,7 @@ func TestCorrelationReportsProgressBeforeAnyContainerIsDone(t *testing.T) {
 	f := newCorrFixture(t)
 	gate := &gateSource{release: make(chan struct{})}
 	f.s.Logs = gate
-	ch, err := f.s.Open(t.Context(), f.query())
+	ch, err := planOpen(f.s, t.Context(), f.query())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -693,5 +702,33 @@ func TestCorrelationReportsProgressBeforeAnyContainerIsDone(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("no batch before the first container is done")
+	}
+}
+
+// Open reads the plan it is given: the cluster is not listed again, and a
+// pod that came after the plan is not read.
+func TestCorrelationOpenReadsThePlanWithoutListingAgain(t *testing.T) {
+	f := newCorrFixture(t)
+	plan, err := f.s.Plan(t.Context(), f.query())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.cluster.SetErr(domain.KindError(domain.ErrUnreachable, "listing again"))
+	ch, err := f.s.Open(t.Context(), plan)
+	if err != nil {
+		t.Fatalf("open lists the cluster again: %v", err)
+	}
+	if got := collectCorrelation(t, ch); got.last.Progress.Containers != plan.Containers {
+		t.Errorf("read %d containers, the plan holds %d", got.last.Progress.Containers, plan.Containers)
+	}
+}
+
+func TestCorrelationOpenRefusesAPlanItDidNotMake(t *testing.T) {
+	f := newCorrFixture(t)
+	if _, err := f.s.Open(t.Context(), ports.CorrelationPlan{Query: f.query(), Containers: 3}); err == nil {
+		t.Error("a plan without its containers is refused")
+	}
+	if _, err := f.s.Open(t.Context(), ports.CorrelationPlan{}); err == nil {
+		t.Error("a plan without its query is refused")
 	}
 }

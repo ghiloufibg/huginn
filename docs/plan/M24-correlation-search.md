@@ -74,7 +74,9 @@ type CorrelationBatch struct {
 }
 
 type CorrelationSearch interface {
-    Open(ctx context.Context, q CorrelationQuery) (<-chan CorrelationBatch, error)
+    Plan(ctx context.Context, q CorrelationQuery) (CorrelationPlan, error)
+    // Open reads the plan as Plan returned it (D-085): the cluster is not listed again.
+    Open(ctx context.Context, p CorrelationPlan) (<-chan CorrelationBatch, error)
 }
 ```
 

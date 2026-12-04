@@ -174,9 +174,12 @@ func (l *logsScreen) startSearch(m *Model) tea.Cmd {
 		l.corr.done, l.loading = true, false
 		return nil
 	}
-	ctx, gen, q, search := l.corr.ctx, l.gen, l.correlationQuery(m), m.opts.Correlation
+	if l.corr.plan == nil { // planned first: corrPlannedMsg starts the search
+		return nil
+	}
+	ctx, gen, plan, search := l.corr.ctx, l.gen, *l.corr.plan, m.opts.Correlation
 	return func() tea.Msg {
-		ch, err := search.Open(ctx, q)
+		ch, err := search.Open(ctx, plan) // the plan as confirmed: not listed again
 		return corrStartedMsg{screen: l, gen: gen, ch: ch, err: err}
 	}
 }

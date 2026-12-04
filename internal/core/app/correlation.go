@@ -73,19 +73,11 @@ func (s *CorrelationSearches) logger() *slog.Logger {
 	return slog.New(slog.DiscardHandler)
 }
 
-// corrTarget is one container to read.
-type corrTarget struct {
-	pod       domain.Pod
-	container string
-	repo      string // the repository, for the container's format
-	origin    *domain.Origin
-}
-
 // corrPlan is what a search reads.
 type corrPlan struct {
 	scope      ports.Scope
 	namespaces []string
-	targets    []corrTarget
+	targets    []ports.CorrelationTarget
 	pods       int
 	services   int
 	notices    []ports.LogNotice
@@ -98,18 +90,25 @@ func (s *CorrelationSearches) Plan(ctx context.Context, q ports.CorrelationQuery
 		return ports.CorrelationPlan{}, err
 	}
 	return ports.CorrelationPlan{
+		Query: q, Scope: p.scope,
 		Namespaces: p.namespaces, Pods: p.pods, Containers: len(p.targets), Services: p.services, Notices: p.notices,
+		Targets: p.targets,
 	}, nil
 }
 
-// Open implements ports.CorrelationSearch.
-func (s *CorrelationSearches) Open(ctx context.Context, q ports.CorrelationQuery) (<-chan ports.CorrelationBatch, error) {
-	p, err := s.plan(ctx, q)
-	if err != nil {
+// Open implements ports.CorrelationSearch: it reads the plan as it was
+// confirmed, without listing the cluster again (D-085).
+func (s *CorrelationSearches) Open(ctx context.Context, plan ports.CorrelationPlan) (<-chan ports.CorrelationBatch, error) {
+	if err := validateCorrelation(plan.Query); err != nil {
 		return nil, err
 	}
+	if len(plan.Targets) != plan.Containers {
+		return nil, fmt.Errorf("correlation plan lists %d containers but holds %d: open a plan Plan returned", plan.Containers, len(plan.Targets))
+	}
+	// The plan's notices were the caller's with the plan: not repeated.
+	p := &corrPlan{scope: plan.Scope, targets: plan.Targets}
 	out := make(chan ports.CorrelationBatch, 1)
-	go s.run(ctx, q, p, out)
+	go s.run(ctx, plan.Query, p, out)
 	return out, nil
 }
 
@@ -285,7 +284,7 @@ func (p *corrPlan) addTargets(f domain.ContainerFilter, mode domain.ContainerMod
 		p.pods++
 		services[service+"\x00"+pod.Namespace] = true
 		for _, c := range containers {
-			p.targets = append(p.targets, corrTarget{pod: pod, container: c.Name, repo: service, origin: origin})
+			p.targets = append(p.targets, ports.CorrelationTarget{Pod: pod, Container: c.Name, Service: service, Origin: origin})
 		}
 	}
 	p.services = len(services)
@@ -303,7 +302,7 @@ func cmpString(a, b string) int {
 
 // corrResult is what reading one container found.
 type corrResult struct {
-	target   corrTarget
+	target   ports.CorrelationTarget
 	entries  []domain.LogEntry
 	lines    uint64
 	unmapped int // lines that mention the id but have no trace_id
@@ -314,7 +313,7 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 	defer close(out)
 	total := len(p.targets)
 	results := make(chan corrResult, total) // never blocks a worker
-	jobs := make(chan corrTarget)
+	jobs := make(chan ports.CorrelationTarget)
 	var wg sync.WaitGroup
 	for range min(s.parallel(), max(total, 1)) {
 		wg.Add(1)
@@ -367,7 +366,7 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 			pending.Notices = append(pending.Notices, r.notices...)
 			pending.Progress = prog
 			if r.unmapped > 0 {
-				unmapped[r.target.origin.String()] += r.unmapped
+				unmapped[r.target.Origin.String()] += r.unmapped
 			}
 			dirty = true
 		case send <- pending:
@@ -399,13 +398,13 @@ func mapsKeys(m map[string]int) func(yield func(string) bool) {
 }
 
 // scan reads one container's window and keeps the lines of the id.
-func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery, scope ports.Scope, t corrTarget) (res corrResult) {
+func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery, scope ports.Scope, t ports.CorrelationTarget) (res corrResult) {
 	res.target = t
-	defer recovered(s.logger(), "correlation scan of "+t.pod.Name+"/"+t.container, func(err error) {
-		res.notices = append(res.notices, ports.LogNotice{Pod: t.pod.Name, Text: err.Error()})
+	defer recovered(s.logger(), "correlation scan of "+t.Pod.Name+"/"+t.Container, func(err error) {
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: err.Error()})
 	})
 	limit := s.maxLines()
-	req := ports.LogRequest{Scope: scope, Namespace: t.pod.Namespace, Pod: t.pod.Name, Container: t.container, Window: q.Window}
+	req := ports.LogRequest{Scope: scope, Namespace: t.Pod.Namespace, Pod: t.Pod.Name, Container: t.Container, Window: q.Window}
 	rng := q.Window.IsRange()
 	if !rng { // a range is oldest first and cut here: tailLines would cut its old end
 		req.Limit = limit
@@ -417,7 +416,7 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 		res.addReadError(t, err)
 		return res
 	}
-	format := s.Decoders.For(t.repo, t.container)
+	format := s.Decoders.For(t.Service, t.Container)
 	from, to := q.Window.From, q.Window.To
 	stopped, truncated := false, false
 	for l := range st.Lines() {
@@ -438,12 +437,12 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 			e := safeDecode(format.Decoder, l)
 			switch {
 			case q.ID.Equal(e.TraceID):
-				e.Origin = t.origin
+				e.Origin = t.Origin
 				if e.Pod == "" {
-					e.Pod = t.pod.Name
+					e.Pod = t.Pod.Name
 				}
 				if e.Container == "" {
-					e.Container = t.container
+					e.Container = t.Container
 				}
 				res.entries = append(res.entries, e)
 			case e.TraceID == "":
@@ -457,9 +456,9 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 	}
 	switch {
 	case truncated && rng:
-		res.notices = append(res.notices, ports.LogNotice{Pod: t.pod.Name, Text: fmt.Sprintf("read only the first %d lines of the range of %s/%s", res.lines, t.pod.Name, t.container)})
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("read only the first %d lines of the range of %s/%s", res.lines, t.Pod.Name, t.Container)})
 	case truncated:
-		res.notices = append(res.notices, ports.LogNotice{Pod: t.pod.Name, Text: fmt.Sprintf("read only the newest %d lines of %s/%s: the window may hold more", res.lines, t.pod.Name, t.container)})
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("read only the newest %d lines of %s/%s: the window may hold more", res.lines, t.Pod.Name, t.Container)})
 	case !stopped:
 		if err := st.Err(); err != nil && ctx.Err() == nil {
 			res.addReadError(t, err)
@@ -470,9 +469,9 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 
 // addReadError notes why a container could not be read. A container that has
 // no logs (not started, gone) is not a problem of the search.
-func (r *corrResult) addReadError(t corrTarget, err error) {
+func (r *corrResult) addReadError(t ports.CorrelationTarget, err error) {
 	if errors.Is(err, domain.ErrNotFound) || errors.Is(err, domain.ErrNotStarted) {
 		return
 	}
-	r.notices = append(r.notices, ports.LogNotice{Pod: t.pod.Name, Text: fmt.Sprintf("%s/%s/%s not read: %v", t.pod.Namespace, t.pod.Name, t.container, err)})
+	r.notices = append(r.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("%s/%s/%s not read: %v", t.Pod.Namespace, t.Pod.Name, t.Container, err)})
 }

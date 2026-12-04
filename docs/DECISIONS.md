@@ -788,6 +788,17 @@ Context: the `huginn trace` command answered, the same search in the TUI seemed 
 - **While the popup waits, the view says nothing is read before the answer**, instead of a spinner and "searching n containers" (nothing runs before enter).
 - **The search sends its progress at once** (`scanning 0/n`), not after the first container is read, which on a real cluster can take long (up to `max_lines_per_container` lines).
 - **A search whose channel closes is over** in the view, whether or not its last batch came.
-- **Left as is:** `Open` plans again after `Plan` (pods, workload kinds and workloads listed twice per namespace); the CLI does the same. Passing the plan to `Open` would change `ports.CorrelationSearch`.
+- **Left for D-085:** `Open` planned again after `Plan`.
+
+Status: accepted; to verify on a real cluster.
+
+## D-085 The correlation search opens the plan it was given
+
+Context: `ports.CorrelationSearch.Open` took the query and planned it again, after `Plan` had built the confirmation: pods, workload kinds and workloads were listed twice per namespace before any log was read (D-084). The owner chose to change the port.
+
+- **`Open(ctx, CorrelationPlan)`.** The plan carries its query, the environment's scope and its targets (`ports.CorrelationTarget`: pod, container, service, origin). `Open` reads those containers and lists nothing. A plan whose `Containers` does not match its targets, or without a valid query, is refused.
+- **What was confirmed is what is read.** The counts of the confirmation are the containers read. A pod started between the plan and `enter` is not read, and one gone meanwhile is skipped as a container without logs (`ErrNotFound`); pressing `t` or reopening plans afresh.
+- **The plan's notices are said once**, with the plan. `Open` used to repeat them in its first batch, so the view and `huginn trace` showed each twice.
+- The TUI, `huginn trace` and the tests plan then open. The benchmark measures both, as before.
 
 Status: accepted; to verify on a real cluster.

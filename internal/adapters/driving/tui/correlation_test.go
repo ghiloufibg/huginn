@@ -30,7 +30,7 @@ func (f *fakeCorrelation) Plan(_ context.Context, q ports.CorrelationQuery) (por
 	return f.plan, f.planErr
 }
 
-func (f *fakeCorrelation) Open(ctx context.Context, _ ports.CorrelationQuery) (<-chan ports.CorrelationBatch, error) {
+func (f *fakeCorrelation) Open(ctx context.Context, _ ports.CorrelationPlan) (<-chan ports.CorrelationBatch, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.ctxs = append(f.ctxs, ctx)

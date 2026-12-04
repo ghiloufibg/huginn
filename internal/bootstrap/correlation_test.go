@@ -14,7 +14,11 @@ import (
 // searchDemo reads a correlation search to its end.
 func searchDemo(t *testing.T, search ports.CorrelationSearch, id domain.CorrelationID) (entries []domain.LogEntry, last ports.CorrelationBatch) {
 	t.Helper()
-	ch, err := search.Open(t.Context(), ports.CorrelationQuery{Env: "rec", ID: id, Window: domain.TimeWindow{Since: 15 * time.Minute}})
+	plan, err := search.Plan(t.Context(), ports.CorrelationQuery{Env: "rec", ID: id, Window: domain.TimeWindow{Since: 15 * time.Minute}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ch, err := search.Open(t.Context(), plan)
 	if err != nil {
 		t.Fatal(err)
 	}

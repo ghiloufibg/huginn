@@ -165,9 +165,13 @@ type CorrelationQuery struct {
 	Containers domain.ContainerMode
 }
 
-// CorrelationPlan is what a search would read, known before any log is
-// read, so the view can ask for confirmation.
+// CorrelationPlan is what a search will read, known before any log is
+// read, so the view can ask for confirmation. Open reads exactly it.
 type CorrelationPlan struct {
+	// Query is the query planned.
+	Query CorrelationQuery
+	// Scope is the cluster scope of the environment, for reading the logs.
+	Scope Scope
 	// Namespaces are the namespaces that will be read.
 	Namespaces []string
 	Pods       int
@@ -177,6 +181,18 @@ type CorrelationPlan struct {
 	// Notices say what could not be planned (a namespace the user cannot
 	// read).
 	Notices []LogNotice
+	// Targets are the containers to read, Containers of them.
+	Targets []CorrelationTarget
+}
+
+// CorrelationTarget is one container a search reads.
+type CorrelationTarget struct {
+	Pod       domain.Pod
+	Container string
+	// Service names the repository of the pod, which picks its log format.
+	Service string
+	// Origin is shared by the entries of one service.
+	Origin *domain.Origin
 }
 
 // CorrelationProgress says how far a search is.
@@ -205,9 +221,10 @@ type CorrelationBatch struct {
 // CorrelationSearch is the driving port behind the aggregated view: it finds
 // the lines of one correlation id across the pods of an environment.
 type CorrelationSearch interface {
-	// Plan says what Open would read, without reading any log.
+	// Plan lists what a search reads, without reading any log.
 	Plan(ctx context.Context, q CorrelationQuery) (CorrelationPlan, error)
-	// Open reads the logs and streams the matching lines. The channel
-	// closes after the batch with Done, or when ctx is cancelled.
-	Open(ctx context.Context, q CorrelationQuery) (<-chan CorrelationBatch, error)
+	// Open reads the containers of a plan Plan returned, and no other (the
+	// cluster is not listed again), and streams the matching lines. The
+	// channel closes after the batch with Done, or when ctx is cancelled.
+	Open(ctx context.Context, p CorrelationPlan) (<-chan CorrelationBatch, error)
 }

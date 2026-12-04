@@ -127,7 +127,7 @@ func traceCorrelation(ctx context.Context, search ports.CorrelationSearch, q por
 		}
 		return fmt.Errorf("reading %s of %d namespaces and %d services: give --yes to confirm", why, len(plan.Namespaces), plan.Services)
 	}
-	ch, err := search.Open(ctx, q)
+	ch, err := search.Open(ctx, plan) // what was planned, not listed again
 	if err != nil {
 		return err
 	}
