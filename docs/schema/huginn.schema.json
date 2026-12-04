@@ -14,6 +14,17 @@
           "description": "History read of every container: a duration such as 30m or 1h. Default 1h.",
           "type": "string"
         },
+        "id_fields": {
+          "description": "Names of the fields that also carry a correlation id, besides trace_id: JSON keys, key=value pairs or headers, in any line and any format, matched whole and ignoring case. A line is kept once when several carry the id. Empty: trace_id only.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id_pattern": {
+          "description": "Regular expression of an id in id_fields. Default: a UUID (8-4-4-4-12 hexadecimal digits).",
+          "type": "string"
+        },
         "max_lines_per_container": {
           "description": "Most lines read of one container; the search says when a container was cut. At least 1000. Default 200000.",
           "type": "integer"

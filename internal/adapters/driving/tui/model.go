@@ -55,6 +55,9 @@ type Options struct {
 	Correlation             ports.CorrelationSearch
 	CorrelationWindow       domain.TimeWindow
 	CorrelationConfirmAbove int
+	// CorrelationFields finds the id of a line without trace_id in the
+	// fields of correlation.id_fields (ctrl+g); the zero value finds none.
+	CorrelationFields domain.CorrelationFields
 	// Layouts draw entries, by the name of the format that decoded them;
 	// Layout draws the others. Columns are the optional columns of all
 	// layouts, in order, names merged (the columns picker and c use them).

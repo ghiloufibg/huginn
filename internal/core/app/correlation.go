@@ -34,6 +34,9 @@ type CorrelationSearches struct {
 	Filter   domain.ContainerFilter
 	// Decoders picks each container's decoder (its format maps trace_id).
 	Decoders ports.LogDecoders
+	// Fields finds the id in other fields of a line than its trace_id
+	// (correlation.id_fields); the zero value searches trace_id only.
+	Fields domain.CorrelationFields
 	// MaxParallel is the number of containers read at once (default 8).
 	MaxParallel int
 	// MaxLines is the most lines read of one container (default 200 000):
@@ -376,7 +379,7 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 	}
 	for _, key := range slices.Sorted(mapsKeys(unmapped)) {
 		pending.Notices = append(pending.Notices, ports.LogNotice{
-			Text: fmt.Sprintf("%d lines of %s mention the id but no field maps it (fields.trace_id in its format)", unmapped[key], key),
+			Text: fmt.Sprintf("%d lines of %s mention the id but no field maps it (fields.trace_id in its format, or correlation.id_fields)", unmapped[key], key),
 		})
 	}
 	pending.Progress, pending.Done = prog, true
@@ -435,8 +438,10 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 		res.lines++
 		if q.ID.MatchesRaw(l.Text) {
 			e := safeDecode(format.Decoder, l)
+			// One entry per line, whether its trace_id, a field of
+			// correlation.id_fields, or both carry the id.
 			switch {
-			case q.ID.Equal(e.TraceID):
+			case q.ID.Equal(e.TraceID) || s.Fields.Matches(l.Text, q.ID):
 				e.Origin = t.Origin
 				if e.Pod == "" {
 					e.Pod = t.Pod.Name

@@ -23,7 +23,7 @@ func demoSearch(b *testing.B) (search ports.CorrelationSearch, decoders ports.Lo
 		b.Fatal(probs)
 	}
 	sc := scopes(c, nil)
-	search = newCorrelation(c, sc, cluster, containerFilter(c), lp.decoders, diag.Discard())
+	search = newCorrelation(c, sc, cluster, containerFilter(c), lp.decoders, domain.CorrelationFields{}, diag.Discard())
 	id, err := domain.ParseCorrelationID("00000000-0000-4000-8000-000000000000")
 	if err != nil {
 		b.Fatal(err)

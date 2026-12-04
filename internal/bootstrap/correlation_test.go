@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ghiloufibg/huginn/internal/adapters/driven/demo"
+	"github.com/ghiloufibg/huginn/internal/config"
 	"github.com/ghiloufibg/huginn/internal/core/domain"
 	"github.com/ghiloufibg/huginn/internal/core/ports"
 	"github.com/ghiloufibg/huginn/internal/core/ports/portstest"
@@ -51,7 +52,7 @@ func demoRequest(t *testing.T) (search ports.CorrelationSearch, id domain.Correl
 		t.Fatal(probs)
 	}
 	sc := scopes(c, nil)
-	search = newCorrelation(c, sc, cluster, containerFilter(c), lp.decoders, diag.Discard())
+	search = newCorrelation(c, sc, cluster, containerFilter(c), lp.decoders, domain.CorrelationFields{}, diag.Discard())
 
 	sessions := newLogSessions(c, sc, cluster, clock, containerFilter(c), lp.decoders, diag.Discard())
 	ch, err := sessions.Open(t.Context(), ports.LogQuery{Env: "rec", Repo: "payment-service", Window: domain.TimeWindow{Since: 15 * time.Minute}})
@@ -103,5 +104,31 @@ func TestDemoCorrelationFollowsOneRequestAcrossServices(t *testing.T) {
 	}
 	if !last.Done || last.Progress.ContainersDone != last.Progress.Containers || last.Progress.Matches != uint64(len(found)) {
 		t.Errorf("final progress = %+v with %d lines", last.Progress, len(found))
+	}
+}
+
+// correlation.id_fields is extended by --id-field and its pattern replaced
+// by --id-pattern, for one run.
+func TestCorrelationFieldsExtendAndReplaceTheConfig(t *testing.T) {
+	c := &config.Config{}
+	c.Huginn.Correlation.IDFields = []string{"correlationId"}
+	uuid, _ := domain.ParseCorrelationID("3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10")
+	f, err := correlationFields(c, []string{"x-request-id"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !f.Matches("correlationId="+uuid.String(), uuid) || !f.Matches("x-request-id: "+uuid.String(), uuid) {
+		t.Error("the configured names and the extra one are matched")
+	}
+	hex, _ := domain.ParseCorrelationID("0123456789abcdef")
+	f, err = correlationFields(c, nil, `[0-9a-f]{16}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !f.Matches("correlationId="+hex.String(), hex) || f.Matches("correlationId="+uuid.String(), uuid) {
+		t.Error("--id-pattern replaces the UUID shape")
+	}
+	if _, err := correlationFields(c, []string{""}, ""); err == nil {
+		t.Error("an empty --id-field is refused")
 	}
 }

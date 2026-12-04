@@ -59,6 +59,10 @@ type TraceOptions struct {
 	Since, From, To string
 	// Namespaces narrows the search to some namespaces of the environment.
 	Namespaces []string
+	// IDFields adds fields that carry the id to correlation.id_fields, and
+	// IDPattern replaces correlation.id_pattern, for this run.
+	IDFields  []string
+	IDPattern string
 	// Yes confirms a search that the TUI would ask about: a production
 	// environment, or many containers.
 	Yes bool
@@ -205,14 +209,16 @@ func traceCommand(h Handlers) *cobra.Command {
 		Use:   "trace <correlation-id>",
 		Short: "Print every line of one correlation id across the namespaces of an environment, in time order (no TUI)",
 		Long: "Reads the application containers of every namespace of the environment over a window and prints, in time\n" +
-			"order, the lines whose trace_id (as mapped by the log formats) is the id, each with its namespace/service.\n" +
+			"order, the lines whose trace_id (as mapped by the log formats), or a field of correlation.id_fields, is the id,\n" +
+			"each line once, with its namespace/service.\n" +
 			"Filtering is done here: nothing is searched or written on the cluster. Notices (a container cut, a namespace\n" +
 			"that cannot be read, lines that mention the id but have no mapped trace_id) go to stderr.\n\n" +
 			"A production environment, or a search over many containers (correlation.confirm_above_containers), is\n" +
 			"refused unless --yes is given, as the TUI asks first.",
 		Example: "  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 -e rec\n" +
 			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 -e prd --since 30m --yes\n" +
-			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 --raw | jq .",
+			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 --raw | jq .\n" +
+			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 --id-field correlationId --id-field X-Correlation-ID",
 		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -230,6 +236,8 @@ func traceCommand(h Handlers) *cobra.Command {
 	f.StringVar(&o.From, "from", "", "start of an absolute range, e.g. \"2026-11-01 14:30\", 14:30 or now-90m (local time)")
 	f.StringVar(&o.To, "to", "", "end of the range (exclusive); without it, up to now")
 	f.StringSliceVar(&o.Namespaces, "namespace", nil, "only these namespaces of the environment (repeatable; default: all of them)")
+	f.StringSliceVar(&o.IDFields, "id-field", nil, "also match the id in this field, besides trace_id and correlation.id_fields (repeatable)")
+	f.StringVar(&o.IDPattern, "id-pattern", "", "regular expression of an id in these fields (default: correlation.id_pattern, else a UUID)")
 	f.StringVar(&o.Containers, "containers", "", "containers read: app (application) or all (sidecars too); default from containers.yaml")
 	f.BoolVar(&o.Yes, "yes", false, "confirm a search in a production environment or over many containers")
 	f.BoolVar(&o.Raw, "raw", false, "print each line as received, one per line, without the origin")

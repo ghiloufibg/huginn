@@ -115,6 +115,7 @@ correlation:
   max_parallel: 8
   max_lines_per_container: 200000
   confirm_above_containers: 20
+  id_fields: [correlationId, X-Correlation-ID]
 demo:
   seed: 42
   rate: 1
@@ -134,9 +135,27 @@ demo:
 | `correlation.max_parallel` | int | | `8` | Containers read at once, 1 to 32. Each is one log request to the API server. |
 | `correlation.max_lines_per_container` | int | | `200000` | Most lines read of one container; the search says when one was cut. At least 1000. |
 | `correlation.confirm_above_containers` | int | | `20` | A search reading more containers than this asks for confirmation; one in a `production: true` environment always does. |
+| `correlation.id_fields` | list of strings | | | Fields that also carry the searched id, besides `fields.trace_id` of the formats. See [Correlation id fields](#correlation-id-fields). Empty: `trace_id` only. |
+| `correlation.id_pattern` | regex | | a UUID | Shape of an id in `id_fields`: `[A-Fa-f0-9]{8}-(?:[A-Fa-f0-9]{4}-){3}[A-Fa-f0-9]{12}`, the UUID pattern of grok. |
 | `demo.seed` | int | | `42` | `--demo` only: the same seed gives the same synthetic cluster. |
 | `demo.rate` | number | | `1` | `--demo` only: live lines per second per pod. |
 | `kafka.*` | | | | Limits of the Kafka screen, see [Kafka limits](#limits-huginnyaml-kafka). |
+
+### Correlation id fields
+
+The correlation search (`ctrl+g`, `ctrl+x`, `huginn trace`) keeps the lines whose `trace_id` is the id. A trace id and a correlation id are often equal, but not always: a retry, a Kafka consumer or a caller that sends its own `X-Correlation-ID` keeps the correlation id under a new trace. `id_fields` names the fields that carry it, so the search finds those lines too:
+
+```yaml
+correlation:
+  id_fields: [correlationId, correlation-id, X-Correlation-ID, X-Request-ID]
+```
+
+- A name is found in the **text of the line**, whatever its format: a JSON key (`"correlationId":"…"`, also escaped inside a JSON string), a `key=value` pair (`correlation-id=…`, as MDC text writes it) or a header (`X-Correlation-ID: …`). Names match whole and ignoring case: `correlation-id` does not match `x-correlation-id`.
+- The value must have the shape of `id_pattern`, a UUID by default. Set another regular expression for ids of another shape, such as `'[0-9a-f]{32}'`.
+- **A line is kept once**, whether its `trace_id`, one of these fields, or both carry the id.
+- On a line without `trace_id`, `ctrl+g` searches the id of the first of these fields.
+- `huginn trace --id-field NAME` (repeatable) adds names for one run; `--id-pattern` replaces the pattern.
+- No name is built in: they depend on your applications.
 
 **The correlation search from a shell.** `huginn trace <id> [-e env]` prints the lines of one correlation id across the namespaces of an environment, in time order (the aggregated view of `ctrl+g`, without the TUI). It uses the `correlation:` section above and the `trace_id` field of each format (`fields.trace_id`). Flags: `--since` or `--from`/`--to` (default `correlation.default_window`), `--namespace` (repeatable), `--containers app|all`, `--raw` (lines as received, for `jq`), and `--yes`, needed for a `production: true` environment or more than `correlation.confirm_above_containers` containers. Notices go to standard error; no line found exits with `1`. See the README.
 

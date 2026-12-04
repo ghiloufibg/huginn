@@ -465,3 +465,26 @@ func TestCorrelationClosedSearchStopsSearching(t *testing.T) {
 		t.Error("a search whose channel closed is over, last batch or not")
 	}
 }
+
+// A line without trace_id is searched by a field of correlation.id_fields.
+func TestCorrelationFromLineUsesAConfiguredFieldWithoutTraceID(t *testing.T) {
+	m, l := openLogs(t)
+	m.opts.Correlation = &fakeCorrelation{plan: smallPlan}
+	fields, err := domain.NewCorrelationFields([]string{"correlationId"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.opts.CorrelationFields = fields
+	e := logEntry(0, podA, domain.LevelInfo, "i.g.p.Retry", "retry sent")
+	e.Raw = `{"correlationId":"` + strings.ToUpper(corrTestID) + `","msg":"retry sent"}`
+	feed(m, l, ports.LogBatch{Entries: []domain.LogEntry{e}})
+	l.cursor, l.tail = l.shown()-1, false
+	if got, _ := l.entryAt(l.cursor); got.Message != "retry sent" || got.TraceID != "" {
+		t.Fatalf("cursor on %q (trace %q)", got.Message, got.TraceID)
+	}
+	press(m, "ctrl+g")
+	c, ok := m.top().(*logsScreen)
+	if !ok || c.corr == nil || c.corr.id.String() != corrTestID {
+		t.Fatalf("ctrl+g searches the id of correlationId, got %T (flash %q)", m.top(), m.flashText)
+	}
+}

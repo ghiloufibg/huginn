@@ -82,7 +82,11 @@ func traceRun(ctx context.Context, o cli.TraceOptions, e Env, log *slog.Logger, 
 	if err != nil {
 		return err
 	}
-	search := newCorrelation(c, scopes(c, nil), cluster, containerFilter(c), lp.decoders, log)
+	fields, err := correlationFields(c, o.IDFields, o.IDPattern)
+	if err != nil {
+		return err
+	}
+	search := newCorrelation(c, scopes(c, nil), cluster, containerFilter(c), lp.decoders, fields, log)
 	guard := traceGuard{production: c.Environments.ByName[env.String()].Production, above: c.Huginn.Correlation.ConfirmAboveContainers}
 	q := ports.CorrelationQuery{Env: env, ID: id, Window: window, Namespaces: o.Namespaces, Containers: mode}
 	return traceCorrelation(ctx, search, q, guard, o.Yes, o.Raw, redactor, terminal, w, errw)

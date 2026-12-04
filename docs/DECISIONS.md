@@ -802,3 +802,15 @@ Context: `ports.CorrelationSearch.Open` took the query and planned it again, aft
 - The TUI, `huginn trace` and the tests plan then open. The benchmark measures both, as before.
 
 Status: accepted; to verify on a real cluster.
+
+## D-086 The correlation search also matches configured id fields
+
+Context: a trace id and a correlation id are often equal, but nothing makes them so: a retry, a Kafka consumer or a caller sending its own `X-Correlation-ID` keeps the correlation id under a new trace, and a search by `trace_id` misses those lines.
+
+- **`correlation.id_fields`** names the fields that also carry the id; **`correlation.id_pattern`** is the shape of their values, a UUID by default. A line is kept when its `trace_id` **or** one of these fields carries the id, **once** however many do.
+- **No name is built in** (owner's choice, CLAUDE.md, D-030): they are the applications'. The examples show them commented. The UUID shape is a built-in default: it describes a value, not an application. It is the `UUID` pattern of grok (logstash-patterns-core), widely used to extract UUIDs from logs, not written here.
+- **Matched in the text of the line**, not in decoded fields: one regular expression (name, `:` or `=`, quotes, the value) finds a JSON key, a JSON key escaped in a string, a `key=value` pair of MDC text and a header, whatever the format and whether or not the format maps the field. It runs only on lines that already passed the raw test for the id (D-081), so its cost is limited to candidate lines. Names match whole (`correlation-id` is not `x-correlation-id`) and ignoring case, like HTTP headers.
+- **`ctrl+g` on a line without `trace_id`** searches the first id field of the line. `huginn trace --id-field` adds names for one run, `--id-pattern` replaces the pattern.
+- **Left out:** following the trace ids found through a correlation id to their own lines (a second search round), and a per-format list of names.
+
+Status: accepted; to verify on a real cluster.

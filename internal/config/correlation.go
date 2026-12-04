@@ -1,6 +1,10 @@
 package config
 
-import "github.com/ghiloufibg/huginn/internal/core/domain"
+import (
+	"errors"
+
+	"github.com/ghiloufibg/huginn/internal/core/domain"
+)
 
 // Defaults of the correlation search.
 const (
@@ -26,6 +30,13 @@ func correlationDefaults(c *Correlation) {
 }
 
 func (v *validator) correlation(c Correlation) {
+	if _, err := domain.NewCorrelationFields(c.IDFields, c.IDPattern); err != nil {
+		key := "correlation.id_pattern"
+		if errors.Is(err, domain.ErrEmptyFieldName) {
+			key = "correlation.id_fields"
+		}
+		v.add(FileHuginn, key, "%v", err)
+	}
 	if w, err := domain.ParseTimeWindow(c.DefaultWindow, 0, 0); err != nil || w.Tail > 0 || w.Head > 0 || w.Since <= 0 {
 		v.add(FileHuginn, "correlation.default_window", "%q is not a duration such as 30m or 1h", c.DefaultWindow)
 	}

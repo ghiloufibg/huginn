@@ -189,6 +189,10 @@ func Build(o cli.Options, e Env, log *slog.Logger) (*App, error) {
 		return nil, err
 	}
 	filter := containerFilter(c)
+	fields, err := correlationFields(c, nil, "") // validated with the folder
+	if err != nil {
+		return nil, err
+	}
 	sc := scopes(c, &sops.Provider{Dir: c.Dir})
 	envs := make([]tui.EnvInfo, 0, len(c.Environments.Names))
 	var current tui.EnvInfo
@@ -219,7 +223,8 @@ func Build(o cli.Options, e Env, log *slog.Logger) (*App, error) {
 			Env: current, Envs: envs, Theme: theme, Keys: keys, Source: clientName, Repo: o.Repo,
 			Catalog: catalog, Usage: newUsage(c, sc, catalog, cluster, clk, filter, log), UsageThresholds: c.UI.Usage.ShareThresholds(), UsageNumbers: c.UI.Usage.View == "numbers", Filter: filter,
 			Sessions:    newLogSessions(c, sc, cluster, clk, filter, lp.decoders, log),
-			Correlation: newCorrelation(c, sc, cluster, filter, lp.decoders, log), CorrelationWindow: correlationWindow(c),
+			Correlation: newCorrelation(c, sc, cluster, filter, lp.decoders, fields, log), CorrelationWindow: correlationWindow(c),
+			CorrelationFields:       fields,
 			CorrelationConfirmAbove: c.Huginn.Correlation.ConfirmAboveContainers,
 			Events:                  newPodEvents(sc, cluster),
 			Releases:                releases, Notice: notice,

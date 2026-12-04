@@ -732,3 +732,36 @@ func TestCorrelationOpenRefusesAPlanItDidNotMake(t *testing.T) {
 		t.Error("a plan without its query is refused")
 	}
 }
+
+// A line is found by its trace_id or by a field of correlation.id_fields,
+// and kept once when both carry the id (D-086).
+func TestCorrelationFindsTheIdInConfiguredFieldsOncePerLine(t *testing.T) {
+	f := newCorrFixture(t)
+	fields, err := domain.NewCorrelationFields([]string{"correlationId"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.s.Fields = fields
+	other := "trace=11111111-2222-4333-8444-555555555555"
+	f.logs.SetLines("ns-a", "gateway-0", "gateway", []domain.RawLine{
+		corrLine("gateway-0", "gateway", t0.Add(-3*time.Minute), "both trace="+corrUUID+" correlationId="+corrUUID),
+		corrLine("gateway-0", "gateway", t0.Add(-2*time.Minute), "retry "+other+" correlationId="+corrUUID),
+		corrLine("gateway-0", "gateway", t0.Add(-time.Minute), "mention "+other+" note="+corrUUID),
+	}, nil)
+	ch, err := planOpen(f.s, t.Context(), f.query())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := collectCorrelation(t, ch)
+	var gateway []string
+	for _, e := range got.entries {
+		if e.Pod == "gateway-0" {
+			gateway = append(gateway, e.Message)
+		}
+	}
+	slices.Sort(gateway)
+	want := []string{"both trace=" + corrUUID + " correlationId=" + corrUUID, "retry " + other + " correlationId=" + corrUUID}
+	if !slices.Equal(gateway, want) {
+		t.Errorf("gateway lines = %q, want the line of both ids once and the retry of another trace", gateway)
+	}
+}

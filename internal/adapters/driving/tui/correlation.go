@@ -79,11 +79,15 @@ func (m *Model) openCorrelationFor(e *domain.LogEntry) tea.Cmd {
 		m.flash("the correlation search is not available")
 		return nil
 	}
-	if e.TraceID == "" {
-		m.flash("this line has no trace_id: map fields.trace_id, or name a transform group trace_id, in its format")
+	value := e.TraceID
+	if value == "" { // a field of correlation.id_fields, when the line has one
+		value = m.opts.CorrelationFields.Find(e.Raw)
+	}
+	if value == "" {
+		m.flash("this line has no trace_id: map fields.trace_id in its format, or name its id field in correlation.id_fields")
 		return nil
 	}
-	id, err := domain.ParseCorrelationID(e.TraceID)
+	id, err := domain.ParseCorrelationID(value)
 	if err != nil {
 		m.flash("this line's trace_id cannot be searched: " + err.Error())
 		return nil

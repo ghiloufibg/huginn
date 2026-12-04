@@ -74,13 +74,16 @@ type Logs struct {
 }
 
 // Correlation configures the search of one correlation id (docs/plan/M24).
-// The field that holds the id is not here: it is fields.trace_id of each
-// format.
+// The search matches fields.trace_id of each format, and the fields named
+// in IDFields of any line (D-086).
 type Correlation struct {
 	DefaultWindow          string `yaml:"default_window" doc:"History read of every container: a duration such as 30m or 1h. Default 1h."`
 	MaxParallel            int    `yaml:"max_parallel" doc:"Containers read at once, from 1 to 32. Default 8."`
 	MaxLinesPerContainer   int    `yaml:"max_lines_per_container" doc:"Most lines read of one container; the search says when a container was cut. At least 1000. Default 200000."`
 	ConfirmAboveContainers int    `yaml:"confirm_above_containers" doc:"A search reading more containers than this asks for confirmation first; one in a production environment always does. Default 20."`
+	// IDFields and IDPattern find the id outside trace_id.
+	IDFields  []string `yaml:"id_fields" doc:"Names of the fields that also carry a correlation id, besides trace_id: JSON keys, key=value pairs or headers, in any line and any format, matched whole and ignoring case. A line is kept once when several carry the id. Empty: trace_id only."`
+	IDPattern string   `yaml:"id_pattern" doc:"Regular expression of an id in id_fields. Default: a UUID (8-4-4-4-12 hexadecimal digits)."`
 }
 
 // Demo configures the synthetic cluster.

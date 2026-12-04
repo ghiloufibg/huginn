@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"fmt"
 	"log/slog"
 	"maps"
 	"regexp"
@@ -188,13 +189,27 @@ func newLogSessions(c *config.Config, sc app.ScopeFunc, cluster Cluster, clock p
 
 // newCorrelation searches one correlation id across the namespaces of an
 // environment, reading the logs through the cluster client.
-func newCorrelation(c *config.Config, sc app.ScopeFunc, cluster Cluster, filter domain.ContainerFilter, dec ports.LogDecoders, log *slog.Logger) *app.CorrelationSearches {
+func newCorrelation(c *config.Config, sc app.ScopeFunc, cluster Cluster, filter domain.ContainerFilter, dec ports.LogDecoders, fields domain.CorrelationFields, log *slog.Logger) *app.CorrelationSearches {
 	cc := c.Huginn.Correlation
 	return &app.CorrelationSearches{
 		Cluster: cluster, Logs: cluster, Resolver: resolverChain(c, log), Scopes: sc,
-		Filter: filter, Decoders: dec, Log: log,
+		Filter: filter, Decoders: dec, Fields: fields, Log: log,
 		MaxParallel: cc.MaxParallel, MaxLines: cc.MaxLinesPerContainer, MaxMatches: c.Huginn.Logs.BufferLines,
 	}
+}
+
+// correlationFields finds the id in correlation.id_fields, plus extra
+// names, with pattern replacing correlation.id_pattern when set.
+func correlationFields(c *config.Config, extra []string, pattern string) (domain.CorrelationFields, error) {
+	cc := c.Huginn.Correlation
+	if pattern == "" {
+		pattern = cc.IDPattern
+	}
+	f, err := domain.NewCorrelationFields(append(slices.Clone(cc.IDFields), extra...), pattern)
+	if err != nil {
+		return domain.CorrelationFields{}, fmt.Errorf("correlation fields: %w", err)
+	}
+	return f, nil
 }
 
 // correlationWindow is the history the correlation search reads by default.

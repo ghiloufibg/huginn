@@ -22,3 +22,8 @@ correlation:                   # search of one id across the namespaces (ctrl+g,
   max_parallel: 8              # containers read at once (1 to 32)
   max_lines_per_container: 200000
   confirm_above_containers: 20 # more containers than this asks first; production always does
+  # Fields that also carry the id, besides fields.trace_id of the formats:
+  # JSON keys, key=value pairs or headers, matched whole, ignoring case. A
+  # line is kept once when several carry the id. Empty: trace_id only.
+  # id_fields: [correlationId, correlation-id, X-Correlation-ID, X-Request-ID]
+  # id_pattern: '[A-Fa-f0-9]{8}-(?:[A-Fa-f0-9]{4}-){3}[A-Fa-f0-9]{12}'  # the default: a UUID
