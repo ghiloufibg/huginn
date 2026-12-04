@@ -48,6 +48,9 @@ type LogEntry struct {
 	// with HiddenFields.
 	Hidden     map[string]string
 	LoadHidden func() map[string]string
+	// Exchange is set on the request and reply lines of an exchange, as
+	// the format's rules recognize them (D-090); nil on other lines.
+	Exchange *ExchangePart
 	// Raw is the original line, kept for the raw view and exports.
 	Raw string
 	// Structured is true when Raw was parsed as a structured record.

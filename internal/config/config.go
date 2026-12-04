@@ -9,8 +9,11 @@ package config
 
 import (
 	"fmt"
+	"regexp"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/ghiloufibg/huginn/internal/core/domain"
 )
 
 // Version is the only folder structure version this build reads.
@@ -219,7 +222,67 @@ type Format struct {
 	TimeFormat string               `yaml:"time_format" doc:"regex decoder: Go reference layout of the time group, e.g. 02/Jan/2006:15:04:05 -0700. Default RFC 3339."`
 	LevelFrom  LevelFrom            `yaml:"level_from" doc:"json and regex decoders: raise the level from another field, e.g. the HTTP status. It never lowers the level."`
 	Mute       Mute                 `yaml:"mute" doc:"Loggers whose lines are hidden (connection pool state, resource snapshots…): they never reach the logs screen, where M shows them again."`
+	Exchanges  []Exchange           `yaml:"exchanges" doc:"json and regex decoders: the requests the service receives or sends and their replies, as its logs write them (an HTTP filter, a client logger). h on a line shows the request it belongs to as a tree. Rules are tried in order; the first that recognizes a line wins."`
 	Layout     string               `yaml:"layout" doc:"Layout used to draw these lines: a file name of layouts/ without extension." required:"true"`
+}
+
+// Exchange recognizes the request and reply lines of one kind of
+// exchange (D-090).
+type Exchange struct {
+	Name         string            `yaml:"name" doc:"Shown in the request tree, e.g. http in." required:"true"`
+	Direction    string            `yaml:"direction" doc:"inbound: requests the service receives; outbound: calls it makes." enum:"inbound,outbound" required:"true"`
+	Request      ExchangeLines     `yaml:"request" doc:"Which lines are the requests." required:"true"`
+	Response     ExchangeLines     `yaml:"response" doc:"Which lines are the replies." required:"true"`
+	Fields       ExchangeFieldsMap `yaml:"fields" doc:"Where the values of an exchange are: fields of the line (JSON paths, regex groups, extracted fields). A group of the lines' pattern with the same name (method, target, status, duration, body) wins."`
+	PairBy       []string          `yaml:"pair_by" doc:"Fields whose values are the same on a request and its reply and tell it from the other exchanges in flight: an id written on both, or thread for a client making one call at a time. A reply is paired with the latest unpaired request of the same pod with these values; lines missing one are never paired." required:"true"`
+	DurationUnit string            `yaml:"duration_unit" doc:"Unit of a duration logged as a bare number. Default ms. A duration with a unit (148ms, 1.2s) is read as written." enum:"ns,us,ms,s"`
+}
+
+// ExchangeLines recognizes request or reply lines.
+type ExchangeLines struct {
+	When    map[string]string `yaml:"when" doc:"Field to glob: every field must be present with a matching value, e.g. {type: request, origin: remote}."`
+	Pattern string            `yaml:"pattern" doc:"Go regular expression the message must match. Its named groups method, target, status, duration and body give those values, and a group named like a pair_by field gives its value."`
+}
+
+// ExchangeFieldsMap names the fields holding the values of an exchange.
+type ExchangeFieldsMap struct {
+	Method   string `yaml:"method" doc:"HTTP method or operation, from the request line (else the reply)."`
+	Target   string `yaml:"target" doc:"URL, path or destination, from the request line (else the reply)."`
+	Status   string `yaml:"status" doc:"Status of the reply, e.g. an HTTP status: 5xx is drawn as failed, 4xx as rejected."`
+	Duration string `yaml:"duration" doc:"Duration logged on the reply; without it, the time between the request and reply lines is shown."`
+	Body     string `yaml:"body" doc:"Body of each line: the request's on the request, the reply's on the reply. An object is kept as JSON."`
+}
+
+// Rule returns the exchange as a rule of the core.
+func (e Exchange) Rule() (domain.ExchangeRule, error) {
+	dir := map[string]domain.ExchangeDirection{"inbound": domain.Inbound, "outbound": domain.Outbound}[e.Direction]
+	r := domain.ExchangeRule{
+		Name: e.Name, Direction: dir, PairBy: e.PairBy, DurationUnit: e.DurationUnit,
+		Fields: domain.ExchangeFields{
+			Method: e.Fields.Method, Target: e.Fields.Target, Status: e.Fields.Status,
+			Duration: e.Fields.Duration, Body: e.Fields.Body,
+		},
+	}
+	var err error
+	if r.Request, err = e.Request.matcher("request"); err != nil {
+		return r, err
+	}
+	if r.Response, err = e.Response.matcher("response"); err != nil {
+		return r, err
+	}
+	return r, r.Validate()
+}
+
+func (l ExchangeLines) matcher(what string) (domain.ExchangeMatcher, error) {
+	m := domain.ExchangeMatcher{When: l.When}
+	if l.Pattern != "" {
+		re, err := regexp.Compile(l.Pattern)
+		if err != nil {
+			return m, fmt.Errorf("%s.pattern: %w", what, err)
+		}
+		m.Pattern = re
+	}
+	return m, nil
 }
 
 // Mute hides the lines of chosen loggers.

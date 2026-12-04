@@ -121,6 +121,10 @@ func (z *zoomScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 		l, seq := z.logs, z.seq
 		m.pop()
 		l.enterTrace(m, seq)
+	case keys.Is(key, ActRequestTree):
+		if e, ok := z.entry(); ok {
+			return true, z.logs.requestTreeFor(m, e)
+		}
 	default:
 		return false, nil
 	}
@@ -405,6 +409,9 @@ func (z *zoomScreen) hints(m *Model) []hint {
 	}
 	if e, ok := z.entry(); ok && e.TraceID != "" {
 		hs = append(hs, m.h(ActViewTrace, "trace"))
+		if z.logs.corr == nil {
+			hs = append(hs, m.h(ActRequestTree, "request tree"))
+		}
 		if m.opts.Correlation != nil {
 			hs = append(hs, m.h(ActCorrelationFromLine, "all namespaces"))
 		}

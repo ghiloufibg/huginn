@@ -488,6 +488,50 @@ mute:
 - **On the logs screen.** The status bar counts the muted lines (`muted 1204`), and help (`?`) lists them per pattern, most first: every pattern that applies to the containers shown, with 0 for one that muted nothing yet (a typo in a logger name shows there). `M` reloads the logs with the muted loggers shown (`muted loggers shown`), and again to hide them.
 - **Why the lines are dropped, not filtered.** Muted lines are left out as they are read, before the view's buffer: a chatty logger cannot push your application's lines out of the buffer, and the screen never filters them. Showing them again therefore reloads the logs. Muted lines do not use up the room of the others: a container whose format mutes loggers reads up to twice `logs.buffer_lines` (or `windows.head_lines`) lines, so that the lines shown still fill the buffer.
 
+### `exchanges`: the request tree
+
+The request tree (`h` on a line of the logs) shows one request as the selected service logged it: the request it received, every call it made for it with its body and its reply, and its warnings and errors, as a waterfall. Huginn knows no logging library: `exchanges` says which lines are requests and replies, and where their values are. Each rule describes one kind of exchange:
+
+```yaml
+exchanges:
+  - name: http in                      # shown when a call is opened
+    direction: inbound                 # requests the service receives
+    request:  { when: { http.type: request,  http.origin: remote } }
+    response: { when: { http.type: response, http.origin: local } }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body }
+    pair_by: [http.correlation]        # the same on a request and its reply
+  - name: http out
+    direction: outbound                # calls the service makes
+    request:  { when: { http.type: request,  http.origin: local } }
+    response: { when: { http.type: response, http.origin: remote } }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body }
+    pair_by: [http.correlation]
+  # A text client, one call at a time on its thread: "--> GET url", "<-- 200 (12ms)"
+  - name: client
+    direction: outbound
+    request:  { pattern: '^--> (?P<method>\w+) (?P<target>\S+)' }
+    response: { pattern: '^<-- (?P<status>\d+) .*\((?P<duration>[^)]+)\)' }
+    pair_by: [thread]
+```
+
+| Key | Required | Meaning |
+|---|---|---|
+| `name` | yes | Name of the rule, unique in the format. |
+| `direction` | yes | `inbound` (the service received the request) or `outbound` (it sent it). |
+| `request`, `response` | yes | Which lines are the requests, which the replies: `when` maps fields to globs (every field present, with a matching value), `pattern` is a regular expression the message must match. Either or both. A line is tried against the rules in order, the request matcher first. |
+| `fields` | | Where the `method`, `target`, `status`, `duration` and `body` are: a field of the line (a JSON path, also of a hidden field, a regex group, a field extracted by a `transform`). A named group of the pattern with the same name wins. An object is kept as JSON. |
+| `pair_by` | yes | Fields whose values are the same on a request and its reply and tell it from the other exchanges in flight: a correlation id written on both, or `thread` for a client that makes one call at a time on its thread. A group of the pattern named like one gives its value. |
+| `duration_unit` | | Unit of a duration logged as a bare number: `ns`, `us`, `ms` (default) or `s`. A duration with its unit (`148ms`, `1.2s`) is read as written. |
+
+The tree shows only what the lines say, and nothing it cannot be sure of:
+
+- **Which lines.** The lines of the logs screen's buffer with the line's `trace_id`, of the selected service (every pod). Other services are not read: `ctrl+g` follows a request across services. Not available from a correlation search.
+- **Pairing.** A reply is paired with the latest unpaired request before it of the same rule, pod and `pair_by` values. A line missing one of them is never paired: it shows alone, a request as `no reply`, a reply with `(request before the loaded lines)`. Use a key that identifies one exchange (a correlation id); `thread` is right only for a client that waits for each reply on its thread.
+- **Parent.** The calls are drawn under the request only when the service received the trace once in the lines read: then every call it made for the trace was for that request. Received twice (a retry, a second hop through the service), or not in the lines, the requests and calls are listed side by side under the trace, without a parent.
+- **Durations** are the ones logged. Without one, the time between the request and the reply lines is shown with `~`. A call without a reply is drawn to the end of the tree.
+- **Status.** `5xx`, or a reply logged as an error, is drawn as failed; `4xx` as rejected. Other values are shown as logged.
+- **Bodies** are shown as logged: JSON pretty printed (whitespace only), anything else as is. A body cut by the library stays cut.
+
 ## 9. `layouts/<name>.yaml`
 
 A layout says how to **draw** the lines of the formats that name it.

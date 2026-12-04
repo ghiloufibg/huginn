@@ -42,5 +42,21 @@ hidden:
   - "kubernetes.*"
   - "@version"
   - level_value
+  - "http.*"
+
+# The same HTTP logging library as spring-json.yaml (see there).
+exchanges:
+  - name: http in
+    direction: inbound
+    request:  { when: { http.type: request,  http.origin: remote } }
+    response: { when: { http.type: response, http.origin: local } }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body }
+    pair_by: [http.correlation]
+  - name: http out
+    direction: outbound
+    request:  { when: { http.type: request,  http.origin: local } }
+    response: { when: { http.type: response, http.origin: remote } }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body }
+    pair_by: [http.correlation]
 
 layout: spring

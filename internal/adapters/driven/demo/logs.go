@@ -257,6 +257,7 @@ func (c *Cluster) lines(g generator, pc podContext, ctr domain.Container, inst i
 		}
 		if app {
 			es = append(es, g.at(k, t))
+			es = append(es, g.exchanges(k, t)...)
 		} else {
 			es = append(es, g.sidecar(ctr.Name, k, t))
 		}

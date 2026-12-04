@@ -291,6 +291,27 @@ func (v *validator) format(f Format) {
 	if f.Decoder != "json" && len(f.Transform) > 0 {
 		v.add(f.File, "transform", "transform is for the json decoder")
 	}
+	v.exchanges(f)
+}
+
+// exchanges checks the exchange rules: each makes a valid rule of the
+// core, names are unique, and a plain format has none (it reads no field).
+func (v *validator) exchanges(f Format) {
+	if len(f.Exchanges) > 0 && f.Decoder == "plain" {
+		v.add(f.File, "exchanges", "exchanges are for the json and regex decoders")
+		return
+	}
+	seen := map[string]int{}
+	for i, x := range f.Exchanges {
+		at := fmt.Sprintf("exchanges[%d]", i)
+		if j, dup := seen[x.Name]; dup {
+			v.add(f.File, at+".name", "%q is already exchanges[%d]", x.Name, j)
+		}
+		seen[x.Name] = i
+		if _, err := x.Rule(); err != nil {
+			v.add(f.File, at, "%v", err)
+		}
+	}
 }
 
 // transforms checks the transform section of a json format: each pattern

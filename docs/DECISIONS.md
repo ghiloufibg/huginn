@@ -862,3 +862,17 @@ Context: messages often carry a payload on one line: a request body, a serialize
 - **Left out:** payloads in field values other than the message, XML, SQL dialect specifics, and a statement split over several log lines (with JSON logs, `format_sql=true` keeps it in one message, which works).
 
 Status: accepted.
+
+## D-090 Request tree: one request in one service, from the lines its HTTP logging writes
+
+Context: the owner asked for a request reconstruction like the traces of an APM, limited to the selected service (the correlation search, `ctrl+g`, already spans services): the request it received, the calls it made for it with their bodies, and their replies.
+
+- **Recognition is config only** (`exchanges` in a format, `domain.ExchangeRule`): which lines are requests and replies (`when` globs on fields, a `pattern` on the message), where the method, target, status, duration and body are, and the pairing key. The decoders (`json`, `regex`) tag a line with what it says of an exchange (`LogEntry.Exchange`); the tree is built in the domain (`BuildRequestTree`), drawn by the TUI. No library, field name or message is in code; the examples describe Logbook-like structured fields, which the demo writes.
+- **Pairing only by an explicit key** (`pair_by`), per rule and pod, the latest unpaired request first: right for a unique correlation id, and for the thread of a client making one call at a time. A line missing a key is never paired; nothing is paired by time or order. Accuracy above all (owner's requirement): a reply without its request and a request without its reply are shown as such.
+- **Calls are attributed to the request only when the service received the trace once** in the lines read. A trace received twice (retry, a second hop) or not at all keeps its calls side by side, with the reason: a call cannot be given to one of two requests with certainty.
+- **Durations as logged**; otherwise measured between the lines and marked `~`. Bodies as logged (JSON pretty printed, whitespace only, D-089). Statuses as logged, colored by class.
+- **Read from the logs screen's buffer**: no new read of the cluster, the lines already loaded (a request older than the buffer is partly shown, which the tree says). Not offered from a correlation search, which mixes services.
+- **Key `h`** (`request_tree`), on the logs and in zoom; `enter` opens a call's request and reply (time, pod, rule, body) or zooms on a line.
+- **Left out:** traces across services (that is `ctrl+g`), spans written by a tracer (not in logs), and pairing by time windows.
+
+Status: accepted.

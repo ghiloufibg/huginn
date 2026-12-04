@@ -42,6 +42,7 @@
    Inspect                                                                                                              
      enter            open / zoom / apply                                                                               
      O                open/close the JSON or SQL of the line, pretty printed                                            
+     h                request tree: this line's request in this service, its calls, bodies and replies                  
      v                trace view: every line with this line's trace_id, on all pods, with time deltas (esc back)        
      V                select lines: start a range at the cursor, move to extend, again to end it                        
      m                mark or unmark the line (marked lines are copied with the range)                                  
@@ -85,7 +86,6 @@
      !                invert (as first character; \! for a literal !)                                                   
      ctrl+a           stack another filter (AND)                                                                        
      enter / esc      keep / cancel the edit                                                                            
-                                                                                                                        
                                                                                                                         
                                                                                                                         
                                                                                                                         

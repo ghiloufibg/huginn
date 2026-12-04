@@ -28,10 +28,30 @@ hidden:                        # never on the stream; shown in zoom metadata
   - level_value
   - stream
   - logtag
+  - "http.*"                   # the exchanges' fields: the request tree (h) shows them
 
 mute:                          # loggers hidden from the logs screen (M shows them)
   loggers:
     - com.zaxxer.hikari.pool.HikariPool   # "Pool stats" every 30 seconds
   # keep: [error]              # levels shown even from these loggers
+
+# Request and reply lines of an HTTP logging library (here Logbook with
+# structured fields under "http"): the request tree (h) pairs them by their
+# correlation id and draws the request a service received with the calls it
+# made, their bodies and replies. Lines are paired only by these keys: a
+# line missing one stays alone, never paired by guess.
+exchanges:
+  - name: http in
+    direction: inbound
+    request:  { when: { http.type: request,  http.origin: remote } }
+    response: { when: { http.type: response, http.origin: local } }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body }
+    pair_by: [http.correlation]
+  - name: http out
+    direction: outbound
+    request:  { when: { http.type: request,  http.origin: local } }
+    response: { when: { http.type: response, http.origin: remote } }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body }
+    pair_by: [http.correlation]
 
 layout: spring

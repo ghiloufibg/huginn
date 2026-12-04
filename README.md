@@ -150,6 +150,7 @@ The pod strip shows each pod's state: a container that is not running says `wait
 | `ctrl+x` | the same for an id you type or paste, from any screen. Pasting an id on a screen without an open prompt (services, usage, zoom…) opens this prompt with it: paste, then `enter`. |
 | `enter` | zoom on the entry (`J`/`K` next/previous, `p` raw JSON, `enter` hidden fields, `tab`/`shift+tab` select a field, then `=` keep or `!` hide the lines whose field has exactly this value) |
 | `O` | open/close, under the line, the JSON or SQL found in its message, pretty printed and colored (a request body, an event, a query an ORM logged; also JSON escaped in a string). The key bar shows `O json` or `O sql` when the line has one. The zoom always shows them |
+| `h` | request tree of the line's request, **in this service only** (the cross-service view is `ctrl+g`): the request it received, the calls it made for it, their status and duration as a waterfall, and its warnings and errors in time order. `enter` on a call shows its request and its reply, when and on which pod each was logged, and their bodies (JSON pretty printed); on a line, zooms on it. Needs `trace_id` and the format's `exchanges` ([docs/CONFIG.md](docs/CONFIG.md#exchanges-the-request-tree)). In zoom too |
 | `f` | follow on/off |
 | `space` | pause / resume (the screen keeps its lines; new ones wait, up to the buffer size, and the lines dropped beyond are counted) |
 | `P` | previous instance of the restarted containers (why it crashed, OOM, exit); again for the current logs |

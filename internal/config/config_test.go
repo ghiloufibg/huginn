@@ -438,3 +438,62 @@ func TestUIUsage(t *testing.T) {
 	_, msg = load(t, fsys)
 	wantErrors(t, msg, "usage.thresholds.warn: must be between 1 and 100", "usage.thresholds.crit: must be between 1 and 100")
 }
+
+func TestExchanges(t *testing.T) {
+	fsys := valid()
+	fsys["formats/app.yaml"].Data = []byte(`version: 1
+decoder: json
+fields: {message: msg}
+exchanges:
+  - name: http out
+    direction: outbound
+    request:  {when: {type: request, origin: local}}
+    response: {when: {type: response, origin: remote}}
+    fields: {method: method, target: uri, status: status, duration: duration, body: body}
+    pair_by: [correlation]
+layout: basic
+`)
+	c, msg := load(t, fsys)
+	if msg != "" {
+		t.Fatal(msg)
+	}
+	r, err := c.Formats[0].Exchanges[0].Rule()
+	if err != nil || r.Direction != domain.Outbound || r.Fields.Target != "uri" || r.Request.When["origin"] != "local" {
+		t.Fatalf("rule %+v, %v", r, err)
+	}
+
+	fsys["formats/app.yaml"].Data = []byte(`version: 1
+decoder: json
+fields: {message: msg}
+exchanges:
+  - name: a
+    direction: sideways
+    request:  {pattern: '(?P<x'}
+    response: {when: {type: response}}
+    pair_by: [id]
+  - name: a
+    direction: inbound
+    request:  {when: {type: request}}
+    response: {}
+    pair_by: [id]
+  - name: c
+    direction: inbound
+    request:  {when: {type: request}}
+    response: {when: {type: response}}
+layout: basic
+`)
+	fsys["formats/p.yaml"] = &fstest.MapFile{Data: []byte("version: 1\ndecoder: plain\nexchanges: [{name: x, direction: inbound, request: {when: {a: b}}, response: {when: {a: c}}, pair_by: [id]}]\nlayout: basic\n")}
+	_, msg = load(t, fsys)
+	for _, want := range []string{
+		`direction: "sideways" is not one of: inbound, outbound`,
+		"request.pattern: error parsing regexp",
+		`exchanges[1].name: "a" is already exchanges[0]`,
+		`invalid exchange rule "a": response needs when or pattern`,
+		`missing required key "pair_by"`,
+		"exchanges: exchanges are for the json and regex decoders",
+	} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("missing %q in:\n%s", want, msg)
+		}
+	}
+}

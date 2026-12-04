@@ -11,6 +11,115 @@
       ],
       "type": "string"
     },
+    "exchanges": {
+      "description": "json and regex decoders: the requests the service receives or sends and their replies, as its logs write them (an HTTP filter, a client logger). h on a line shows the request it belongs to as a tree. Rules are tried in order; the first that recognizes a line wins.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "description": "inbound: requests the service receives; outbound: calls it makes.",
+            "enum": [
+              "inbound",
+              "outbound"
+            ],
+            "type": "string"
+          },
+          "duration_unit": {
+            "description": "Unit of a duration logged as a bare number. Default ms. A duration with a unit (148ms, 1.2s) is read as written.",
+            "enum": [
+              "ns",
+              "us",
+              "ms",
+              "s"
+            ],
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": false,
+            "description": "Where the values of an exchange are: fields of the line (JSON paths, regex groups, extracted fields). A group of the lines' pattern with the same name (method, target, status, duration, body) wins.",
+            "properties": {
+              "body": {
+                "description": "Body of each line: the request's on the request, the reply's on the reply. An object is kept as JSON.",
+                "type": "string"
+              },
+              "duration": {
+                "description": "Duration logged on the reply; without it, the time between the request and reply lines is shown.",
+                "type": "string"
+              },
+              "method": {
+                "description": "HTTP method or operation, from the request line (else the reply).",
+                "type": "string"
+              },
+              "status": {
+                "description": "Status of the reply, e.g. an HTTP status: 5xx is drawn as failed, 4xx as rejected.",
+                "type": "string"
+              },
+              "target": {
+                "description": "URL, path or destination, from the request line (else the reply).",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": {
+            "description": "Shown in the request tree, e.g. http in.",
+            "type": "string"
+          },
+          "pair_by": {
+            "description": "Fields whose values are the same on a request and its reply and tell it from the other exchanges in flight: an id written on both, or thread for a client making one call at a time. A reply is paired with the latest unpaired request of the same pod with these values; lines missing one are never paired.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "request": {
+            "additionalProperties": false,
+            "description": "Which lines are the requests.",
+            "properties": {
+              "pattern": {
+                "description": "Go regular expression the message must match. Its named groups method, target, status, duration and body give those values, and a group named like a pair_by field gives its value.",
+                "type": "string"
+              },
+              "when": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Field to glob: every field must be present with a matching value, e.g. {type: request, origin: remote}.",
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "response": {
+            "additionalProperties": false,
+            "description": "Which lines are the replies.",
+            "properties": {
+              "pattern": {
+                "description": "Go regular expression the message must match. Its named groups method, target, status, duration and body give those values, and a group named like a pair_by field gives its value.",
+                "type": "string"
+              },
+              "when": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Field to glob: every field must be present with a matching value, e.g. {type: request, origin: remote}.",
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "direction",
+          "request",
+          "response",
+          "pair_by"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "fields": {
       "additionalProperties": false,
       "description": "json decoder: where each standard field is, as candidate JSON paths (first present wins; dots walk into objects).",

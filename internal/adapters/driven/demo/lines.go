@@ -24,6 +24,21 @@ type jsonLine struct {
 	PID        string       `json:"pid"`
 	Kubernetes k8sMetadata  `json:"kubernetes"`
 	Extra      *extraFields `json:"extra,omitempty"`
+	HTTP       *httpFields  `json:"http,omitempty"`
+}
+
+// httpFields are what an HTTP logging library writes, as structured fields,
+// on the request and reply lines of an exchange: its type, its origin and
+// a correlation id on both (examples/config's exchanges read them).
+type httpFields struct {
+	Type        string          `json:"type"`
+	Origin      string          `json:"origin"`
+	Correlation string          `json:"correlation"`
+	Method      string          `json:"method,omitempty"`
+	URI         string          `json:"uri,omitempty"`
+	Status      int             `json:"status,omitempty"`
+	Duration    int             `json:"duration,omitempty"`
+	Body        json.RawMessage `json:"body,omitempty"`
 }
 
 type k8sMetadata struct {
@@ -52,6 +67,7 @@ type entry struct {
 	stack   string
 	trace   string
 	extra   *extraFields
+	http    *httpFields
 	plain   bool // emit message as a raw, non-JSON line
 }
 
@@ -64,7 +80,7 @@ func encode(e entry, pc podContext) string {
 		Timestamp: e.at.UTC().Format("2006-01-02T15:04:05.000Z07:00"), Version: "1",
 		Message: e.message, Logger: e.logger, Thread: e.thread, Level: e.level,
 		LevelValue: levelValues[e.level], StackTrace: e.stack, TraceID: e.trace,
-		App: pc.workload, PID: "1", Extra: e.extra,
+		App: pc.workload, PID: "1", Extra: e.extra, HTTP: e.http,
 		Kubernetes: k8sMetadata{
 			Namespace: pc.namespace, Pod: pc.pod, Container: pc.container,
 			ContainerHash: pc.image, Host: pc.node, Labels: pc.labels,

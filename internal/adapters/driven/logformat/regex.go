@@ -19,6 +19,8 @@ type RegexProfile struct {
 	// LevelRules (globs, longest first); see raise.
 	LevelField string
 	LevelRules []LevelRule
+	// Exchanges as in Profile; their fields are groups of Pattern.
+	Exchanges []domain.ExchangeRule
 }
 
 // RegexDecoder decodes text lines with a RegexProfile. Lines the pattern
@@ -63,6 +65,12 @@ func (d *RegexDecoder) Decode(raw domain.RawLine) domain.LogEntry {
 	}
 	if i := d.p.Pattern.SubexpIndex(d.p.LevelField); d.p.LevelField != "" && i >= 0 && i < len(m) {
 		e.Level = raise(e.Level, d.p.LevelRules, m[i])
+	}
+	if len(d.p.Exchanges) > 0 {
+		e.Exchange = matchExchange(d.p.Exchanges, &e, func(k string) (string, bool) {
+			v, ok := e.Fields[k]
+			return v, ok
+		})
 	}
 	return e
 }

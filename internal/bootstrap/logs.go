@@ -27,16 +27,30 @@ func decoderRegistry() *ports.Registry[func(config.Format) ports.LogDecoder] {
 			Name: f.Name, Timestamp: fm.Time, Level: fm.Level, Logger: fm.Logger, Thread: fm.Thread, Message: fm.Message,
 			Stack: fm.Stack, TraceID: fm.TraceID, App: fm.App, PID: fm.PID, LevelAliases: levelAliases(f), Hidden: f.Hidden,
 			Transforms: transforms(f), LevelField: f.LevelFrom.Field, LevelRules: levelRules(f),
+			Exchanges: exchangeRules(f),
 		})
 	})
 	r.Register("regex", func(f config.Format) ports.LogDecoder {
 		return logformat.NewRegex(logformat.RegexProfile{
 			Name: f.Name, Pattern: regexp.MustCompile(f.Pattern), TimeFormat: f.TimeFormat,
 			LevelAliases: levelAliases(f), LevelField: f.LevelFrom.Field, LevelRules: levelRules(f),
+			Exchanges: exchangeRules(f),
 		})
 	})
 	r.Register("plain", func(f config.Format) ports.LogDecoder { return logformat.NewPlain(f.Name) })
 	return r
+}
+
+// exchangeRules turns the exchanges of a format into rules. The folder is
+// validated, so they are valid.
+func exchangeRules(f config.Format) []domain.ExchangeRule {
+	var out []domain.ExchangeRule
+	for _, x := range f.Exchanges {
+		if r, err := x.Rule(); err == nil {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // levelRules turns level_from.map into rules, sorted by glob so that

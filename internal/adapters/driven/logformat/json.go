@@ -69,6 +69,19 @@ func (d *JSONDecoder) Decode(raw domain.RawLine) domain.LogEntry {
 			e.Level = raise(e.Level, d.p.LevelRules, v)
 		}
 	}
+	if len(d.p.Exchanges) > 0 {
+		e.Exchange = matchExchange(d.p.Exchanges, &e, func(k string) (string, bool) {
+			if v := lookup(root, k); v != nil { // hidden or not: a body can be hidden from the stream
+				return stringify(v), true
+			}
+			for _, f := range extracted {
+				if f.key == k {
+					return f.value, true
+				}
+			}
+			return "", false
+		})
+	}
 	if hasHidden {
 		raw := text
 		// Two closures rather than one capturing the flag: this one is

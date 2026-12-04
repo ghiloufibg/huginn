@@ -79,6 +79,7 @@ var actions = map[Action]actionInfo{
 	ActFullscreen:    {"Display", "fullscreen"},
 	ActWrap:          {"Display", "wrap lines"},
 	ActPayload:       {"Inspect", "open/close the JSON or SQL of the line, pretty printed"},
+	ActRequestTree:   {"Inspect", "request tree: this line's request in this service, its calls, bodies and replies"},
 	ActTimestamps:    {"Display", "time format: local, UTC, relative (never hides it)"},
 	ActCycleColumns:  {"Display", "hide the next column (time, level, thread, class), then show them again"},
 	ActResetDisplay:  {"Display", "reset the display (columns, time format, pan, wrap), keep the filters"},

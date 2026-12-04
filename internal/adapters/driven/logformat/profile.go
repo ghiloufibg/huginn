@@ -24,4 +24,7 @@ type Profile struct {
 	// (globs, longest first); see raise.
 	LevelField string
 	LevelRules []LevelRule
+	// Exchanges recognize the request and reply lines of exchanges; the
+	// first rule that recognizes a line wins.
+	Exchanges []domain.ExchangeRule
 }
