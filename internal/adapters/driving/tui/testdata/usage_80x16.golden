@@ -1,4 +1,4 @@
- huginn  REC  gke_acme_…   services / usage   demo · watching · synced 00:00:00 
+ huginn  REC  gke_acme_…   services › usage   demo · watching · synced 00:00:00 
  NAMESPACE / SERVICE   PODS     CPU   %LIM   MEMORY   %LIM  NOTE                
  ▾ app-rec            31/31    14.2    48%     38Gi    78%                      
      order-orchestr…    6/6    2.40    40%    9.6Gi    60%                      

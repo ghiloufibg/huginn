@@ -1,4 +1,4 @@
- huginn  REC  gke_acme_europe-west1_main / app-rec   services / usage                 demo · watching · synced 00:00:00 
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services › usage                 demo · watching · synced 00:00:00 
  NAMESPACE / SERVICE       PODS     CPU   %REQ   %LIM   MEMORY   %REQ   %LIM  PEAK POD  TREND       NOTE                
  ▾ app-rec                31/31    14.2    71%    48%     38Gi    93%    78%                                            
      order-orchestrator     6/6    2.40    80%    40%    9.6Gi    81%    60%  q1                                        

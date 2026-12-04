@@ -41,6 +41,12 @@ type table struct {
 	// titles are group titles drawn above the rows they index, only when
 	// all rows and titles fit (a title never costs a row).
 	titles map[int]string
+	// titleStyles colors the titles that have one (a status group in its
+	// status color); the others use the table header's style.
+	titleStyles map[int]lipgloss.Style
+	// sorted is 1 + the index of the column the rows are sorted by, drawn
+	// in the key color with ▾ when it fits; 0 for none.
+	sorted int
 }
 
 const colGap = 2
@@ -111,6 +117,12 @@ func (t *table) render(n int, get func(i int) []cell, flex, w, h int, th *Theme)
 	head := make([]cell, len(t.cols))
 	for i, c := range t.cols {
 		head[i] = cell{text: c.title, style: th.TableHeader}
+		if i == t.sorted-1 && widths[i] > 0 {
+			head[i].style = th.Key
+			if len(c.title)+1 <= widths[i] {
+				head[i].text += "▾"
+			}
+		}
 	}
 	lines = append(lines, t.line(head, widths, w, nil))
 	t.scroll(n, h-1)
@@ -120,8 +132,7 @@ func (t *table) render(n int, get func(i int) []cell, flex, w, h int, th *Theme)
 	}
 	for i := t.offset; i < n && len(lines) < h; i++ {
 		if title, ok := titles[i]; ok {
-			title = ansi.Truncate(title, w-1, "…")
-			lines = append(lines, " "+th.Dim.Render(title)+strings.Repeat(" ", w-1-textWidth(title)))
+			lines = append(lines, t.titleLine(i, title, w, th))
 		}
 		var sel *lipgloss.Style
 		if i == t.cursor {
@@ -133,6 +144,21 @@ func (t *table) render(n int, get func(i int) []cell, flex, w, h int, th *Theme)
 		lines = append(lines, strings.Repeat(" ", w))
 	}
 	return strings.Join(lines, "\n")
+}
+
+// titleLine draws a group title followed by a rule to the end of the
+// line: "FAILING 3 ─────────".
+func (t *table) titleLine(i int, title string, w int, th *Theme) string {
+	style, ok := t.titleStyles[i]
+	if !ok {
+		style = th.TableHeader
+	}
+	title = ansi.Truncate(title, w-1, "…")
+	line := " " + style.Render(title)
+	if rest := w - 2 - textWidth(title); rest > 0 {
+		return line + " " + th.Rule.Render(strings.Repeat("─", rest))
+	}
+	return line + strings.Repeat(" ", max(w-1-textWidth(title), 0))
 }
 
 // textWidth is the display width of s, which may hold ANSI escape

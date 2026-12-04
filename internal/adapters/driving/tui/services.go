@@ -37,10 +37,10 @@ func newServicesScreen(openRepo string) *servicesScreen {
 			{title: "REPO", width: 16, flex: true},
 			{title: "WL", width: 2, right: true, drop: 4},
 			{title: "PODS", width: 5, right: true},
-			{title: "STATUS", width: 16},
+			{title: "STATUS", width: 18},
 			{title: "RST", width: 3, right: true},
 			{title: "LAST", width: 4, right: true, drop: 3},
-			{title: "VERSION", width: 15, drop: 5},
+			{title: "VERSION", width: 13, drop: 5},
 			{title: "AGE", width: 4, right: true, drop: 2},
 			{title: "WHY", width: 24, fill: true, drop: 1},
 		}},
@@ -293,13 +293,14 @@ func (s *servicesScreen) view(m *Model, w, h int) string {
 		flex = max(flex, n)
 	}
 	s.tbl.titles = nil
+	s.tbl.sorted = sortColumn[s.sort]
 	side, bottom := s.preview.place(w, h, len(rows))
 	if titles := s.groupTitles(rows); titles != nil && len(rows)+len(titles)+1 <= h {
 		// Group titles only use lines nothing else needs: they never
 		// hide the preview.
 		gs, gb := s.preview.place(w, h, len(rows)+len(titles))
 		if gs > 0 || gb > 0 || (side == 0 && bottom == 0) {
-			s.tbl.titles, side, bottom = titles, gs, gb
+			s.tbl.titles, s.tbl.titleStyles, side, bottom = titles, s.groupStyles(rows, t), gs, gb
 		}
 	}
 	s.preview.shown = side > 0 || bottom > 0
@@ -342,13 +343,40 @@ func (s *servicesScreen) groupTitles(rows []domain.ServiceSummary) map[int]strin
 	return titles
 }
 
+// sortColumn is the column (1-based, for table.sorted) of each sort key.
+var sortColumn = map[domain.SortKey]int{
+	domain.SortByStatus: 4, domain.SortByName: 1, domain.SortByRestarts: 5, domain.SortByAge: 8,
+}
+
+// groupStyles colors each group title as its status: a failing group
+// stands out before its rows are read.
+func (s *servicesScreen) groupStyles(rows []domain.ServiceSummary, t *Theme) map[int]lipgloss.Style {
+	styles := map[int]lipgloss.Style{}
+	for i := range rows {
+		if i == 0 || rows[i].Unassigned != rows[i-1].Unassigned || statusGroup(rows[i].Status) != statusGroup(rows[i-1].Status) {
+			st := t.statusStyle(rows[i].Status).Bold(true)
+			if rows[i].Unassigned {
+				st = t.TableHeader
+			}
+			styles[i] = st
+		}
+	}
+	return styles
+}
+
 // kafkaMark follows the name of a repository with a Kafka screen.
 const kafkaMark = " K"
 
 func (s *servicesScreen) cells(r domain.ServiceSummary, now time.Time, t *Theme, filter domain.ContainerFilter, kafka bool) []cell {
-	name := cell{text: r.Repo, style: t.Bold}
+	// Names are bold only on rows that need attention: the eye goes to
+	// them, the healthy rest stays calm.
+	name := cell{text: r.Repo}
+	if statusGroup(r.Status) < 2 {
+		name.style = t.Bold
+	}
 	if kafka {
 		name.text += kafkaMark
+		name.styled = name.style.Render(r.Repo) + t.Info.Render(kafkaMark)
 	}
 	if r.Unassigned {
 		name = cell{text: r.Repo + " (no repo)", style: t.Dim}
@@ -357,21 +385,33 @@ func (s *servicesScreen) cells(r domain.ServiceSummary, now time.Time, t *Theme,
 			name.text = r.Repo + " (" + string(r.WorkloadStates[0].Ref.Kind) + ")"
 		}
 	}
-	status := cell{text: r.Status.String(), style: t.statusStyle(r.Status)}
+	status := cell{text: statusMark(r.Status) + " " + r.Status.String(), style: t.statusStyle(r.Status)}
 	if s.changes.recent(r.Repo, now) {
 		// Just changed: stand out until the eye finds it, even after a
 		// re-sort moved the row.
 		status.style = status.style.Reverse(true)
 	}
 	if r.Status == domain.StatusUnknown && r.DesiredPods == 0 {
-		status.text = "scaled to 0"
+		status.text = "○ scaled to 0"
 	}
-	restarts := cell{text: strconv.Itoa(r.Restarts)}
+	// Zeros and dashes are dim: the numbers that matter stand out.
+	restarts := cell{text: strconv.Itoa(r.Restarts), style: t.Dim}
 	switch {
 	case r.Restarts >= 5:
 		restarts.style = t.Bad
 	case r.Restarts > 0:
 		restarts.style = t.Warn
+	}
+	pods := cell{text: fmt.Sprintf("%d/%d", r.ReadyPods, r.DesiredPods)}
+	switch {
+	case r.DesiredPods > 0 && r.ReadyPods == 0:
+		pods.style = t.Bad
+	case r.ReadyPods < r.DesiredPods:
+		pods.style = t.Warn
+	}
+	last := cell{text: since(now, r.LastRestart)}
+	if last.text == "-" {
+		last.style = t.Dim
 	}
 	why := cell{text: domain.Explain(r, filter, now), style: t.Dim}
 	if r.Status < domain.StatusProgressing {
@@ -379,13 +419,13 @@ func (s *servicesScreen) cells(r domain.ServiceSummary, now time.Time, t *Theme,
 	}
 	return []cell{
 		name,
-		{text: strconv.Itoa(r.Workloads)},
-		{text: fmt.Sprintf("%d/%d", r.ReadyPods, r.DesiredPods)},
+		{text: strconv.Itoa(r.Workloads), style: t.Dim},
+		pods,
 		status,
 		restarts,
-		{text: since(now, r.LastRestart)},
+		last,
 		{text: r.Version},
-		{text: since(now, r.Created)},
+		{text: since(now, r.Created), style: t.Dim},
 		why,
 	}
 }
@@ -405,7 +445,7 @@ func stale(snap *ports.CatalogSnapshot, r domain.ServiceSummary) bool {
 // without colors.
 func markStale(cells []cell, t *Theme) {
 	for i := range cells {
-		cells[i].style = t.Dim
+		cells[i].style, cells[i].styled = t.Dim, ""
 	}
 	last := &cells[len(cells)-1]
 	last.text = strings.TrimSuffix("stale · "+last.text, " · ")
@@ -433,11 +473,19 @@ func (s *servicesScreen) statusLeft(m *Model) string {
 	}
 	var parts []string
 	if s.missing != "" {
-		parts = append(parts, fmt.Sprintf("repo %q not found in %s", s.missing, m.env.Name))
+		parts = append(parts, bar.Render(fmt.Sprintf("repo %q not found in %s", s.missing, m.env.Name)))
 	}
-	parts = append(parts, statusCounts(s.rows(m)), "sort "+s.sort.String())
+	// The group counts keep their status colors on the bar.
+	groupStyle := [len(statusGroups)]lipgloss.Style{t.Bad, t.Warn, t.Info, t.Ok}
+	parts = append(parts, statusCounts(s.rows(m), func(g int, text string) string {
+		if g < 0 {
+			return bar.Render(text)
+		}
+		return groupStyle[g].Inherit(bar).Render(text)
+	}, bar.Render(" · ")), bar.Render("sort "+s.sort.String()))
+	var more []string
 	if f := s.filter.String(); f != "" {
-		parts = append(parts, "filter "+f)
+		more = append(more, "filter "+f)
 	}
 	if n := len(m.snap.NamespaceErrs); n > 0 {
 		var nss []string
@@ -445,10 +493,12 @@ func (s *servicesScreen) statusLeft(m *Model) string {
 			nss = append(nss, ns+": "+errKind(err))
 		}
 		slices.Sort(nss)
-		parts = append(parts, "namespace "+strings.Join(nss, ", "))
+		more = append(more, "namespace "+strings.Join(nss, ", "))
 	}
-	parts = append(parts, m.snap.Warnings...)
-	return chip + stalePart + bar.Render(strings.Join(parts, "  ·  "))
+	for _, p := range append(more, m.snap.Warnings...) {
+		parts = append(parts, bar.Render(p))
+	}
+	return chip + stalePart + strings.Join(parts, bar.Render("  ·  "))
 }
 
 func (s *servicesScreen) hints(m *Model) []hint {

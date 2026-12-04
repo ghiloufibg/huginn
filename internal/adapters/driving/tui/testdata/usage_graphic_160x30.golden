@@ -1,4 +1,4 @@
- huginn  REC  gke_acme_europe-west1_main / app-rec   services / usage                                                         demo · watching · synced 00:00:00 
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services › usage                                                         demo · watching · synced 00:00:00 
  app-rec  31 pods:  ● 0 healthy   ▲ 0 starting   ✖ 2 failing   29 not in the catalog                                                                            
  CPU    ███████████████████▎░░░░░░│░░░░░░░░░░░░░    48%  14.2 used · 20.0 requested · 29.5 limit                                                                
  MEMORY ███████████████████████████████▏│░░░░░░░    78%  38Gi used · 41Gi requested · 49Gi limit                                                                

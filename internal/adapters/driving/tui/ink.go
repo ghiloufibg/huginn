@@ -57,7 +57,7 @@ func (m *Model) segmentInk(e *domain.LogEntry, r ports.Role) ink {
 	case ports.RoleTimestamp:
 		return m.ink("ts", func() lipgloss.Style { return t.Timestamp })
 	case ports.RoleLevel:
-		return m.ink(levelInkKey(e.Level), func() lipgloss.Style { return t.levelStyle(e.Level) })
+		return m.ink(levelInkKey(e.Level), func() lipgloss.Style { return t.levelBadge(e.Level) })
 	case ports.RoleThread:
 		return m.ink("thread", func() lipgloss.Style { return t.Thread })
 	case ports.RoleLogger:
@@ -72,6 +72,24 @@ func (m *Model) segmentInk(e *domain.LogEntry, r ports.Role) ink {
 		}
 	}
 	return ink{}
+}
+
+// gutter is the first column of a log row: a bar in the level's color on
+// errors (▌) and warnings (▏), so a page of logs shows where its problems
+// are at a glance; its shape says the level without color. Context rows
+// and other levels get a space.
+func (m *Model) gutter(e *domain.LogEntry, context bool) string {
+	if context {
+		return " "
+	}
+	t := &m.opts.Theme
+	switch e.Level {
+	case domain.LevelError:
+		return m.ink("gutter:error", func() lipgloss.Style { return t.Bad }).paint("▌")
+	case domain.LevelWarn:
+		return m.ink("gutter:warn", func() lipgloss.Style { return t.Warn }).paint("▏")
+	}
+	return " "
 }
 
 func (m *Model) dim() ink { return m.ink("dim", func() lipgloss.Style { return m.opts.Theme.Dim }) }

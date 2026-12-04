@@ -63,7 +63,10 @@ func statusGroup(st domain.ServiceStatus) int {
 	return 3
 }
 
-func statusCounts(rows []domain.ServiceSummary) string {
+// statusCounts summarizes rows for the status bar: paint draws each part,
+// given its status group (-1 for the repository count), and sep goes
+// between parts.
+func statusCounts(rows []domain.ServiceSummary, paint func(group int, text string) string, sep string) string {
 	var repos, orphans int
 	var groups [len(statusGroups)]int
 	for _, r := range rows {
@@ -79,14 +82,14 @@ func statusCounts(rows []domain.ServiceSummary) string {
 	var parts []string
 	for i, n := range groups {
 		if n > 0 {
-			parts = append(parts, fmt.Sprintf("%d %s", n, statusGroups[i]))
+			parts = append(parts, paint(i, fmt.Sprintf("%d %s", n, statusGroups[i])))
 		}
 	}
 	total := plural(repos, "repo")
 	if orphans > 0 {
 		total += fmt.Sprintf(" + %d without repo", orphans)
 	}
-	return strings.Join(append(parts, total), " · ")
+	return strings.Join(append(parts, paint(-1, total)), sep)
 }
 
 // countLabel writes a large count short: 950, 12.4k, 3.1M.

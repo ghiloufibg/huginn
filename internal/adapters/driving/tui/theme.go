@@ -33,6 +33,11 @@ type Theme struct {
 	// Log line roles.
 	Timestamp, Thread, Logger, PID lipgloss.Style
 	ErrorText, Stack               lipgloss.Style
+	// ErrorBadge draws the ERROR level word of a log line as a chip, the
+	// first thing the eye finds when it scans a page of logs.
+	ErrorBadge lipgloss.Style
+	// Rule draws separator lines (group titles, preview sections).
+	Rule lipgloss.Style
 	// Highlight marks text-filter matches (with underline, so it is
 	// visible without color).
 	Highlight lipgloss.Style
@@ -94,6 +99,7 @@ type palette struct {
 	match, matchText         color.Color // text-filter matches
 	prod, prodText           color.Color // production bars and chips
 	onColor                  color.Color // text on the ok, warn and accent chips
+	onBad, rule              color.Color // text on the error badge; separator lines
 	pods                     []color.Color
 }
 
@@ -110,6 +116,7 @@ var lightPalette = palette{
 	selected: c(153), selectedText: c(16),
 	match: c(222), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(231),
+	onBad: c(231), rule: c(250),
 	pods: []color.Color{c(25), c(127), c(23), c(22), c(94), c(91)},
 }
 
@@ -123,6 +130,7 @@ var darkPalette = palette{
 	selected: c(24), selectedText: c(231),
 	match: c(178), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(16),
+	onBad: c(16), rule: c(239),
 	pods: []color.Color{c(75), c(176), c(80), c(114), c(215), c(141)},
 }
 
@@ -160,7 +168,7 @@ func paletteTheme(p palette) Theme {
 		Selected:     s().Background(p.selected).Foreground(p.selectedText),
 		TableHeader:  s().Bold(true).Foreground(p.dim),
 		Prompt:       chip.Background(p.chip).Foreground(p.chipText),
-		Popup:        s().Border(lipgloss.NormalBorder()).BorderForeground(p.dim).Padding(0, 1),
+		Popup:        s().Border(lipgloss.RoundedBorder()).BorderForeground(p.accent).Padding(0, 1),
 		PopupTitle:   s().Bold(true).Foreground(p.accent),
 		Timestamp:    s().Foreground(p.dim),
 		Thread:       s().Foreground(p.dim),
@@ -168,6 +176,8 @@ func paletteTheme(p palette) Theme {
 		PID:          s().Foreground(p.pid),
 		ErrorText:    s().Foreground(p.errText),
 		Stack:        s().Foreground(p.errText),
+		ErrorBadge:   s().Bold(true).Background(p.bad).Foreground(p.onBad),
+		Rule:         s().Foreground(p.rule),
 		Highlight:    s().Background(p.match).Foreground(p.matchText).Underline(true),
 		Pods:         pods,
 	}
@@ -205,7 +215,7 @@ func ansiTheme(fg, bar, warn color.Color) Theme {
 		Selected:     lipgloss.NewStyle().Background(lipgloss.Cyan).Foreground(lipgloss.Black),
 		TableHeader:  lipgloss.NewStyle().Bold(true).Foreground(lipgloss.BrightBlack),
 		Prompt:       lipgloss.NewStyle().Bold(true).Background(fg).Foreground(bar).Padding(0, 1),
-		Popup:        lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(fg).Padding(0, 1),
+		Popup:        lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(fg).Padding(0, 1),
 		PopupTitle:   lipgloss.NewStyle().Bold(true),
 		Timestamp:    lipgloss.NewStyle().Foreground(lipgloss.BrightBlack),
 		Thread:       lipgloss.NewStyle().Foreground(lipgloss.BrightBlack),
@@ -213,6 +223,8 @@ func ansiTheme(fg, bar, warn color.Color) Theme {
 		PID:          lipgloss.NewStyle().Foreground(lipgloss.Magenta),
 		ErrorText:    lipgloss.NewStyle().Foreground(lipgloss.Red),
 		Stack:        lipgloss.NewStyle().Foreground(lipgloss.Red),
+		ErrorBadge:   lipgloss.NewStyle().Bold(true).Background(lipgloss.Red).Foreground(white),
+		Rule:         lipgloss.NewStyle().Foreground(lipgloss.BrightBlack),
 		Highlight:    lipgloss.NewStyle().Background(lipgloss.Yellow).Foreground(lipgloss.Black).Underline(true),
 		Pods: []lipgloss.Style{
 			lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Cyan),
@@ -249,8 +261,9 @@ func monoTheme() Theme {
 		Key: bold, Dim: plain.Faint(true), Bold: bold,
 		Ok: plain, Warn: bold, Bad: bold.Underline(true), Info: plain, Body: plain,
 		Selected: rev, TableHeader: bold, Prompt: rev.Padding(0, 1),
-		Popup: plain.Border(lipgloss.NormalBorder()).Padding(0, 1), PopupTitle: bold,
+		Popup: plain.Border(lipgloss.RoundedBorder()).Padding(0, 1), PopupTitle: bold,
 		Timestamp: plain, Thread: plain, Logger: plain, PID: plain, ErrorText: bold, Stack: plain,
+		ErrorBadge: rev.Bold(true), Rule: plain.Faint(true),
 		Highlight: rev.Underline(true),
 		Pods:      []lipgloss.Style{bold},
 	}
@@ -287,6 +300,33 @@ func (t *Theme) levelStyle(l domain.Level) lipgloss.Style {
 		return t.Dim
 	default:
 		return lipgloss.NewStyle()
+	}
+}
+
+// levelBadge returns the style of the level word of a log line: errors
+// are a chip, other levels their color.
+func (t *Theme) levelBadge(l domain.Level) lipgloss.Style {
+	if l == domain.LevelError {
+		return t.ErrorBadge
+	}
+	return t.levelStyle(l)
+}
+
+// statusMark is the glyph before a service status word: its shape says
+// the group without color (failing ✗, degraded ▲, pending ○, rolling ↻,
+// healthy ✓).
+func statusMark(s domain.ServiceStatus) string {
+	switch s {
+	case domain.StatusCrashLoopBackOff, domain.StatusOOMKilled, domain.StatusImagePullBackOff:
+		return "✗"
+	case domain.StatusDegraded:
+		return "▲"
+	case domain.StatusPending, domain.StatusUnknown:
+		return "○"
+	case domain.StatusProgressing:
+		return "↻"
+	default:
+		return "✓"
 	}
 }
 

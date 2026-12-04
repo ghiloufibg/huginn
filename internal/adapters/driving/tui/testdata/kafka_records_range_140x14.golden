@@ -1,4 +1,4 @@
- huginn  REC  gke_acme_europe-west1_main / a…   services / payment-service / kafka / payments.requested   demo · watching · synced 19:14:02 
+ huginn  REC  gke_acme_europe-west1_main / a…   services › payment-service › kafka › payments.requested   demo · watching · synced 19:14:02 
  TIME         P   OFFSET    KEY                      VALUE                                                                                  
  19:14:02.000 p0  #1000     PAY-00000                {"id":"PAY-00000","status":"PAID","amount":10.50}                                      
  19:14:03.000 p1  #1001     PAY-00001                {"id":"PAY-00001","status":"PAID","amount":11.50}                                      

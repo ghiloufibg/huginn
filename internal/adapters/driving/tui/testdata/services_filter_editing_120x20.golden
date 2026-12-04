@@ -1,7 +1,7 @@
  huginn  REC  gke_acme_europe-west1_main / app-rec   services                         demo · watching · synced 19:14:02 
- REPO              WL   PODS  STATUS            RST  LAST  VERSION           AGE  WHY                                   
- HEALTHY 1                                                                                                              
- payment-service    2    5/5  Healthy             1    2h  v2.14.3           12d  last restart 2h ago                   
+ REPO              WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                                   
+ HEALTHY 1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ payment-service    2    5/5  ✓ Healthy             1    2h  v2.14.3         12d  last restart 2h ago                   
  ─ payment-service ─────────────────────────────────────────────────────────────────────────────────────────────────────
  WORKLOADS  Deployment payment-service  2/2 ready  2/2 updated  v2.14.3                                                 
             Deployment payment-service-worker-1  3/3 ready  3/3 updated                                                 

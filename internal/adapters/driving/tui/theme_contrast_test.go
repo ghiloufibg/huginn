@@ -74,6 +74,7 @@ func TestThemeContrast(t *testing.T) {
 			check("text on the "+name, p.onColor, bg, 4.5)
 		}
 		check("text on production bars", p.prodText, p.prod, 4.5)
+		check("text on the error badge", p.onBad, p.bad, 4.5)
 		check("the cursor row", p.selectedText, p.selected, 7) // drawn in one color over plain text
 		check("a filter match", p.matchText, p.match, 7)
 	}

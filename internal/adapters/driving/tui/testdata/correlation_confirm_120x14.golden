@@ -1,13 +1,13 @@
- huginn  REC  gke_acme_europe-west1_main …   services / correlation / 3f2a91c4-1b7…   demo · watching · synced 19:14:02 
+ huginn  REC  gke_acme_europe-west1_main …   services › correlation › 3f2a91c4-1b7…   demo · watching · synced 19:14:02 
  path no line yet                                                                                                       
-                             ┌────────────────────────────────────────────────────────────┐                             
+                             ╭────────────────────────────────────────────────────────────╮                             
                              │ Search id 3f2a91c4-1b7…                                    │                             
                              │                                                            │                             
                              │ Read 60 containers of 30 pods, 12 services, in 1 namespace │                             
                              │ over 1h of logs?                                           │                             
                              │                                                            │                             
                              │ enter search  esc cancel                                   │                             
-                             └────────────────────────────────────────────────────────────┘                             
+                             ╰────────────────────────────────────────────────────────────╯                             
                                                                                                                         
                                                                                                                         
  sort name   CORRELATION   id 3f2a91c4-1b7…  ·  1h  ·  cols pod time level class msg  ·  oldest first  ·  0/0 lines  ·… 

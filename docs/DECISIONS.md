@@ -826,3 +826,22 @@ Context: the search reads one log stream per container with a pool of `max_paral
 - **Each container is read once.** A namespace named twice, in `environments.yaml`, `namespace_from` or `--namespace`, was read twice and every line came twice. Namespaces and pods are now taken once each. Each line is also kept once when its `trace_id` and an id field both carry the id (D-086). Lines are not compared by content: two identical lines logged by one container are two lines.
 
 Status: accepted; to verify on a real cluster.
+
+## D-088 A screen that shows where the problems are before it is read
+
+Context: the owner asked for a TUI people enjoy using: a look, a layout and colors that make logs faster to analyse and debug. The screens were correct but flat: every row looked alike, problems were found by reading words.
+
+- **Logs: a level gutter.** The first column of a row is a bar in the level's color: `▌` on errors, `▏` on warnings, a space otherwise. It runs down wrapped rows and the folded stack trace, so a page shows where its problems are at a glance, and the shape says the level without color (`NO_COLOR`, `none`).
+- **Logs: the `ERROR` word is a chip** (`Theme.ErrorBadge`: the failing color as background; reverse in `none`). Other levels keep their colors. The width of the level column does not change.
+- **Logs: the stack trace's first line** is introduced by a dim `↳`, so it reads as a continuation of the line above.
+- **Logs: a live activity sparkline** on the status bar, after the `LIVE` chip: the lines of the last 20 seconds, one cell a second, a cell red when it holds an error. Lines count in the second they were **written** (their timestamp), not received, so the history read when the view opens draws the last seconds as they were instead of one spike. Only for a live view (not ranges, traces or correlation searches); nothing when no line was written in the last 20 seconds.
+- **Pods strip:** each pod's status has its glyph, pods are separated by a rule.
+- **Services: status glyphs** before the status word (failing `✗`, degraded `▲`, pending `○`, rolling `↻`, healthy `✓`): the shape says the group without color. The STATUS column is 2 cells wider; VERSION is 2 narrower (13, the width of `v1.7.9→v1.8.0`), so 80 columns still show AGE.
+- **Services: group titles in their status color, followed by a rule** (also for Kafka topic groups, in the header style). **Names are bold only on rows that need attention** (failing, degraded, pending); healthy rows stay calm. **Zeros and dashes are dim** (WL, RST 0, LAST `-`, AGE), **PODS is colored** when pods are missing (none ready: failing color; some: warning). The Kafka mark is in the info color.
+- **Services: the sorted column's title** is in the key color, with `▾` when it fits.
+- **Status bar counts** keep their group colors (`3 failing` red, `2 rolling` blue…), like the level counts of the logs.
+- **Header:** breadcrumbs are separated by `›` (`/` stays inside the context and namespace). **Popups** have rounded corners, in the accent color.
+- **Colors stay in the theme** (`theme.go`: `ErrorBadge`, `Rule`; palettes `onBad`, `rule`). `TestThemeContrast` also checks the text of the error badge. Glyphs are single-width characters already used elsewhere (`▌`, `─`) or of the same blocks.
+- **Left out:** a background tint across error rows (every segment of a row would have to restore it after its own reset), and per-user color overrides.
+
+Status: accepted.

@@ -129,6 +129,7 @@ type logsScreen struct {
 	levels        [domain.LevelError + 1]int // view rows by level (context rows excluded)
 	live          bool                       // history loaded: new batches are live lines
 	rate          rateMeter                  // live lines per second
+	pulse         pulse                      // live lines and errors of the last seconds
 	idxBuf        []int                      // rebuild scratch buffers, reused
 	selBuf        []domain.Row               // across the ~30 rebuilds a second
 	cycling       bool                       // c is hiding columns one by one
@@ -308,6 +309,11 @@ func (l *logsScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 func (l *logsScreen) apply(b ports.LogBatch, now time.Time) {
 	if l.live {
 		l.rate.add(now, len(b.Entries)+len(b.Late)+int(b.Skipped))
+		for _, batch := range [][]domain.LogEntry{b.Entries, b.Late} {
+			for i := range batch {
+				l.pulse.add(now, batch[i].Time, batch[i].Level == domain.LevelError)
+			}
+		}
 	}
 	l.muted += b.Muted
 	l.skipped += b.Skipped
@@ -1235,7 +1241,8 @@ func (l *logsScreen) renderEntry(m *Model, e *domain.LogEntry, row viewRow, w in
 
 func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int, f frameState) []string {
 	var b strings.Builder
-	b.WriteString(" ")
+	gutter := m.gutter(e, row.context)
+	b.WriteString(gutter)
 	if l.trace != nil {
 		b.WriteString(m.segmentInk(e, ports.RoleTimestamp).paint(l.traceDelta(e)))
 	}
@@ -1280,7 +1287,10 @@ func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int
 		rows = append(rows, m.dim().paint(" --"))
 	}
 	if l.wrap {
-		wrapped := strings.Split(ansi.Hardwrap(line, w, true), "\n")
+		wrapped := strings.Split(ansi.Hardwrap(line, w-1, true), "\n")
+		for i := 1; i < len(wrapped); i++ {
+			wrapped[i] = gutter + wrapped[i] // the bar runs down the whole entry
+		}
 		if len(wrapped) > maxWrapRows {
 			// A huge line (a serialized payload) must not fill the view:
 			// zoom shows it all.
@@ -1298,7 +1308,7 @@ func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int
 		first, _, _ := strings.Cut(strings.TrimSpace(e.Stack), "\n")
 		more := strings.Count(e.Stack, "\n")
 		stack := m.ink("stack", func() lipgloss.Style { return m.opts.Theme.Stack })
-		fold := "    " + stack.paint(safeText(first)) + m.dim().paint(fmt.Sprintf("   [+%d lines, enter to open]", more))
+		fold := gutter + "  " + m.dim().paint("↳ ") + stack.paint(safeText(first)) + m.dim().paint(fmt.Sprintf("   [+%d lines, enter to open]", more))
 		rows = append(rows, ansi.Truncate(fold, w, "…"))
 	}
 	return rows
@@ -1354,18 +1364,20 @@ func (l *logsScreen) podStrip(m *Model, w int) string {
 	for _, p := range l.pods {
 		desc, st := podLabel(p.Pod)
 		style := t.statusStyle(st)
+		mark := statusMark(st) + " "
 		switch {
 		case p.Terminated:
-			desc, style = "terminated", t.Dim
+			desc, style, mark = "terminated", t.Dim, ""
 		case p.Pod.Phase == domain.PodSucceeded || p.Pod.Deleted:
-			style = t.Dim
+			style, mark = t.Dim, ""
 		case errors.Is(p.Err, domain.ErrNoPrevious):
-			desc, style = "no previous instance", t.Dim
+			desc, style, mark = "no previous instance", t.Dim, ""
 		case errors.Is(p.Err, domain.ErrNotStarted): // its logs come back when it runs
 			desc = "waiting: " + waitingReason(m, p.Pod, st)
 		case p.Err != nil:
-			desc, style = "no logs: "+errKind(p.Err), t.Warn
+			desc, style, mark = "no logs: "+errKind(p.Err), t.Warn, ""
 		}
+		desc = mark + desc
 		extra := ""
 		if n := domain.PodRestarts(p.Pod, m.opts.Filter); n > 0 {
 			extra += fmt.Sprintf(" %s", plural(n, "restart"))
@@ -1382,7 +1394,13 @@ func (l *logsScreen) podStrip(m *Model, w int) string {
 		}
 		parts = append(parts, label+" "+style.Render(desc)+t.Dim.Render(extra))
 	}
-	return ansi.Truncate(strings.Join(parts, "   "), w, "…")
+	return ansi.Truncate(strings.Join(parts, t.Rule.Render("  │  ")), w, "…")
+}
+
+// sparkInk is a style of the activity sparkline, on the status bar.
+func (l *logsScreen) sparkInk(m *Model, key string, s lipgloss.Style) ink {
+	bar := l.bar(m)
+	return m.ink(key+":"+fmt.Sprint(m.env.Production), func() lipgloss.Style { return s.Inherit(bar) })
 }
 
 // repoGone says why no live line can come: "REMOVED" when the repository
@@ -1495,6 +1513,11 @@ func (l *logsScreen) statusLeft(m *Model) string {
 		chip = t.ChipLive.Render(live)
 	}
 	out := chip + bar.Render("  ")
+	if l.live && l.corr == nil && l.trace == nil {
+		if spark := l.pulse.render(m.opts.Now(), l.sparkInk(m, "spark", t.Info), l.sparkInk(m, "spark:error", t.Bad), l.sparkInk(m, "spark:idle", t.Dim)); spark != "" {
+			out += spark + bar.Render("  ")
+		}
+	}
 	if counts := l.levelCounts(m); counts != "" {
 		out += counts + bar.Render("  ·  ")
 	}

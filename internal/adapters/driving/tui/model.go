@@ -530,9 +530,9 @@ func (m *Model) header() string {
 		where += " / " + strings.Join(e.Namespaces, ",")
 	}
 	crumbs := m.top().crumbs()
-	path := t.Crumb.Inherit(bar).Render(strings.Join(crumbs[:len(crumbs)-1], " / "))
+	path := t.Crumb.Inherit(bar).Render(strings.Join(crumbs[:len(crumbs)-1], " › "))
 	if len(crumbs) > 1 {
-		path += t.Crumb.Inherit(bar).Render(" / ")
+		path += t.Crumb.Inherit(bar).Render(" › ")
 	}
 	current := t.CrumbCurrent
 	if e.Production {
