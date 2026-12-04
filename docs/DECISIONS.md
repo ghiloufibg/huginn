@@ -779,3 +779,15 @@ Context: the terminal sends a paste as one bracketed-paste event (`tea.PasteMsg`
 - **A paste where no prompt is open does what an id calls for.** On the logs it opens the filter prompt on the pasted text alone, so the lines filter at once; `esc` gives back the previous filter. Elsewhere it opens the correlation prompt (`ctrl+x`) with the text when the search is wired, so aggregating an id copied elsewhere is paste then `enter`; nothing runs before `enter`, so the confirmation of D-081 is unchanged. Without the search, the paste does nothing.
 
 Status: accepted.
+
+## D-084 The aggregated view never looks busy while it waits for the user
+
+Context: the `huginn trace` command answered, the same search in the TUI seemed to run without end. Both run one use case; what differed is what the TUI showed.
+
+- **The confirmation shows at most 3 notices, each cut to one short line**, then "+n more, listed in the view". A plan carries one notice per namespace or workload kind the user may not read, each a full API error: the popup grew past the screen and lost its `enter search · esc cancel` line, while the search waited for that answer.
+- **While the popup waits, the view says nothing is read before the answer**, instead of a spinner and "searching n containers" (nothing runs before enter).
+- **The search sends its progress at once** (`scanning 0/n`), not after the first container is read, which on a real cluster can take long (up to `max_lines_per_container` lines).
+- **A search whose channel closes is over** in the view, whether or not its last batch came.
+- **Left as is:** `Open` plans again after `Plan` (pods, workload kinds and workloads listed twice per namespace); the CLI does the same. Passing the plan to `Open` would change `ports.CorrelationSearch`.
+
+Status: accepted; to verify on a real cluster.

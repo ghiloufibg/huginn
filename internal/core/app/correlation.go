@@ -338,7 +338,9 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 
 	prog := ports.CorrelationProgress{Containers: total}
 	pending := ports.CorrelationBatch{Progress: prog, Notices: slices.Clone(p.notices)}
-	dirty := len(pending.Notices) > 0 || total == 0
+	// The first batch goes out at once: reading a container can take long,
+	// and the view shows scanning 0/n rather than nothing until then.
+	dirty := true
 	unmapped := map[string]int{}
 	kept, capped := 0, false
 	for prog.ContainersDone < total {

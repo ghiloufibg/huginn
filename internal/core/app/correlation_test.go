@@ -674,3 +674,24 @@ func TestCorrelationLeavesNoGoroutineBehind(t *testing.T) {
 		t.Errorf("%d goroutines after the searches, %d before:\n%s", n, base, buf[:runtime.Stack(buf, true)])
 	}
 }
+
+// Reading one container can take long on a real cluster: the search says
+// how much it will read before the first container is done.
+func TestCorrelationReportsProgressBeforeAnyContainerIsDone(t *testing.T) {
+	f := newCorrFixture(t)
+	gate := &gateSource{release: make(chan struct{})}
+	f.s.Logs = gate
+	ch, err := f.s.Open(t.Context(), f.query())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer close(gate.release)
+	select {
+	case b := <-ch:
+		if b.Progress.Containers == 0 || b.Progress.ContainersDone != 0 || b.Done {
+			t.Errorf("first batch = %+v, want the containers to read and none done", b.Progress)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no batch before the first container is done")
+	}
+}

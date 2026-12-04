@@ -31,6 +31,9 @@ type corrState struct {
 	progress ports.CorrelationProgress
 	notices  []string
 	done     bool
+	// confirming: the plan waits for the user's answer in a popup; nothing
+	// is read until enter.
+	confirming bool
 	// byService groups the rows by service, in time order inside each (o).
 	byService bool
 }
@@ -134,6 +137,7 @@ func (l *logsScreen) updateCorrelation(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 			l.corr.notices = append(l.corr.notices, n.Text)
 		}
 		if m.needsConfirmation(msg.plan) {
+			l.corr.confirming = true
 			m.popup = &correlationConfirm{screen: l, gen: l.gen}
 			return true, nil
 		}
@@ -152,7 +156,9 @@ func (l *logsScreen) updateCorrelation(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 			return false, nil
 		}
 		if msg.closed {
-			l.loading = false
+			// The search ended: a channel closed without its last batch
+			// must not leave the view saying it is still searching.
+			l.corr.done, l.loading = true, false
 			return true, nil
 		}
 		l.applyCorrelation(msg.batch)
@@ -163,6 +169,7 @@ func (l *logsScreen) updateCorrelation(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 
 // startSearch opens the search once its plan is accepted.
 func (l *logsScreen) startSearch(m *Model) tea.Cmd {
+	l.corr.confirming = false
 	if l.corr.plan != nil && l.corr.plan.Containers == 0 {
 		l.corr.done, l.loading = true, false
 		return nil
@@ -265,6 +272,8 @@ func (l *logsScreen) corrEmptyMessage(m *Model) string {
 	t, c := &m.opts.Theme, l.corr
 	var lines []string
 	switch {
+	case c.confirming:
+		lines = append(lines, t.Dim.Render("nothing is read before you answer: ")+t.Key.Render("enter")+t.Dim.Render(" searches, ")+t.Key.Render("esc")+t.Dim.Render(" cancels"))
 	case !c.done && c.plan == nil:
 		lines = append(lines, t.Key.Render(m.spinner())+t.Dim.Render(" reading what to search"))
 	case !c.done && c.progress.Containers == 0:
@@ -336,6 +345,15 @@ func (p *correlationPrompt) view(m *Model) string {
 	return t.Popup.Render(padLines(lines))
 }
 
+// The confirmation shows a few notices, each on one short line: a plan
+// with many (a namespace or kind the user may not read, each) would push
+// the keys out of the screen, and the user would wait for a search that
+// waits for them. The view lists every notice.
+const (
+	maxConfirmNotices  = 3
+	confirmNoticeWidth = 72
+)
+
 // correlationConfirm asks before a search that reads many containers, or any
 // in a production environment.
 type correlationConfirm struct {
@@ -373,8 +391,15 @@ func (c *correlationConfirm) view(m *Model) string {
 	if m.env.Production {
 		lines = append(lines, "", t.Bad.Render("PRODUCTION: this reads the logs of every container of "+m.env.Name+"."))
 	}
-	for _, n := range p.Notices {
-		lines = append(lines, t.Dim.Render(n.Text))
+	if len(p.Notices) > 0 {
+		lines = append(lines, "")
+	}
+	for i, n := range p.Notices {
+		if i == maxConfirmNotices {
+			lines = append(lines, t.Dim.Render(fmt.Sprintf("+%d more, listed in the view", len(p.Notices)-i)))
+			break
+		}
+		lines = append(lines, t.Dim.Render(ansi.Truncate(n.Text, confirmNoticeWidth, "…")))
 	}
 	lines = append(lines, "", t.Key.Render("enter")+t.Dim.Render(" search  ")+t.Key.Render("esc")+t.Dim.Render(" cancel"))
 	return t.Popup.Render(padLines(lines))

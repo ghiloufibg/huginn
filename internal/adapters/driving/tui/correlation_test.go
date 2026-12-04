@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -427,5 +428,40 @@ func TestCorrelationPathStripListsServicesInTheOrderOfTheirFirstLine(t *testing.
 	press(m, "o") // grouped by service: the path stays the order of time
 	if !strings.Contains(render(m, 170, 10), want) {
 		t.Error("grouping by service must not change the path")
+	}
+}
+
+// A plan with many notices (namespaces or kinds the user may not read) must
+// not push the keys of the confirmation out of the screen: the user would
+// wait for a search that waits for them.
+func TestCorrelationConfirmationKeepsItsKeysWithManyNotices(t *testing.T) {
+	plan := bigPlan
+	for i := range 20 {
+		plan.Notices = append(plan.Notices, ports.LogNotice{Text: fmt.Sprintf(
+			"namespace team-%02d not searched: forbidden: User \"dev\" cannot list resource \"pods\" in API group \"\" in the namespace", i)})
+	}
+	m, _, fc := openCorrelationOf(t, plan)
+	out := render(m, 100, 24)
+	if !strings.Contains(out, "enter search") || !strings.Contains(out, "+17 more, listed in the view") {
+		t.Fatalf("the confirmation shows its keys and a count of the other notices:\n%s", out)
+	}
+	if !strings.Contains(out, "nothing is read before you answer") {
+		t.Errorf("the view says the search waits for the answer:\n%s", out)
+	}
+	if fc.opened() != 0 {
+		t.Errorf("nothing is read before enter: %d opened", fc.opened())
+	}
+	press(m, "enter")
+	if c := m.top().(*logsScreen); c.corr.confirming || fc.opened() != 1 {
+		t.Errorf("enter starts the search: confirming=%v, %d opened", c.corr.confirming, fc.opened())
+	}
+}
+
+func TestCorrelationClosedSearchStopsSearching(t *testing.T) {
+	m, _, _ := openCorrelationOf(t, smallPlan)
+	c := m.top().(*logsScreen)
+	m.Update(corrBatchMsg{screen: c, gen: c.gen, closed: true})
+	if !c.corr.done || c.loading {
+		t.Error("a search whose channel closed is over, last batch or not")
 	}
 }
