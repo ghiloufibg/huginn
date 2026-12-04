@@ -148,6 +148,16 @@ func (h *helpScreen) crumbs() []string {
 	return append(c, "help")
 }
 
+// paste puts pasted text in the search being typed.
+func (h *helpScreen) paste(_ *Model, text string) (bool, tea.Cmd) {
+	if !h.editing {
+		return false, nil
+	}
+	h.search.insert(text)
+	h.offset = 0
+	return true, nil
+}
+
 func (h *helpScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {

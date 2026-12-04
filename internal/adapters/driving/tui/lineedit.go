@@ -13,6 +13,9 @@ func (e *lineEdit) String() string { return string(e.text) }
 // Clear empties the editor.
 func (e *lineEdit) Clear() { e.text = nil }
 
+// insert appends text, pasted or typed.
+func (e *lineEdit) insert(text string) { e.text = append(e.text, []rune(text)...) }
+
 // handle applies an editing key and reports whether it was consumed.
 func (e *lineEdit) handle(k tea.KeyPressMsg) bool {
 	switch k.String() {
@@ -36,7 +39,7 @@ func (e *lineEdit) handle(k tea.KeyPressMsg) bool {
 		return true
 	}
 	if k.Text != "" {
-		e.text = append(e.text, []rune(k.Text)...)
+		e.insert(k.Text)
 		return true
 	}
 	return false

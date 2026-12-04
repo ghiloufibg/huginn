@@ -310,9 +310,16 @@ func (p *correlationPrompt) update(m *Model, k tea.KeyPressMsg) tea.Cmd {
 	return nil
 }
 
+// paste puts a pasted id in the prompt.
+func (p *correlationPrompt) paste(_ *Model, text string) (bool, tea.Cmd) {
+	p.id.insert(text)
+	p.err = ""
+	return true, nil
+}
+
 func (p *correlationPrompt) view(m *Model) string {
 	t := &m.opts.Theme
-	status := t.Dim.Render("a UUID or any id of 8 characters or more")
+	status := t.Dim.Render("type or paste a UUID, or any id of 8 characters or more")
 	if p.err != "" {
 		status = t.Bad.Render(p.err)
 	}

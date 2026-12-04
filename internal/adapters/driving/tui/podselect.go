@@ -103,6 +103,15 @@ func (s *podSelector) items() ([]string, map[string]bool) {
 	return s.names, s.chosen
 }
 
+// paste puts pasted text in the pattern being typed.
+func (s *podSelector) paste(_ *Model, text string) (bool, tea.Cmd) {
+	if !s.editing {
+		return false, nil
+	}
+	s.pattern.insert(text)
+	return true, nil
+}
+
 func (s *podSelector) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 	k, ok := msg.(tea.KeyPressMsg)
 	if !ok {

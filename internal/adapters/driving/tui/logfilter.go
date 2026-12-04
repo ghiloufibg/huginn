@@ -228,6 +228,19 @@ func (l *logsScreen) filterKey(m *Model, k tea.KeyPressMsg) tea.Cmd {
 	return l.schedule()
 }
 
+// paste puts pasted text in the filter prompt. Pasted on the logs, it
+// opens the prompt on the text alone, so an id copied elsewhere filters
+// the lines at once; esc gives back the filter there was.
+func (l *logsScreen) paste(m *Model, text string) (bool, tea.Cmd) {
+	if !l.editing {
+		l.startEditing()
+		l.input.Clear()
+	}
+	l.input.insert(text)
+	l.setTexts()
+	return true, l.schedule()
+}
+
 // startEditing opens the prompt on the last filter.
 func (l *logsScreen) startEditing() {
 	l.editing = true

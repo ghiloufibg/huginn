@@ -174,6 +174,15 @@ func (s *servicesScreen) openRequested(m *Model) tea.Cmd {
 	return m.push(newLogsScreen(m, repo))
 }
 
+// paste puts pasted text in the filter being typed.
+func (s *servicesScreen) paste(_ *Model, text string) (bool, tea.Cmd) {
+	if !s.editing {
+		return false, nil
+	}
+	s.filter.insert(text)
+	return true, nil
+}
+
 func (s *servicesScreen) edit(k tea.KeyPressMsg) tea.Cmd {
 	switch k.String() {
 	case "enter":

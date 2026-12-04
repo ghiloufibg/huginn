@@ -414,6 +414,16 @@ func (r *kafkaRecordsScreen) windowKey(m *Model, key string) (domain.TimeWindow,
 	return domain.TimeWindow{}, false
 }
 
+// paste puts pasted text (a key, an id) in the filter being typed.
+func (r *kafkaRecordsScreen) paste(_ *Model, text string) (bool, tea.Cmd) {
+	if !r.editing {
+		return false, nil
+	}
+	r.input.insert(text)
+	r.setFilter()
+	return true, nil
+}
+
 func (r *kafkaRecordsScreen) edit(k tea.KeyPressMsg) tea.Cmd {
 	switch k.String() {
 	case "enter":

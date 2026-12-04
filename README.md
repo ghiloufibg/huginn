@@ -147,7 +147,7 @@ The pod strip shows each pod's state: a container that is not running says `wait
 | mouse | click moves the cursor, `shift`+click selects from the cursor, drag selects lines, wheel scrolls; `mouse: false` in `ui.yaml` leaves the mouse to the terminal |
 | `v` | trace view: every line of the service with the same `trace_id`, on all pods, ordered by their own time, with the time since the first one. Filters, levels and pod scope are set aside and come back with `esc`. Also from zoom |
 | `ctrl+g` | every line with this line's `trace_id` in every namespace of the environment, in time order (reads the logs of every container; asks first in production, or above `correlation.confirm_above_containers`). In zoom too. There `o` cycles oldest first, newest first and grouped by service, the strip above names the services in the order the request went through them, and `y` copies each line with its `namespace/service`. |
-| `ctrl+x` | the same for an id you type or paste, from any screen. |
+| `ctrl+x` | the same for an id you type or paste, from any screen. Pasting an id on a screen without an open prompt (services, usage, zoom…) opens this prompt with it: paste, then `enter`. |
 | `enter` | zoom on the entry (`J`/`K` next/previous, `p` raw JSON, `enter` hidden fields, `tab`/`shift+tab` select a field, then `=` keep or `!` hide the lines whose field has exactly this value) |
 | `f` | follow on/off |
 | `space` | pause / resume (the screen keeps its lines; new ones wait, up to the buffer size, and the lines dropped beyond are counted) |
@@ -166,7 +166,7 @@ The pod strip shows each pod's state: a container that is not running says `wait
 | `z` | focus layout: hide pod, thread and class (again to restore) |
 | `←` `→` `H` `L` | pan when not wrapped |
 | `F` | fullscreen |
-| `/` or `ctrl+f` | filter as you type (in the prompt: `ctrl+r` regex, `ctrl+x` filter/highlight, `!` prefix inverts, `ctrl+a` stacks another filter, `enter` keeps, `esc` cancels) |
+| `/` or `ctrl+f` | filter as you type (in the prompt: `ctrl+r` regex, `ctrl+x` filter/highlight, `!` prefix inverts, `ctrl+a` stacks another filter, `enter` keeps, `esc` cancels). Pasting on the logs opens the prompt on the pasted text, so a pasted trace or correlation id filters at once; `esc` gives back the previous filter |
 | `x` | filter (hide non-matching) or highlight (keep all) |
 | `n` `N` | next / previous match |
 | `X` | context lines around matches: 0, 1, 3, 5 |

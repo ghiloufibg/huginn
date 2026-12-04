@@ -4,7 +4,7 @@
  m8q7v 19:13:12.000 ERROR │                                                                 │1a2 traceId=7fd28c90       
     io.gimle.payment.Payme│ id  _                                                           │o open]                    
  x4k2p 19:13:17.000  INFO │                                                                 │2ae status=200 duration=14…
- p3w1n 19:13:18.000  :: Sp│ a UUID or any id of 8 characters or more                        │                           
+ p3w1n 19:13:18.000  :: Sp│ type or paste a UUID, or any id of 8 characters or more         │                           
  p3w1n 19:13:22.000  INFO │                                                                 │nds                        
  m8q7v 19:13:32.000 ERROR │ enter search  ctrl+u clear  esc cancel                          │f10 retryable=false        
  x4k2p 19:13:42.000  INFO └─────────────────────────────────────────────────────────────────┘ateway                     

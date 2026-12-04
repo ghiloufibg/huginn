@@ -769,3 +769,13 @@ Context: the first version of D-081 left out the extras of the plan. They are bu
 - **A demo bug found by running it**: the demo generator sliced three letters off an empty repository name, so the lines of a job without repository (`nightly-report`) panicked. The search recovered and showed a notice; the generator now has a fallback and a test.
 
 Status: accepted; to verify on a real cluster.
+
+## D-083 Pasted text reaches the prompts
+
+Context: the terminal sends a paste as one bracketed-paste event (`tea.PasteMsg` in Bubble Tea v2), not as key presses. Every prompt read keys only, so a pasted correlation or trace id was dropped: it could not be filtered on nor aggregated.
+
+- **One route.** `Model` gives a paste to the popup when one is open (a popup without a prompt drops it), else to the top screen. Screens and popups with a prompt implement `paster`; `lineEdit.insert` adds the text. No synthetic key presses: a pasted `q` or `esc` would be read as a command.
+- **One line, cleaned.** Line breaks and tabs become spaces, escape sequences and control characters are removed (text copied from a terminal), the spaces around it are trimmed (a copied id often carries a newline), and a paste is capped at 4,096 runes.
+- **A paste where no prompt is open does what an id calls for.** On the logs it opens the filter prompt on the pasted text alone, so the lines filter at once; `esc` gives back the previous filter. Elsewhere it opens the correlation prompt (`ctrl+x`) with the text when the search is wired, so aggregating an id copied elsewhere is paste then `enter`; nothing runs before `enter`, so the confirmation of D-081 is unchanged. Without the search, the paste does nothing.
+
+Status: accepted.

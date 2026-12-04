@@ -357,6 +357,8 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 		}
 	case tea.KeyPressMsg:
 		return m.handleKey(msg)
+	case tea.PasteMsg:
+		return m.handlePaste(msg.Content)
 	case tea.BackgroundColorMsg:
 		m.adaptTheme(msg)
 		return nil
@@ -407,7 +409,11 @@ func (m *Model) flash(text string) {
 const flashDuration = 2 * time.Second
 
 func (m *Model) handleKey(k tea.KeyPressMsg) tea.Cmd {
-	cmd := m.dispatchKey(k)
+	return m.withFlash(m.dispatchKey(k))
+}
+
+// withFlash adds to cmd the timer that clears a flash the input just set.
+func (m *Model) withFlash(cmd tea.Cmd) tea.Cmd {
 	if m.flashPending {
 		m.flashPending = false
 		id := m.flashID

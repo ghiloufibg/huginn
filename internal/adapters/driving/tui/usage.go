@@ -247,6 +247,16 @@ func (s *usageScreen) move(delta int) {
 	}
 }
 
+// paste puts pasted text in the filter being typed.
+func (s *usageScreen) paste(_ *Model, text string) (bool, tea.Cmd) {
+	if !s.editing {
+		return false, nil
+	}
+	s.filter.insert(text)
+	s.rebuild()
+	return true, nil
+}
+
 func (s *usageScreen) edit(k tea.KeyPressMsg) tea.Cmd {
 	switch k.String() {
 	case "enter":

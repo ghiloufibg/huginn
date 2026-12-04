@@ -79,6 +79,13 @@ func (p *rangePicker) validate(m *Model) {
 	p.window = w
 }
 
+// paste puts a pasted time in the field being edited.
+func (p *rangePicker) paste(m *Model, text string) (bool, tea.Cmd) {
+	p.edit().insert(text)
+	p.validate(m)
+	return true, nil
+}
+
 func (p *rangePicker) update(m *Model, k tea.KeyPressMsg) tea.Cmd {
 	switch key := k.String(); key {
 	case "esc":
