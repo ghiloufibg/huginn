@@ -1286,6 +1286,7 @@ func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int
 	if row.gap {
 		rows = append(rows, m.dim().paint(" --"))
 	}
+	first := len(rows) // the rows of the entry itself, after the gap
 	if l.wrap {
 		wrapped := strings.Split(ansi.Hardwrap(line, w-1, true), "\n")
 		for i := 1; i < len(wrapped); i++ {
@@ -1311,8 +1312,28 @@ func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int
 		fold := gutter + "  " + m.dim().paint("↳ ") + stack.paint(safeText(first)) + m.dim().paint(fmt.Sprintf("   [+%d lines, enter to open]", more))
 		rows = append(rows, ansi.Truncate(fold, w, "…"))
 	}
+	if e.Level == domain.LevelError && !row.context {
+		tint := m.ink("errrow", func() lipgloss.Style { return m.opts.Theme.ErrorRow })
+		for i := first; i < len(rows); i++ {
+			rows[i] = tintRow(rows[i], w, tint)
+		}
+	}
 	return rows
 }
+
+// tintRow lays the background of tint under a whole row of w cells, its
+// segments keeping their colors: every reset in the row would end the
+// background, so the background is set again after each.
+func tintRow(row string, w int, tint ink) string {
+	if tint.pre == "" {
+		return row
+	}
+	pad := strings.Repeat(" ", max(w-textWidth(row), 0))
+	return tint.pre + strings.ReplaceAll(row, sgrReset, sgrReset+tint.pre) + pad + sgrReset
+}
+
+// sgrReset is the reset that ends every style lipgloss draws.
+const sgrReset = "\x1b[m"
 
 func (l *logsScreen) segmentStyle(t *Theme, e *domain.LogEntry, r ports.Role) lipgloss.Style {
 	switch r {

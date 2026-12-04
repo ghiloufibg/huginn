@@ -842,6 +842,7 @@ Context: the owner asked for a TUI people enjoy using: a look, a layout and colo
 - **Status bar counts** keep their group colors (`3 failing` red, `2 rolling` blue…), like the level counts of the logs.
 - **Header:** breadcrumbs are separated by `›` (`/` stays inside the context and namespace). **Popups** have rounded corners, in the accent color.
 - **Colors stay in the theme** (`theme.go`: `ErrorBadge`, `Rule`; palettes `onBad`, `rule`). `TestThemeContrast` also checks the text of the error badge. Glyphs are single-width characters already used elsewhere (`▌`, `─`) or of the same blocks.
-- **Left out:** a background tint across error rows (every segment of a row would have to restore it after its own reset), and per-user color overrides.
+- **Error rows are tinted red across the view** (`Theme.ErrorRow`: `light` 224, `dark` 52), wrapped rows and the folded stack trace included; context rows and the cursor row are not. The segments keep their colors: lipgloss ends each style with a reset, which would end the tint too, so the tint is set again after every reset of the row (`tintRow`). `TestThemeContrast` checks every color drawn on the tint (text, dim, accent, logger, pid, error text, pod colors) at 4.5:1, the gutter bar at 3:1. To pass, the `light` dim text went from 242 to 241 and its fifth pod color from 94 (brown) to 58 (olive). The themes that keep the terminal's colors (`accessible`, `classic`) and `none` have no tint: a red background from the terminal's own palette could make the text unreadable.
+- **Left out:** per-user color overrides.
 
 Status: accepted.

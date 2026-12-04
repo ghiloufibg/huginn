@@ -75,7 +75,19 @@ func TestThemeContrast(t *testing.T) {
 		}
 		check("text on production bars", p.prodText, p.prod, 4.5)
 		check("text on the error badge", p.onBad, p.bad, 4.5)
-		check("the cursor row", p.selectedText, p.selected, 7) // drawn in one color over plain text
+		// The segments of an error line keep their colors on the tint: the
+		// level is the badge (its own background), the gutter a bar.
+		onRow := map[string]color.Color{
+			"text": p.text, "dim": p.dim, "accent": p.accent, "logger": p.logger, "pid": p.pid, "error text": p.errText,
+		}
+		for i, pod := range p.pods {
+			onRow[fmt.Sprint("pod ", i)] = pod
+		}
+		for name, fg := range onRow {
+			check(name+" on an error row", fg, p.errRow, 4.5)
+		}
+		check("the error gutter on an error row", p.bad, p.errRow, 3) // a graphic, not text
+		check("the cursor row", p.selectedText, p.selected, 7)        // drawn in one color over plain text
 		check("a filter match", p.matchText, p.match, 7)
 	}
 }

@@ -160,3 +160,51 @@ func TestStatusCountsPaintsEachGroup(t *testing.T) {
 		t.Errorf("statusCounts = %q, want %q", got, want)
 	}
 }
+
+func TestTintRowKeepsTheBackgroundAfterEachReset(t *testing.T) {
+	tint := ink{pre: "<bg>", post: sgrReset}
+	row := "▌" + "\x1b[1mERROR" + sgrReset + " failed"
+	got := tintRow(row, 16, tint)
+	want := "<bg>▌\x1b[1mERROR" + sgrReset + "<bg> failed   " + sgrReset
+	if got != want {
+		t.Errorf("tintRow = %q, want %q", got, want)
+	}
+	if got := tintRow(row, 16, ink{}); got != row {
+		t.Errorf("no tint changed the row: %q", got)
+	}
+}
+
+func TestErrorRowsAreTintedAcrossTheView(t *testing.T) {
+	for _, name := range []string{"dark", "light", "none"} {
+		m, l := openLogs(t)
+		th, err := NewTheme(name, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.opts.Theme, m.inks = th, nil
+		bg := newInk(th.ErrorRow).pre
+		e := domain.LogEntry{Level: domain.LevelError, Message: "payment failed", Stack: "boom\n\tat a\n\tat b", Structured: true}
+		rows := l.renderEntry(m, &e, viewRow{}, 100)
+		if len(rows) != 2 {
+			t.Fatalf("%s: rows %q", name, rows)
+		}
+		for _, r := range rows {
+			if bg == "" {
+				if strings.Contains(r, "\x1b[48") {
+					t.Errorf("%s: no tint expected: %q", name, r)
+				}
+				continue
+			}
+			if !strings.HasPrefix(r, bg) || strings.Count(r, sgrReset) != strings.Count(r, sgrReset+bg)+1 || textWidth(r) != 100 {
+				t.Errorf("%s: error row not tinted across the view: %q", name, r)
+			}
+		}
+		info := domain.LogEntry{Level: domain.LevelInfo, Message: "ok", Structured: true}
+		if bg != "" && strings.Contains(strings.Join(l.renderEntry(m, &info, viewRow{}, 100), ""), bg) {
+			t.Errorf("%s: an info row is tinted", name)
+		}
+		if bg != "" && strings.Contains(strings.Join(l.renderEntry(m, &e, viewRow{context: true}, 100), ""), bg) {
+			t.Errorf("%s: a context row is tinted", name)
+		}
+	}
+}
