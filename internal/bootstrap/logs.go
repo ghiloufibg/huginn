@@ -189,11 +189,11 @@ func newLogSessions(c *config.Config, sc app.ScopeFunc, cluster Cluster, clock p
 
 // newCorrelation searches one correlation id across the namespaces of an
 // environment, reading the logs through the cluster client.
-func newCorrelation(c *config.Config, sc app.ScopeFunc, cluster Cluster, filter domain.ContainerFilter, dec ports.LogDecoders, fields domain.CorrelationFields, log *slog.Logger) *app.CorrelationSearches {
+func newCorrelation(c *config.Config, sc app.ScopeFunc, cluster Cluster, clk ports.Clock, filter domain.ContainerFilter, dec ports.LogDecoders, fields domain.CorrelationFields, log *slog.Logger) *app.CorrelationSearches {
 	cc := c.Huginn.Correlation
 	return &app.CorrelationSearches{
 		Cluster: cluster, Logs: cluster, Resolver: resolverChain(c, log), Scopes: sc,
-		Filter: filter, Decoders: dec, Fields: fields, Log: log,
+		Filter: filter, Decoders: dec, Fields: fields, Log: log, Clock: clk,
 		MaxParallel: cc.MaxParallel, MaxLines: cc.MaxLinesPerContainer, MaxMatches: c.Huginn.Logs.BufferLines,
 	}
 }

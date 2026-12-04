@@ -11,7 +11,7 @@ func TestCorrelationDefaults(t *testing.T) {
 		t.Fatal(msg)
 	}
 	got := c.Huginn.Correlation
-	want := Correlation{DefaultWindow: "1h", MaxParallel: 8, MaxLinesPerContainer: 200000, ConfirmAboveContainers: 20}
+	want := Correlation{DefaultWindow: "1h", MaxParallel: 16, MaxLinesPerContainer: 200000, ConfirmAboveContainers: 20}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("defaults = %+v, want %+v", got, want)
 	}

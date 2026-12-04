@@ -223,7 +223,7 @@ func Build(o cli.Options, e Env, log *slog.Logger) (*App, error) {
 			Env: current, Envs: envs, Theme: theme, Keys: keys, Source: clientName, Repo: o.Repo,
 			Catalog: catalog, Usage: newUsage(c, sc, catalog, cluster, clk, filter, log), UsageThresholds: c.UI.Usage.ShareThresholds(), UsageNumbers: c.UI.Usage.View == "numbers", Filter: filter,
 			Sessions:    newLogSessions(c, sc, cluster, clk, filter, lp.decoders, log),
-			Correlation: newCorrelation(c, sc, cluster, filter, lp.decoders, fields, log), CorrelationWindow: correlationWindow(c),
+			Correlation: newCorrelation(c, sc, cluster, clk, filter, lp.decoders, fields, log), CorrelationWindow: correlationWindow(c),
 			CorrelationFields:       fields,
 			CorrelationConfirmAbove: c.Huginn.Correlation.ConfirmAboveContainers,
 			Events:                  newPodEvents(sc, cluster),

@@ -814,3 +814,15 @@ Context: a trace id and a correlation id are often equal, but nothing makes them
 - **Left out:** following the trace ids found through a correlation id to their own lines (a second search round), and a per-format list of names.
 
 Status: accepted; to verify on a real cluster.
+
+## D-087 The correlation search grows its workers while they pay, and reads each container once
+
+Context: the search reads one log stream per container with a pool of `max_parallel` workers (8). The owner asked for the best ratio of speed to resources, and for no line to come twice.
+
+- **Measured** (4-core machine, 32 containers of 20,000 JSON lines, none matching). In-memory streams, so the scan alone: 2.2 M lines/s with 1 worker, 8.5 M with 4, no better beyond (8.3 M with 8, 9.4 M with 16, 8.1 M with 32). Streams capped at 50,000 lines/s each, as a network-bound cluster: 48 k with 1 worker, 185 k with 4, 373 k with 8, 744 k with 16, 1.46 M with 32, linear. **The scan never limits a search on a cluster**: the log streams do, and more workers read more until the API server, the kubelets or the network are saturated. That point depends on the cluster.
+- **So the pool finds it.** It starts with 4 workers and measures the lines read every 2 s (`ports.Clock`). After each step it grows by half (4, 6, 9, 13, 16…), as long as the last step brought at least half of its proportional gain (6 workers must read 1.25 times what 4 did). At the first step that does not, it stops growing, for that search. It never shrinks (a worker reads its container to the end), and does not grow when no container waits.
+- **`max_parallel` is the ceiling**, default 16 (was 8), still 1 to 32: the load a search may put on the cluster. A production cluster can be spared with a lower value. Without a clock (tests, benchmark), the pool is `max_parallel` from the start.
+- **The rate is the tick's own interval**, so a tick the loop missed does not double it. Workers add their lines to a shared count every 64 lines, which the view shows live (`scanning 3/54 containers · 1.2M lines read`).
+- **Each container is read once.** A namespace named twice, in `environments.yaml`, `namespace_from` or `--namespace`, was read twice and every line came twice. Namespaces and pods are now taken once each. Each line is also kept once when its `trace_id` and an id field both carry the id (D-086). Lines are not compared by content: two identical lines logged by one container are two lines.
+
+Status: accepted; to verify on a real cluster.

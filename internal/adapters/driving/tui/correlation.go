@@ -246,6 +246,16 @@ func (l *logsScreen) originSegment(m *Model, o *domain.Origin) string {
 	return m.podInk(l.podColor[originKey(o)]).paint(padRight(text, l.originWidth) + " ")
 }
 
+// scanning says how far the search is: the containers read, and the lines
+// read so far, which move while a long container is read.
+func (c *corrState) scanning() string {
+	s := fmt.Sprintf("scanning %d/%d containers", c.progress.ContainersDone, c.progress.Containers)
+	if c.progress.Lines > 0 {
+		s += " · " + countLabel(c.progress.Lines) + " lines read"
+	}
+	return s
+}
+
 // corrSummary is the status bar of the aggregated view.
 func (l *logsScreen) corrSummary() []string {
 	c, t := l.corr, l.trace
@@ -259,7 +269,7 @@ func (l *logsScreen) corrSummary() []string {
 			len(l.rows), t.services, t.namespaces, t.pods, formatDelta(t.end.Sub(t.start))))
 	}
 	if !c.done && c.progress.Containers > 0 {
-		out = append(out, fmt.Sprintf("scanning %d/%d containers", c.progress.ContainersDone, c.progress.Containers))
+		out = append(out, c.scanning())
 	} else if c.done && len(c.notices) > 0 {
 		out = append(out, fmt.Sprintf("%s: %s", plural(len(c.notices), "notice"), strings.TrimSpace(c.notices[len(c.notices)-1])))
 	}
@@ -286,7 +296,7 @@ func (l *logsScreen) corrEmptyMessage(m *Model) string {
 	case !c.done && c.progress.Containers == 0:
 		lines = append(lines, t.Key.Render(m.spinner())+t.Dim.Render(fmt.Sprintf(" searching %s", plural(c.plan.Containers, "container"))))
 	case !c.done:
-		lines = append(lines, t.Key.Render(m.spinner())+t.Dim.Render(fmt.Sprintf(" scanning %d/%d containers", c.progress.ContainersDone, c.progress.Containers)))
+		lines = append(lines, t.Key.Render(m.spinner())+t.Dim.Render(" "+c.scanning()))
 	case c.plan != nil && c.plan.Containers == 0:
 		lines = append(lines, t.Dim.Render("no container to read in "+m.env.Name))
 	default:

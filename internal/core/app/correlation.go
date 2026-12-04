@@ -7,13 +7,19 @@ import (
 	"log/slog"
 	"slices"
 	"sync"
+	"sync/atomic"
+	"time"
 
 	"github.com/ghiloufibg/huginn/internal/core/domain"
 	"github.com/ghiloufibg/huginn/internal/core/ports"
 )
 
+// lineFlush is how many lines a worker reads between two updates of the
+// shared count.
+const lineFlush = 64
+
 const (
-	defaultCorrelationParallel = 8
+	defaultCorrelationParallel = 16
 	defaultCorrelationLines    = 200_000
 	defaultCorrelationMatches  = 50_000
 )
@@ -37,8 +43,12 @@ type CorrelationSearches struct {
 	// Fields finds the id in other fields of a line than its trace_id
 	// (correlation.id_fields); the zero value searches trace_id only.
 	Fields domain.CorrelationFields
-	// MaxParallel is the number of containers read at once (default 8).
+	// MaxParallel is the most containers read at once (default 16). With a
+	// Clock the search starts with fewer and adds workers while they make
+	// it faster (D-087); without, it reads MaxParallel at once.
 	MaxParallel int
+	// Clock paces the growth of the workers.
+	Clock ports.Clock
 	// MaxLines is the most lines read of one container (default 200 000):
 	// the newest of a relative window or tail, the oldest of a range.
 	MaxLines int
@@ -131,22 +141,36 @@ func validateCorrelation(q ports.CorrelationQuery) error {
 // correlationNamespaces returns the namespaces to read: those of the
 // environment, narrowed to the ones asked for. An environment without a
 // namespace list reads the whole cluster, as the services screen does.
+// A namespace named twice is read once: its lines would come twice.
 func correlationNamespaces(scope ports.Scope, asked []string) ([]string, error) {
 	if len(scope.Namespaces) == 0 {
 		if len(asked) == 0 {
 			return []string{""}, nil
 		}
-		return slices.Clone(asked), nil
+		return distinct(asked), nil
 	}
 	if len(asked) == 0 {
-		return slices.Clone(scope.Namespaces), nil
+		return distinct(scope.Namespaces), nil
 	}
 	for _, ns := range asked {
 		if !slices.Contains(scope.Namespaces, ns) {
 			return nil, fmt.Errorf("namespace %q is not in environment %s: %w", ns, scope.Env, domain.ErrNotFound)
 		}
 	}
-	return slices.Clone(asked), nil
+	return distinct(asked), nil
+}
+
+// distinct returns the values of s once each, in their first order.
+func distinct(s []string) []string {
+	seen := make(map[string]bool, len(s))
+	out := make([]string, 0, len(s))
+	for _, v := range s {
+		if !seen[v] {
+			seen[v] = true
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 // plan lists the containers a search reads, namespace by namespace and
@@ -258,6 +282,9 @@ func (p *corrPlan) addTargets(f domain.ContainerFilter, mode domain.ContainerMod
 	})
 	origins := map[domain.Origin]*domain.Origin{} // one value per service, shared by its entries
 	services := map[string]bool{}
+	// A container is read once, however its pod was listed: each line of
+	// the search comes once.
+	pods = slices.CompactFunc(pods, func(a, b domain.Pod) bool { return a.Namespace == b.Namespace && a.Name == b.Name })
 	for _, pod := range pods {
 		service, workload := pod.OwnerName, pod.OwnerName
 		if i := slices.IndexFunc(ws, func(w domain.Workload) bool { return w.Owns(pod) }); i >= 0 {
@@ -318,14 +345,32 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 	results := make(chan corrResult, total) // never blocks a worker
 	jobs := make(chan ports.CorrelationTarget)
 	var wg sync.WaitGroup
-	for range min(s.parallel(), max(total, 1)) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for t := range jobs {
-				results <- s.scan(ctx, q, p.scope, t)
-			}
-		}()
+	var read atomic.Uint64   // lines read by every worker, live
+	var started atomic.Int64 // containers a worker has taken
+	spawn := func(n int) {
+		for range n {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for t := range jobs {
+					started.Add(1)
+					results <- s.scan(ctx, q, p.scope, t, &read)
+				}
+			}()
+		}
+	}
+	most := min(s.parallel(), max(total, 1))
+	var growth *workerGrowth
+	var tick <-chan time.Time
+	lastAt, lastRead := time.Time{}, uint64(0)
+	if s.Clock != nil && min(correlationStartWorkers, most) < most {
+		growth = &workerGrowth{limit: correlationStartWorkers, max: most}
+		t := s.Clock.NewTicker(correlationGrowEvery)
+		defer t.Stop()
+		tick, lastAt = t.C(), s.Clock.Now()
+		spawn(growth.limit)
+	} else {
+		spawn(most)
 	}
 	go func() {
 		defer close(jobs)
@@ -353,9 +398,24 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 		select {
 		case <-ctx.Done():
 			return
+		case at := <-tick:
+			// The rate over the time the tick says, not the nominal
+			// interval: a tick the loop missed covers two.
+			n := read.Load()
+			if elapsed := at.Sub(lastAt).Seconds(); elapsed > 0 {
+				rate := float64(n-lastRead) / elapsed
+				if add := growth.next(rate, total-int(started.Load())); add > 0 {
+					spawn(add)
+					s.logger().Debug("correlation workers", "workers", growth.limit, "lines/s", int(rate))
+				}
+			}
+			lastAt, lastRead = at, n
+			prog.Lines = n // live: the view shows the search moving
+			pending.Progress = prog
+			dirty = true
 		case r := <-results:
 			prog.ContainersDone++
-			prog.Lines += r.lines
+			prog.Lines = read.Load() // with r's lines: added before r was sent
 			if room := s.maxMatches() - kept; len(r.entries) > room {
 				r.entries = r.entries[:max(room, 0)]
 				if !capped {
@@ -401,8 +461,12 @@ func mapsKeys(m map[string]int) func(yield func(string) bool) {
 }
 
 // scan reads one container's window and keeps the lines of the id.
-func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery, scope ports.Scope, t ports.CorrelationTarget) (res corrResult) {
+// scan adds the lines it reads to read as it goes, every lineFlush lines,
+// so that the workers rarely write the shared counter.
+func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery, scope ports.Scope, t ports.CorrelationTarget, read *atomic.Uint64) (res corrResult) {
 	res.target = t
+	var counted uint64
+	defer func() { read.Add(res.lines - counted) }()
 	defer recovered(s.logger(), "correlation scan of "+t.Pod.Name+"/"+t.Container, func(err error) {
 		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: err.Error()})
 	})
@@ -436,6 +500,10 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 			}
 		}
 		res.lines++
+		if res.lines-counted == lineFlush {
+			read.Add(lineFlush)
+			counted = res.lines
+		}
 		if q.ID.MatchesRaw(l.Text) {
 			e := safeDecode(format.Decoder, l)
 			// One entry per line, whether its trace_id, a field of

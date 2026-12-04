@@ -78,7 +78,7 @@ type Logs struct {
 // in IDFields of any line (D-086).
 type Correlation struct {
 	DefaultWindow          string `yaml:"default_window" doc:"History read of every container: a duration such as 30m or 1h. Default 1h."`
-	MaxParallel            int    `yaml:"max_parallel" doc:"Containers read at once, from 1 to 32. Default 8."`
+	MaxParallel            int    `yaml:"max_parallel" doc:"Most containers read at once, from 1 to 32. The search starts with 4 and adds more while they make it faster. Default 16."`
 	MaxLinesPerContainer   int    `yaml:"max_lines_per_container" doc:"Most lines read of one container; the search says when a container was cut. At least 1000. Default 200000."`
 	ConfirmAboveContainers int    `yaml:"confirm_above_containers" doc:"A search reading more containers than this asks for confirmation first; one in a production environment always does. Default 20."`
 	// IDFields and IDPattern find the id outside trace_id.

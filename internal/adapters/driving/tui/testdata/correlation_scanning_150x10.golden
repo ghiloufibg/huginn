@@ -6,5 +6,5 @@
    +700 ms app-rec/orders   k2j9x 19:14:02.700  INFO [exec-1] i.g.orders : order confirmed                                                            
                                                                                                                                                       
                                                                                                                                                       
- sort name   CORRELATION   1 error  ·  id 3f2a91c4-1b7…  ·  4 lines · 3 services · 2 namespaces · 4 pods · +700 ms  ·  scanning 2/4 containers  ·  1… 
+ sort name   CORRELATION   1 error  ·  id 3f2a91c4-1b7…  ·  4 lines · 3 services · 2 namespaces · 4 pods · +700 ms  ·  scanning 2/4 containers · 900… 
  esc back  enter zoom  / filter  >/< error  t window  o order  ? help                                                                                 

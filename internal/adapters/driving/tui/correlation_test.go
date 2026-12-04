@@ -488,3 +488,17 @@ func TestCorrelationFromLineUsesAConfiguredFieldWithoutTraceID(t *testing.T) {
 		t.Fatalf("ctrl+g searches the id of correlationId, got %T (flash %q)", m.top(), m.flashText)
 	}
 }
+
+func TestCorrelationProgressShowsTheLinesRead(t *testing.T) {
+	m, _, _ := openCorrelationOf(t, smallPlan)
+	c := m.top().(*logsScreen)
+	feedCorr(m, c, ports.CorrelationBatch{Progress: ports.CorrelationProgress{Containers: 4, ContainersDone: 1, Lines: 1_234_567}})
+	if out := render(m, 160, 20); !strings.Contains(out, "scanning 1/4 containers · 1.2M lines read") {
+		t.Errorf("the progress names the lines read:\n%s", out)
+	}
+	for n, want := range map[uint64]string{950: "950", 12_400: "12.4k", 3_100_000: "3.1M"} {
+		if got := countLabel(n); got != want {
+			t.Errorf("countLabel(%d) = %q, want %q", n, got, want)
+		}
+	}
+}

@@ -30,7 +30,7 @@
           "type": "integer"
         },
         "max_parallel": {
-          "description": "Containers read at once, from 1 to 32. Default 8.",
+          "description": "Most containers read at once, from 1 to 32. The search starts with 4 and adds more while they make it faster. Default 16.",
           "type": "integer"
         }
       },

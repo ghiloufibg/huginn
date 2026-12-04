@@ -112,7 +112,7 @@ logs:
   buffer_lines: 50000
 correlation:
   default_window: 1h
-  max_parallel: 8
+  max_parallel: 16
   max_lines_per_container: 200000
   confirm_above_containers: 20
   id_fields: [correlationId, X-Correlation-ID]
@@ -132,7 +132,7 @@ demo:
 | `windows.default` | duration, `tail` or `head` | | `15m` | Window used when a logs screen opens. `--since` overrides it. `tail:N` and `head:N` set the size. |
 | `logs.buffer_lines` | int | | `50000` | Lines kept in memory per logs screen; older ones are dropped. At least 1000. |
 | `correlation.default_window` | duration | | `1h` | History read of every container by the correlation search (`ctrl+g`, `ctrl+x`). |
-| `correlation.max_parallel` | int | | `8` | Containers read at once, 1 to 32. Each is one log request to the API server. |
+| `correlation.max_parallel` | int | | `16` | Most containers read at once, 1 to 32. Each is one log request to the API server. The search starts with 4 and adds more while they make it faster; it stops adding at the first step that does not pay (the API server, kubelets or network are the limit). Lower it to spare a busy cluster. |
 | `correlation.max_lines_per_container` | int | | `200000` | Most lines read of one container; the search says when one was cut. At least 1000. |
 | `correlation.confirm_above_containers` | int | | `20` | A search reading more containers than this asks for confirmation; one in a `production: true` environment always does. |
 | `correlation.id_fields` | list of strings | | | Fields that also carry the searched id, besides `fields.trace_id` of the formats. See [Correlation id fields](#correlation-id-fields). Empty: `trace_id` only. |

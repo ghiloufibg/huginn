@@ -58,7 +58,7 @@ func corrLine(pod, container string, at time.Time, text string) domain.RawLine {
 
 // newCorrFixture builds three namespaces: gateway in ns-a, orders (two pods)
 // in ns-b and payments in ns-c, all carrying the same request.
-func newCorrFixture(t *testing.T) *corrFixture {
+func newCorrFixture(t testing.TB) *corrFixture {
 	t.Helper()
 	clock := portstest.NewFakeClock(t0)
 	fc := portstest.NewFakeCluster()
@@ -763,5 +763,34 @@ func TestCorrelationFindsTheIdInConfiguredFieldsOncePerLine(t *testing.T) {
 	want := []string{"both trace=" + corrUUID + " correlationId=" + corrUUID, "retry " + other + " correlationId=" + corrUUID}
 	if !slices.Equal(gateway, want) {
 		t.Errorf("gateway lines = %q, want the line of both ids once and the retry of another trace", gateway)
+	}
+}
+
+// A namespace named twice, by the query or by the environment, is read once:
+// its lines would otherwise come twice.
+func TestCorrelationReadsANamespaceNamedTwiceOnce(t *testing.T) {
+	for name, set := range map[string]func(f *corrFixture, q *ports.CorrelationQuery){
+		"query":       func(_ *corrFixture, q *ports.CorrelationQuery) { q.Namespaces = []string{"ns-b", "ns-b"} },
+		"environment": func(f *corrFixture, q *ports.CorrelationQuery) { f.s.Scopes = scopes("ns-b", "ns-b") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newCorrFixture(t)
+			q := f.query()
+			set(f, &q)
+			plan, err := f.s.Plan(t.Context(), q)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if plan.Containers != 2 || !slices.Equal(plan.Namespaces, []string{"ns-b"}) {
+				t.Errorf("plan = %d containers in %v, want 2 in ns-b", plan.Containers, plan.Namespaces)
+			}
+			ch, err := f.s.Open(t.Context(), plan)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := collectCorrelation(t, ch); len(got.entries) != 2 {
+				t.Errorf("ns-b holds 2 matching lines, got %q", got.messages())
+			}
+		})
 	}
 }

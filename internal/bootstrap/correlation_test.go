@@ -52,7 +52,7 @@ func demoRequest(t *testing.T) (search ports.CorrelationSearch, id domain.Correl
 		t.Fatal(probs)
 	}
 	sc := scopes(c, nil)
-	search = newCorrelation(c, sc, cluster, containerFilter(c), lp.decoders, domain.CorrelationFields{}, diag.Discard())
+	search = newCorrelation(c, sc, cluster, clock, containerFilter(c), lp.decoders, domain.CorrelationFields{}, diag.Discard())
 
 	sessions := newLogSessions(c, sc, cluster, clock, containerFilter(c), lp.decoders, diag.Discard())
 	ch, err := sessions.Open(t.Context(), ports.LogQuery{Env: "rec", Repo: "payment-service", Window: domain.TimeWindow{Since: 15 * time.Minute}})

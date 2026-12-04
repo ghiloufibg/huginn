@@ -9,7 +9,7 @@ import (
 // Defaults of the correlation search.
 const (
 	DefaultCorrelationWindow      = "1h"
-	DefaultCorrelationParallel    = 8
+	DefaultCorrelationParallel    = 16
 	DefaultCorrelationLines       = 200_000
 	DefaultCorrelationConfirmOver = 20
 )

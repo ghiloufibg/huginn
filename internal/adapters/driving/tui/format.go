@@ -89,6 +89,17 @@ func statusCounts(rows []domain.ServiceSummary) string {
 	return strings.Join(append(parts, total), " · ")
 }
 
+// countLabel writes a large count short: 950, 12.4k, 3.1M.
+func countLabel(n uint64) string {
+	switch {
+	case n < 1000:
+		return fmt.Sprintf("%d", n)
+	case n < 1_000_000:
+		return fmt.Sprintf("%.1fk", float64(n)/1e3)
+	}
+	return fmt.Sprintf("%.1fM", float64(n)/1e6)
+}
+
 func plural(n int, what string) string {
 	if n == 1 {
 		return "1 " + what

@@ -84,7 +84,7 @@ type CorrelationSearch interface {
 
 1. **Normalise the id.** `CorrelationID` lower-cases a UUID and strips braces. A non-UUID string is kept as is (opaque ids work; only case folding is lost). Matching on the decoded field compares normalised values on both sides, since UUIDs are case-insensitive while D-046's field filter is not.
 2. **Plan.** For each namespace of the environment's `Scope` (concurrently, as `workloadsOf` does): list pods, apply `ContainerFilter` (application containers only; `A` includes sidecars), map each pod to a service with `RepoResolver`. A namespace that fails gives a notice, not an error. The plan exists before any log is read, so the UI can show `97 containers · 6 namespaces` and ask for confirmation.
-3. **Fan-out.** A worker pool (`correlation.max_parallel`, default 8) reads each container's history for the window with `Limit = correlation.max_lines_per_container`. Terminated pods that still exist are read too; previous instances are not (non-goal).
+3. **Fan-out.** A worker pool (`correlation.max_parallel`, default 16 since D-087, which starts at 4 workers and grows while it pays) reads each container's history for the window with `Limit = correlation.max_lines_per_container`. Terminated pods that still exist are read too; previous instances are not (non-goal).
 4. **Prefilter on the raw line**, before decoding: `strings.Contains` for the lower-case and upper-case forms of the id. This skips decoding (about 12 µs per line with transforms, D-044) for almost every line. Mixed-case ids in a line are missed; documented, since encoders emit one case.
 5. **Decode and match.** Lines that pass the prefilter are decoded with the container's own format. The line is kept when its normalised `trace_id` equals the id.
    - Passed the prefilter, decoded, but `trace_id` is empty: counted as an **unmapped hit** per format. The result carries a notice `3 lines of <service> mention the id but no field maps it (fields.trace_id in formats/…)`. A silent miss becomes a config hint.
@@ -125,7 +125,7 @@ type CorrelationSearch interface {
 # huginn.yaml
 correlation:
   default_window: 1h
-  max_parallel: 8                    # containers read at once
+  max_parallel: 16                   # most containers read at once (D-087)
   max_lines_per_container: 200000    # scanned, not kept
   confirm_above_containers: 20
 ```
