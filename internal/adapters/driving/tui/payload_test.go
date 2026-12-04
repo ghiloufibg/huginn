@@ -154,3 +154,52 @@ func TestFindPayloadsIsBounded(t *testing.T) {
 		t.Fatalf("payloads %v", ps)
 	}
 }
+
+// TestPayloadsOnlyChangeWhitespace is the guarantee the view gives: a
+// payload is shown as logged, laid out again. Remove the whitespace from
+// the pretty text and from the payload, and they are the same.
+func TestPayloadsOnlyChangeWhitespace(t *testing.T) {
+	squeeze := func(s string) string {
+		return strings.Map(func(r rune) rune {
+			if r == ' ' || r == '\t' || r == '\n' || r == '\r' {
+				return -1
+			}
+			return r
+		}, s)
+	}
+	for _, msg := range []string{
+		`select u1_0.id,u1_0.email from users u1_0 where u1_0.email=?`,
+		`Hibernate: insert into orders (customer_id,total,id) values (?,?,?)`,
+		"\n    select\n        o1_0.id,\n        o1_0.total \n    from\n        orders o1_0 \n    where\n        o1_0.customer_id=?",
+		`select user0_.id as id1_0_, user0_.email as email2_0_ from users user0_ where user0_.id=?`,
+		`update orders set status=?,version=? where id=? and version=?`,
+		`/* <criteria> */ select o1_0.id from orders o1_0 where o1_0.id=?`,
+		`/* insert for com.acme.Order */insert into orders (id,total) values (?,?)`,
+		"select o.id -- from the read replica, and more\nfrom orders o where o.id=?",
+		`select o.id from orders o where o.note = 'a  b -- not a comment' and o.x='it''s' and o.y = "Weird ""Name"""`,
+		`select count(*) from (select distinct c.id from customers c left outer join orders o on o.cid=c.id and o.total>10.5 where c.region in ('EU','US') group by c.id having count(o.id)>2) x`,
+		`with recent as (select * from events where at > now() - interval '1 day') select kind, count(*) from recent group by kind order by 2 desc limit 5`,
+		`delete from sessions where expires_at < $1 returning id`,
+		`After request [POST /v1/payments, payload={"orderId":"o1","amount":12.50,"big":12345678901234567890,"t":"a \"q\" \\ é"}]`,
+		`sent "{\"event\":\"created\",\"ids\":[1,2.0,-3e5],\"ok\":true,\"none\":null}"`,
+	} {
+		ps := findPayloads(msg)
+		if len(ps) == 0 {
+			t.Errorf("no payload in %q", msg)
+		}
+		for _, p := range ps {
+			pretty := ansi.Strip(strings.Join(p.prettyLines(payloadInks{key: ink{"\x1b[1m", "\x1b[m"}}), "\n"))
+			if squeeze(pretty) != squeeze(p.text) {
+				t.Errorf("%s changed more than whitespace:\n in  %s\n out %s", p.kind, squeeze(p.text), squeeze(pretty))
+			}
+		}
+	}
+	// And the statement found is the whole statement, its comment included.
+	ps := findPayloads(`/* insert for com.acme.Order */insert into orders (id,total) values (?,?)`)
+	if len(ps) != 1 || !strings.HasPrefix(ps[0].text, "/* insert for com.acme.Order */") {
+		t.Errorf("the leading comment is part of the statement: %v", ps)
+	}
+	if got := strings.Join(formatSQL("select o.id -- from the replica, and more\nfrom orders o", payloadInks{}), "\n"); got != "select o.id -- from the replica, and more\nfrom orders o" {
+		t.Errorf("a line comment is kept as written:\n%s", got)
+	}
+}

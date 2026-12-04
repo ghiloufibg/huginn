@@ -152,6 +152,16 @@ func findSQL(msg string) (int, int) {
 	}
 	start, end := loc[0], len(msg)
 	before := strings.TrimRightFunc(msg[:start], unicode.IsSpace)
+	// A comment just before the statement is part of it: Hibernate writes
+	// one with use_sql_comments (/* insert for … */insert into …).
+	for strings.HasSuffix(before, "*/") {
+		open := strings.LastIndex(before, "/*")
+		if open < 0 {
+			break
+		}
+		start = open
+		before = strings.TrimRightFunc(msg[:start], unicode.IsSpace)
+	}
 	closer := byte(0)
 	if before != "" {
 		switch before[len(before)-1] {
@@ -170,6 +180,18 @@ func findSQL(msg string) (int, int) {
 		case quote != 0:
 			if c == quote {
 				quote = 0
+			}
+		case strings.HasPrefix(msg[i:], "/*"): // nothing in a comment ends the statement
+			if j := strings.Index(msg[i+2:], "*/"); j >= 0 {
+				i += j + 3
+			} else {
+				i = len(msg)
+			}
+		case strings.HasPrefix(msg[i:], "--"):
+			if j := strings.IndexByte(msg[i:], '\n'); j >= 0 {
+				i += j
+			} else {
+				i = len(msg)
 			}
 		case c == '\'' && closer != '\'':
 			quote = c
@@ -285,7 +307,7 @@ func colorJSONLine(l string, k payloadInks) string {
 // out again.
 type sqlToken struct {
 	text string
-	kind byte // 'w' word, 's' string, 'q' quoted identifier, 'n' number, 'p' punctuation
+	kind byte // 'w' word, 's' string, 'q' quoted identifier, 'n' number, 'p' punctuation, 'c' comment
 	// glued is a token written right after the one before, without a
 	// space: count(*) stays so, values (…) too.
 	glued bool
@@ -300,6 +322,24 @@ func tokenizeSQL(s string) []sqlToken {
 		switch {
 		case c == ' ' || c == '\t' || c == '\n' || c == '\r':
 			i++
+		case strings.HasPrefix(s[i:], "/*"): // a comment is kept as written
+			j := strings.Index(s[i+2:], "*/")
+			if j < 0 {
+				j = len(s)
+			} else {
+				j += i + 4
+			}
+			out = append(out, sqlToken{text: s[i:j], kind: 'c'})
+			i = j
+		case strings.HasPrefix(s[i:], "--"): // up to the end of its line
+			j := strings.IndexByte(s[i:], '\n')
+			if j < 0 {
+				j = len(s)
+			} else {
+				j += i
+			}
+			out = append(out, sqlToken{text: strings.TrimRight(s[i:j], " \t\r"), kind: 'c'})
+			i = j
 		case c == '\'' || c == '"' || c == '`':
 			j := i + 1
 			for j < len(s) {
@@ -402,6 +442,18 @@ func formatSQL(stmt string, k payloadInks) []string {
 		case sqlConditions[w] && !betweenAnd(toks, i):
 			newLine(1)
 			space = false
+		}
+		if t.kind == 'c' {
+			if space {
+				cur.WriteByte(' ')
+			}
+			cur.WriteString(k.punct.paint(t.text))
+			space = true
+			if strings.HasPrefix(t.text, "--") { // it runs to the end of the line
+				newLine(1)
+				space = false
+			}
+			continue
 		}
 		switch {
 		case t.kind == 'p' && t.text == "(":
