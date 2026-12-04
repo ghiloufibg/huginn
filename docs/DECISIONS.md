@@ -846,3 +846,16 @@ Context: the owner asked for a TUI people enjoy using: a look, a layout and colo
 - **Left out:** per-user color overrides.
 
 Status: accepted.
+
+## D-089 JSON and SQL in a message are pretty printed, folded until opened
+
+Context: messages often carry a payload on one line: a request body, a serialized event, a query an ORM logged. Read in place, it is a wall of text cut at the edge of the terminal. The owner asked for it to be readable without leaving the view.
+
+- **Found in the message** (`payload.go`, in the TUI adapter: it is presentation, and needs nothing of the core). **JSON**: a `{` or `[` from which a document decodes, an object with a field or an array holding objects or arrays (`[exec-1]`, `[1, 2]` and `{}` are not payloads), also escaped in a string (`"{\"id\":42}"`, one level). **SQL**: a statement that starts like one (`select … from`, `insert into`, `update … set`, `delete from`, `with … as (`) and is shaped like one: a `select` also needs a clause (`where`, `join`…) or the punctuation of a query, so prose ("cannot select a node from the pool") is left alone. It ends at a `;`, at the bracket or quote it was opened in (`statement [select …]`), at a JSON document that follows it, or at the end of the message.
+- **Only the languages are known**, never an application: no logger, no field name, no ORM. The search is bounded (the first 256 KB of the message, 16 brackets tried, 4 payloads).
+- **Folded by default**: `O` (`payload`) opens or closes them under the cursor line, as rows of that entry (the gutter and the error tint follow them), up to 40 rows; the zoom shows them all, always, in a `JSON` or `SQL` section. The key bar offers `O json`, `O sql` only on a line that has one; elsewhere `O` says there is none. `R` closes them all. Opening is per entry and survives late lines being inserted (sequence numbers are renumbered).
+- **JSON** is indented by the standard library (key order kept), keys in the logger color, strings in the healthy color, numbers in the pid color, `true`/`false`/`null` in the info color, punctuation dim. **SQL** is laid out one clause a line (`select`, `from`, joins with their `on` under them, `where` with `and`/`or` under it, `group by`, `order by`, `limit`…), subqueries indented; keywords in the key color, strings and parameters (`?`, `:name`, `$1`) colored; the words keep their case and the statement is not otherwise rewritten.
+- **The demo** logs a query and a request body, so `--demo` shows both.
+- **Left out:** payloads in field values other than the message, XML, and SQL dialect specifics.
+
+Status: accepted.

@@ -130,6 +130,7 @@ type logsScreen struct {
 	live          bool                       // history loaded: new batches are live lines
 	rate          rateMeter                  // live lines per second
 	pulse         pulse                      // live lines and errors of the last seconds
+	opened        map[uint64]bool            // entries whose JSON or SQL is open under their line
 	idxBuf        []int                      // rebuild scratch buffers, reused
 	selBuf        []domain.Row               // across the ~30 rebuilds a second
 	cycling       bool                       // c is hiding columns one by one
@@ -463,6 +464,15 @@ func (l *logsScreen) renumberPinned(renumber func(uint64) (uint64, bool)) {
 		l.zoom.seq, _ = renumber(l.zoom.seq)
 	}
 	l.sel.renumber(renumber)
+	if len(l.opened) > 0 {
+		opened := make(map[uint64]bool, len(l.opened))
+		for seq := range l.opened {
+			if n, ok := renumber(seq); ok {
+				opened[n] = true
+			}
+		}
+		l.opened = opened
+	}
 }
 
 // ingest appends entries to the buffer and the view.
@@ -906,6 +916,8 @@ func (l *logsScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		if e, ok := l.entryAt(l.displayCursor()); ok {
 			return true, m.push(newZoomScreen(l, e.Seq))
 		}
+	case keys.Is(key, ActPayload):
+		l.togglePayload(m)
 	default:
 		return false, nil
 	}
@@ -1134,32 +1146,37 @@ func (l *logsScreen) keyHint(m *Model, pairs ...any) string {
 func (l *logsScreen) lines(m *Model, w, h int) string {
 	cur := l.displayCursor()
 	f := l.frame(m, w)
-	cache := map[int][]string{}
+	type entryRows struct {
+		rows     []string
+		payloads [2]int
+	}
+	cache := map[int]entryRows{}
 	// With a selection, a one-column gutter marks the range (▌) and the
 	// marked lines (*); the range is located once per frame.
 	selecting := l.sel.active()
 	lo, hi, inRange := l.rangeBounds()
-	render := func(i int) []string {
-		if rows, ok := cache[i]; ok {
-			return rows
+	render := func(i int) entryRows {
+		if er, ok := cache[i]; ok {
+			return er
 		}
 		var rows []string
+		var payloads [2]int
 		if e, ok := l.entryAt(i); ok {
 			r, _ := l.rowAt(i)
 			if selecting {
-				rows = l.renderRows(m, e, r, max(w-1, 1), f)
+				rows, payloads = l.renderSpans(m, e, r, max(w-1, 1), f)
 				mark := m.ink("key", func() lipgloss.Style { return m.opts.Theme.Key }).paint(l.gutter(i, e.Seq, lo, hi, inRange))
 				for j := range rows {
 					rows[j] = mark + rows[j]
 				}
 			} else {
-				rows = l.renderRows(m, e, r, w, f)
+				rows, payloads = l.renderSpans(m, e, r, w, f)
 			}
 		}
-		cache[i] = rows
-		return rows
+		cache[i] = entryRows{rows, payloads}
+		return cache[i]
 	}
-	heightOf := func(i int) int { return len(render(i)) }
+	heightOf := func(i int) int { return len(render(i).rows) }
 	switch {
 	case l.tail && !l.newestTop:
 		// Pin the newest line to the bottom.
@@ -1197,8 +1214,10 @@ func (l *logsScreen) lines(m *Model, w, h int) string {
 	var rows []row
 	l.screenRows = l.screenRows[:0]
 	for i := start; i < l.shown() && len(rows) < h; i++ {
-		for _, r := range render(i) {
-			rows = append(rows, row{r, i == cur})
+		er := render(i)
+		for j, r := range er.rows {
+			inPayload := j >= er.payloads[0] && j < er.payloads[1]
+			rows = append(rows, row{r, i == cur && !inPayload})
 			l.screenRows = append(l.screenRows, i)
 		}
 	}
@@ -1240,6 +1259,13 @@ func (l *logsScreen) renderEntry(m *Model, e *domain.LogEntry, row viewRow, w in
 }
 
 func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int, f frameState) []string {
+	rows, _ := l.renderSpans(m, e, row, w, f)
+	return rows
+}
+
+// renderSpans is renderRows, also returning which rows hold the opened
+// payloads ([from, to)): the cursor bar leaves them their colors.
+func (l *logsScreen) renderSpans(m *Model, e *domain.LogEntry, row viewRow, w int, f frameState) ([]string, [2]int) {
 	var b strings.Builder
 	gutter := m.gutter(e, row.context)
 	b.WriteString(gutter)
@@ -1305,6 +1331,12 @@ func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int
 		}
 		rows = append(rows, ansi.Truncate(line, w, "…"))
 	}
+	var payloads [2]int
+	if l.opened[e.Seq] {
+		payloads[0] = len(rows)
+		rows = append(rows, l.payloadRows(m, e, gutter, w)...)
+		payloads[1] = len(rows)
+	}
 	if e.Stack != "" {
 		first, _, _ := strings.Cut(strings.TrimSpace(e.Stack), "\n")
 		more := strings.Count(e.Stack, "\n")
@@ -1318,7 +1350,7 @@ func (l *logsScreen) renderRows(m *Model, e *domain.LogEntry, row viewRow, w int
 			rows[i] = tintRow(rows[i], w, tint)
 		}
 	}
-	return rows
+	return rows, payloads
 }
 
 // tintRow lays the background of tint under a whole row of w cells, its
@@ -1637,6 +1669,9 @@ func (l *logsScreen) hints(m *Model) []hint {
 		m.h(ActFollow, "follow"), m.h(ActPause, "pause"), m.h(ActWindowNext, "window"), m.h(ActPodScope, "pods"),
 		m.h(ActCycleColumns, "cols"), m.h(ActColumns, "columns"), m.h(ActFocus, "focus"), m.h(ActOpen, "zoom"), m.h(ActHelp, "help"),
 	}
+	if kind := l.cursorPayload(); kind != "" { // only when there is one to open: the key says what
+		hints = append([]hint{m.h(ActPayload, kind)}, hints...)
+	}
 	if l.more != nil || len(l.pages) > 0 { // a range in pages: say how to turn them
 		hints = append([]hint{m.pair(ActPagePrev, ActPageNext, "page")}, hints...)
 	}
@@ -1650,7 +1685,7 @@ func (l *logsScreen) fullHints(m *Model) []hint {
 	return []hint{
 		m.h(ActFilter, "filter"), m.h(ActFilterMode, "filter/highlight"), m.pair(ActNextMatch, ActPrevMatch, "match"),
 		m.h(ActContext, "context"), m.h(ActLevels, "levels"), m.h(ActErrorsOnly, "errors"), m.h(ActWarnAndError, "warn+"),
-		m.h(ActAllLevels, "all"), m.pair(ActNextError, ActPrevError, "error"), m.h(ActOpen, "zoom"),
+		m.h(ActAllLevels, "all"), m.pair(ActNextError, ActPrevError, "error"), m.h(ActOpen, "zoom"), m.h(ActPayload, "json/sql"),
 		m.h(ActFollow, "follow"), m.h(ActPause, "pause"), m.h(ActWindowNext, "window"), m.h(ActWindowPick, "windows"),
 		{m.label(ActWindow1) + "…" + m.label(ActWindow7) + " " + m.label(ActWindowTail), "15m…2d tail"},
 		m.h(ActPodScope, "pods"), m.h(ActPodSelector, "select pods/containers"), m.h(ActAllContainers, "all containers"), m.h(ActShowMuted, "muted loggers"), m.h(ActCycleColumns, "hide next column"), m.h(ActColumns, "columns"),

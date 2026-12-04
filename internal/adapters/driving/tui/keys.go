@@ -78,6 +78,7 @@ const (
 	ActPodSelector   Action = "pod_selector"
 	ActFullscreen    Action = "fullscreen"
 	ActWrap          Action = "wrap"
+	ActPayload       Action = "payload"
 	ActTimestamps    Action = "timestamps"
 	ActCycleColumns  Action = "columns_cycle"
 	ActResetDisplay  Action = "reset_display"
@@ -133,7 +134,7 @@ var defaultKeys = map[Action][]string{
 	ActNextEntry: {"J"}, ActPrevEntry: {"K"},
 	ActJSONView: {"p"}, ActViewTrace: {"v"}, ActCorrelationFromLine: {"ctrl+g"}, ActCorrelationSearch: {"ctrl+x"}, ActDiagnostics: {"d"}, ActPreviousLogs: {"P"},
 	ActErrorGroups: {"E"}, ActPodScope: {"tab"}, ActPodSelector: {"S"}, ActFullscreen: {"F"},
-	ActWrap: {"W"}, ActTimestamps: {"ctrl+t"}, ActCycleColumns: {"c"}, ActResetDisplay: {"R"}, ActPodID: {"I"}, ActMark: {"m"}, ActAllContainers: {"A"},
+	ActWrap: {"W"}, ActPayload: {"O"}, ActTimestamps: {"ctrl+t"}, ActCycleColumns: {"c"}, ActResetDisplay: {"R"}, ActPodID: {"I"}, ActMark: {"m"}, ActAllContainers: {"A"},
 	ActCopy: {"y", "ctrl+y"}, ActCopyRaw: {"Y"}, ActSelect: {"V"}, ActSave: {"ctrl+s"}, ActBugReport: {"B"},
 	ActFieldNext: {"tab"}, ActFieldPrev: {"shift+tab"}, ActFieldKeep: {"="}, ActFieldExclude: {"!"},
 	ActUsage: {"u"}, ActUsageLogs: {"L"}, ActUsageView: {"v"}, ActKafka: {"M"}, ActIsolation: {"i"}, ActRawRecords: {"D"},

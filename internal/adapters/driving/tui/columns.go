@@ -187,7 +187,7 @@ func (l *logsScreen) resetColumns(m *Model) {
 // pan, wrap — never which lines are shown (filters, window, scope).
 func (l *logsScreen) resetDisplay(m *Model) {
 	l.resetColumns(m)
-	l.timestamps, l.pan, l.wrap = ports.TimestampLocal, 0, false
+	l.timestamps, l.pan, l.wrap, l.opened = ports.TimestampLocal, 0, false, nil
 	m.flash("display reset")
 }
 

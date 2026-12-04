@@ -1,0 +1,30 @@
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services › payment-service › logs › entry 10         demo · watching · synced 19:14:02 
+ entry 10 of 10   pod payment-service-7b9c8d4f6c-x4k2p   container payment-service                                                          
+                                                                                                                                            
+ 19:13:52.000  INFO [exec-1] i.g.p.RequestLogger : request body {"orderId":"ord_8f91a2","amount":{"value":12.5,"currency":"EUR"},"express"  
+:false}                                                                                                                                     
+                                                                                                                                            
+ JSON   pretty printed from the message                                                                                                     
+   {                                                                                                                                        
+     "orderId": "ord_8f91a2",                                                                                                               
+     "amount": {                                                                                                                            
+       "value": 12.5,                                                                                                                       
+       "currency": "EUR"                                                                                                                    
+     },                                                                                                                                     
+     "express": false                                                                                                                       
+   }                                                                                                                                        
+                                                                                                                                            
+ CONTEXT   same pod, 3 entries before and after                                                                                             
+   19:13:07.000  WARN [exec-1] i.g.p.gateway.GatewayClient : gateway latency above threshold provider=adyen p95=842ms                       
+   19:13:17.000  INFO [exec-1] i.g.p.PaymentController : request completed GET /v1/payments/pay_802ae status=200 duration=14ms              
+   19:13:42.000  INFO [exec-1] i.g.p.HealthReporter : health probe succeeded components=db,redis,gateway                                    
+   19:13:52.000  INFO [exec-1] i.g.p.RequestLogger : request body {"orderId":"ord_8f91a2","amount":{"value":12.5,"currency":"EUR"},"expres  
+s":false}   <- this entry                                                                                                                   
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+ sort name   ZOOM   structured view  ·  wrap on                                                                                             
+ J/K next/prev entry  j/k scroll  p raw json  enter hidden fields  esc back  ? help                                                         

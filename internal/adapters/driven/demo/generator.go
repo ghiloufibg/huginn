@@ -116,7 +116,23 @@ func (g generator) plainAt(k int64, t time.Time) entry {
 			message: fmt.Sprintf("downstream latency above threshold service=%s p95=%dms traceId=%s", svc, 700+r.IntN(600), trace[:8]),
 		}
 	case roll < errPct+30:
-		switch r.IntN(3) {
+		switch r.IntN(5) {
+		case 3: // a query as an ORM logs it: O opens it laid out
+			table := noun(g.spec.repo.name) + "s"
+			if table == "s" {
+				table = "records"
+			}
+			return entry{
+				at: t, level: "DEBUG", logger: "org.hibernate.SQL", thread: thread, trace: trace,
+				message: fmt.Sprintf("select t0_.id,t0_.status,t0_.updated_at,c1_.name from %s t0_ left join customers c1_ on c1_.id=t0_.customer_id "+
+					"where t0_.status in ('PENDING','RETRY') and t0_.updated_at<? order by t0_.updated_at desc limit %d", table, 50+r.IntN(4)*50),
+			}
+		case 4: // a request body logged as JSON
+			return entry{
+				at: t, level: "DEBUG", logger: pkg + ".web.RequestLogger", thread: thread, trace: trace,
+				message: fmt.Sprintf(`request body POST %s {"id":"%s_%05x","amount":{"value":%d.%02d,"currency":"EUR"},"items":[{"sku":"A-%03d","qty":%d}],"express":%t,"note":null}`,
+					path, keyPrefix(g.spec.repo.name), r.IntN(1<<20), 5+r.IntN(500), r.IntN(100), r.IntN(1000), 1+r.IntN(3), r.IntN(2) == 0),
+			}
 		case 0:
 			return entry{
 				at: t, level: "DEBUG", logger: "com.zaxxer.hikari.pool.HikariPool", thread: "HikariPool-1 housekeeper",

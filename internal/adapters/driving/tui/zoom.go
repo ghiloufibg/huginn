@@ -287,6 +287,20 @@ func (z *zoomScreen) structured(m *Model, e *domain.LogEntry) []string {
 		}
 		out = append(out, "")
 	}
+	if ps := findPayloads(e.Message); len(ps) > 0 {
+		k := m.payloadInks()
+		for _, p := range ps {
+			title, note := "JSON", "   pretty printed from the message"
+			if p.kind == payloadSQL {
+				title, note = "SQL", "   laid out from the message, one clause a line"
+			}
+			out = append(out, sec(title, note))
+			for _, line := range p.prettyLines(k) {
+				out = append(out, "   "+line)
+			}
+			out = append(out, "")
+		}
+	}
 	if e.Stack != "" {
 		out = append(out, sec("STACK TRACE", "   own frames in bold, framework frames dimmed"))
 		out = append(out, z.stack(t, m.layout(e), e.Stack)...)
