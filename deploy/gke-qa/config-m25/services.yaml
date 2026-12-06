@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../docs/schema/services.schema.json
+# Repositories are resolved from the app.kubernetes.io/part-of label set on
+# every workload of the fixtures (as in M22).
+version: 1
+resolve: [labels]
+label_keys: [app.kubernetes.io/part-of, app.kubernetes.io/name, app]
+
+# S-11 (D-079): an ops CronJob and a Job of qa-rec that are not services. The
+# fixture names them qa-ops-*. They and their pods must be absent from every
+# screen, from the counts and from the correlation plan.
+hide_workloads: [qa-ops-*]

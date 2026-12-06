@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../docs/schema/kafka.schema.json
+# M25 K group. The orchestrator produces the orders topic (docs/plan/M25 §3.1);
+# the broker (SASL_SSL, SCRAM-SHA-512, self-signed CA) and Karapace are
+# deployed in phase 2 and reached through `kubectl port-forward`, never a public
+# address. The credentials file does not exist before then: phase 2 writes it
+# and it stays out of git (deploy/gke-qa/kafka-secrets/ is ignored). The topic
+# names below are the fixture's; M22's O-2 (a SCRAM credential rejected) is
+# retried with the exact steps written in the report.
+version: 1
+
+match:
+  repos: [order-orchestrator]
+
+sources:
+  - file: "../kafka-secrets/m25.env"
+
+connection:
+  bootstrap: ${KAFKA_BOOTSTRAP}
+  security: sasl_ssl
+  sasl:
+    mechanism: scram-sha-512
+    username: ${KAFKA_USER}
+    password: ${KAFKA_PASSWORD}
+  tls:
+    ca: "../kafka-secrets/client.truststore.p12"
+    ca_password: ${KAFKA_TRUSTSTORE_PASSWORD}
+
+topics:
+  consume: []
+  produce: [orders]
+  list: [orders, orders-dlq]

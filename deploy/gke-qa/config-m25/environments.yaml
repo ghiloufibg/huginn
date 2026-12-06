@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../docs/schema/environments.schema.json
+# M25 QA (docs/plan/M25-gke-full-qa.md §3). Same cluster as M22.
+#
+# rec    two namespaces of ONE environment, so the correlation search crosses
+#        namespaces (X-1, X-2, X-6, X-7).
+# prd    production: true, holding a copy of the chain: a search from rec must
+#        never read it (X-3), and a search in prd always asks first (X-4).
+# restricted  the huginn-reader identity: no metrics.k8s.io, no pods/log on one
+#        workload of qa-restricted (X-8, U group).
+# usage / scale / kafka  as in M22, in their own phases (§9).
+# No gitlab: entry anywhere: GitLab is out of scope (D-6), the G cases are
+# "not exercised".
+version: 1
+environments:
+  rec:
+    context: gke_huginn-kube-tui_us-east1_huginn-qa
+    namespaces: [qa-rec, qa-rec2]
+  prd:
+    context: gke_huginn-kube-tui_us-east1_huginn-qa
+    namespaces: [qa-prd]
+    production: true
+  restricted:
+    context: huginn-reader
+    namespaces: [qa-rec, qa-rec2, qa-restricted]
+  usage:
+    context: gke_huginn-kube-tui_us-east1_huginn-qa
+    namespaces: [qa-usage]
+  kafka:
+    context: gke_huginn-kube-tui_us-east1_huginn-qa
+    namespaces: [qa-kafka]
+  scale:
+    context: gke_huginn-kube-tui_us-east1_huginn-qa
+    namespaces: [qa-s01, qa-s02, qa-s03, qa-s04, qa-s05, qa-s06, qa-s07, qa-s08, qa-s09, qa-s10, qa-s11, qa-s12, qa-s13, qa-s14, qa-s15, qa-s16, qa-s17, qa-s18, qa-s19, qa-s20]
