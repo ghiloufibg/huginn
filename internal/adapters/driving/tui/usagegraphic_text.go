@@ -70,19 +70,19 @@ func (s *usageScreen) band(m *Model, th domain.Thresholds, w int) []string {
 		return nil
 	}
 	t := &m.opts.Theme
-	rule := t.Dim.Render(strings.Repeat("─", w))
+	rule := sectionRule(t, t.TableHeader, "", w)
 	if ns.Err != nil {
 		return []string{" " + t.Bold.Render(ns.Name) + "  " + t.Warn.Render(usageErrNote(ns.Err)), "", "", rule}
 	}
 	healthy, starting, failing := s.podStates(ns)
 	counts := []string{
-		t.Ok.Render(fmt.Sprintf("● %d healthy", healthy)),
-		t.Info.Render(fmt.Sprintf("▲ %d starting", starting)),
+		t.Ok.Render(fmt.Sprintf("%s %d healthy", statusMark(domain.StatusHealthy), healthy)),
+		t.Info.Render(fmt.Sprintf("%s %d starting", statusMark(domain.StatusProgressing), starting)),
 	}
 	if failing > 0 {
-		counts = append(counts, t.Bad.Render(fmt.Sprintf("✖ %d failing", failing)))
+		counts = append(counts, t.Bad.Render(fmt.Sprintf("%s %d failing", statusMark(domain.StatusCrashLoopBackOff), failing)))
 	} else {
-		counts = append(counts, t.Dim.Render("✖ 0 failing"))
+		counts = append(counts, t.Dim.Render(statusMark(domain.StatusCrashLoopBackOff)+" 0 failing"))
 	}
 	if others := ns.Total.Pods - healthy - starting - failing; others > 0 {
 		counts = append(counts, t.Dim.Render(fmt.Sprintf("%d not in the catalog", others)))
@@ -204,7 +204,7 @@ func usageGlossary(m *Model, th domain.Thresholds) []helpLine {
 		{keys: string(barTick), desc: "the request, on the bar: a fill past it uses more than was reserved, a fill far short of it wastes the reservation"},
 		{keys: string(barOpen) + " no lim", desc: "no limit is set: there is no cap to scale to, so the bar is dim"},
 		{keys: "colours", desc: fmt.Sprintf("green below %.0f%% of the limit, yellow from %.0f%%, red from %.0f%% (ui.yaml usage.thresholds)", th.Warn, th.Warn, th.Crit)},
-		{keys: "STATE", desc: "● healthy  ▲ starting, rolling out or degraded  ◌ pending or unknown  ✖ crash-looping, killed or cannot pull its image"},
+		{keys: "STATE", desc: "✓ healthy  ↻ starting or rolling out  ▲ degraded  ○ pending or unknown  ✗ crash-looping, killed or cannot pull its image"},
 		{keys: "PODS 2/3", desc: "pods with a metrics sample out of the pods counted; a missing one is a pod metrics-server has not measured yet"},
 		{keys: "averages", desc: "usage is an average over the metrics window (about a minute): a peak between two samples is not seen"},
 		{keys: "over-provisioned", desc: fmt.Sprintf("uses under %d%% of what it requested: the reservation could be lowered", domain.OverProvisionedBelow)},

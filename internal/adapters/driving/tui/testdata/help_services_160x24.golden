@@ -1,0 +1,24 @@
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services › help                                                          demo · watching · synced 19:14:02 
+ SERVICES ──────────────────────────────────────────────────────────────────     GLOBAL ─────────────────────────────────────────────────────────────────       
+   Move                                                                              ?  f1            help for this screen                                      
+     k  up            move up one line                                               f2  ctrl+k       key bar: compact, full, hidden                            
+     j  down          move down one line                                             esc              back, close, exit fullscreen, clear the last filter       
+     pgup  ctrl+b     page up                                                        ctrl+e           switch environment                                        
+     pgdown  ctrl+d   page down                                                      q  ctrl+c        quit                                                      
+     g  home          go to the top                                                                                                                             
+     G  end           go to the bottom (on logs: back to the live tail)                                                                                         
+   Filter                                                                                                                                                       
+     /  ctrl+f        filter as you type                                                                                                                        
+   Inspect                                                                                                                                                      
+     enter            open / zoom / apply                                                                                                                       
+   Services                                                                                                                                                     
+     u                resource usage (CPU, memory) per namespace and service                                                                                    
+     s                sort: status, name, restarts, age                                                                                                         
+     p                preview of the selected service: on/off                                                                                                   
+     r                resync the watches (on a logs error: reload the logs)                                                                                     
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+                                                                                                                                                                
+ HELP   keys follow keymap in ui.yaml                                                                                                                           
+ j/k scroll  / search  esc close                                                                                                                                

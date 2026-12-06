@@ -543,7 +543,7 @@ stream:
   columns:
     - { name: time,   key: t, show: "{time}",                      role: time }
     - { name: level,  key: l, show: "{level|right:5}",             role: level }
-    - { name: thread, key: h, show: "[{thread|last:15|right:15}]", role: thread, hide_below: 140 }
+    - { name: thread, key: h, show: "[{thread|last:15}]", width: 17, align: right, role: thread, hide_below: 140 }
     - { name: class,  key: c, show: "{logger|abbrev:30|left:30}",  role: logger, hide_below: 110 }
     - { name: trace,  key: x, show: "{trace_id|last:8}",           role: dim,    visible: false }
   separator: { text: ": ", after: [thread, class] }
@@ -597,6 +597,8 @@ A **column** has:
 | `key` | one character | | | Stream only: the letter toggling the column in the columns picker (`C`). `p`, `z`, `r` and `f` are taken by the picker. |
 | `hide_below` | int | | | Stream only: the column is hidden automatically when the terminal is narrower than this many cells, until you choose columns yourself. |
 | `visible` | bool | | `true` | Stream only: `false` keeps the column hidden when a logs screen opens; the picker shows it. |
+| `width` | int | | `0` | Pads the whole column, literals included, to this many cells. `[{thread\|last:15}]` with `width: 17` draws `[main]` and then the padding, where `[{thread\|last:15\|right:15}]` would draw `[           main]`. `0` adds no padding. |
+| `align` | `left`, `right` | | `left` | Where the text goes when `width` pads it: `left` puts the padding after the text, `right` before it. |
 
 What `role` changes besides the colour:
 - **`time`:** `ctrl+t` switches the format of these columns (local, UTC, relative) and shows them again if they were hidden.
@@ -626,7 +628,7 @@ Filters, applied left to right:
 | `right:N` | pad with spaces to N, text on the right | `{level\|right:5}` gives ` WARN` |
 | `first:N` | keep the first N characters | `{trace_id\|first:8}` |
 | `last:N` | keep the last N characters | `{thread\|last:15}` gives `nio-8080-exec-7` |
-| `abbrev:N` | shorten a dotted name to N like Logback's `%logger{N}` | `io.gimle.payment.Gateway` gives `i.g.payment.Gateway` |
+| `abbrev:N` | shorten a dotted name to N like Logback's `%logger{N}`; a name still too long after that is cut on the left behind `…` | `io.gimle.payment.Gateway` gives `i.g.payment.Gateway` |
 | `upper`, `lower` | change case | `{level\|lower}` |
 | `default:x` | use `x` when the field is empty | `{logger\|default:-}` |
 

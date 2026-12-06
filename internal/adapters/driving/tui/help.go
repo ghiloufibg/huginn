@@ -210,31 +210,115 @@ func (h *helpScreen) visible() []helpLine {
 	return out
 }
 
+// helpGap separates the two columns of the help screen.
+const helpGap = 4
+
 func (h *helpScreen) view(m *Model, w, height int) string {
 	h.height = height
 	t := &m.opts.Theme
 	lines := h.visible()
-	width := 0
-	for _, l := range lines {
-		width = max(width, len([]rune(l.keys)))
+	if len(lines) == 0 {
+		return t.Dim.Render(fmt.Sprintf(" no key matches %q", h.search.String()))
 	}
-	var out []string
+	keysW := 0
 	for _, l := range lines {
-		switch {
-		case l.section != "":
-			out = append(out, " "+t.Bold.Render(l.section))
-		case l.keys == "" && l.desc == "":
-			out = append(out, "")
-		default:
-			pad := strings.Repeat(" ", width-len([]rune(l.keys)))
-			out = append(out, "     "+t.Key.Render(l.keys)+pad+"   "+l.desc)
+		keysW = max(keysW, len([]rune(l.keys)))
+	}
+	// A terminal wide enough for two columns gets them: one long column
+	// left the right half of the screen empty and made the reader scroll.
+	var out []string
+	if left, right := splitHelp(lines, height); len(right) > 0 {
+		lw, rw := helpWidth(left, keysW), helpWidth(right, keysW)
+		if lw+helpGap+rw <= w {
+			l, r := h.render(t, left, keysW, lw), h.render(t, right, keysW, rw)
+			for i := range max(len(l), len(r)) {
+				a, b := strings.Repeat(" ", lw), ""
+				if i < len(l) {
+					a = l[i]
+				}
+				if i < len(r) {
+					b = r[i]
+				}
+				out = append(out, a+strings.Repeat(" ", helpGap)+b)
+			}
 		}
 	}
-	if len(out) == 0 {
-		out = []string{t.Dim.Render(fmt.Sprintf(" no key matches %q", h.search.String()))}
+	if out == nil {
+		out = h.render(t, lines, keysW, w)
 	}
 	h.offset = min(h.offset, max(len(out)-height, 0))
 	return strings.Join(out[h.offset:], "\n")
+}
+
+// render draws help lines in a column of w cells: a top-level section is
+// a section rule, a group its bold name, a key its keys then its text.
+func (h *helpScreen) render(t *Theme, lines []helpLine, keysW, w int) []string {
+	out := make([]string, 0, len(lines))
+	for _, l := range lines {
+		var s string
+		switch {
+		case l.section != "" && !strings.HasPrefix(l.section, " "):
+			s = sectionRule(t, t.Bold, l.section, w)
+		case l.section != "":
+			s = " " + t.Bold.Render(l.section)
+		case l.keys == "" && l.desc == "":
+		default:
+			pad := strings.Repeat(" ", keysW-len([]rune(l.keys)))
+			s = "     " + t.Key.Render(l.keys) + pad + "   " + l.desc
+		}
+		out = append(out, s+strings.Repeat(" ", max(w-textWidth(s), 0)))
+	}
+	return out
+}
+
+// helpWidth is the width a column of help lines needs.
+func helpWidth(lines []helpLine, keysW int) int {
+	w := 0
+	for _, l := range lines {
+		switch {
+		case l.section != "":
+			w = max(w, len([]rune(l.section))+3)
+		case l.keys != "" || l.desc != "":
+			w = max(w, 5+keysW+3+len([]rune(l.desc)))
+		}
+	}
+	return w
+}
+
+// splitHelp cuts the lines in two columns at a section, so no group is
+// split: at a top-level section (SERVICES, GLOBAL) when both columns then
+// fit in height rows, else where the columns are the most even. The blank
+// line before the section that starts the right column is dropped.
+func splitHelp(lines []helpLine, height int) (left, right []helpLine) {
+	best, bestTop := -1, -1
+	bestRows, bestTopRows := len(lines)+1, len(lines)+1
+	for i, l := range lines {
+		if i == 0 || l.section == "" {
+			continue
+		}
+		cut := i
+		if lines[i-1] == (helpLine{}) {
+			cut = i - 1
+		}
+		rows := max(cut, len(lines)-i)
+		if rows < bestRows {
+			best, bestRows = i, rows
+		}
+		if !strings.HasPrefix(l.section, " ") && rows < bestTopRows {
+			bestTop, bestTopRows = i, rows
+		}
+	}
+	if bestTop >= 0 && bestTopRows <= height {
+		best = bestTop
+	}
+	if best < 0 {
+		return lines, nil
+	}
+	left = lines[:best]
+	if n := len(left); n > 0 && left[n-1] == (helpLine{}) {
+		left = left[:n-1]
+	}
+	return left, lines[best:]
 }
 
 func (h *helpScreen) statusLeft(m *Model) string {

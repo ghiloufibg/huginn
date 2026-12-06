@@ -561,7 +561,7 @@ func (s *usageScreen) view(m *Model, w, h int) string {
 		s.height = h - len(panel) - 2
 		var b strings.Builder
 		b.WriteString(s.tbl.render(len(s.rows), get, flex, w, h-len(panel)-2, t))
-		b.WriteString(sep + t.Dim.Render(strings.Repeat("─", w)))
+		b.WriteString(sep + sectionRule(t, t.TableHeader, strings.ToUpper(s.rows[s.tbl.cursor].name), w))
 		for _, l := range panel {
 			b.WriteString(sep + " " + ansi.Truncate(l, w-2, "…"))
 		}
@@ -771,7 +771,13 @@ func (s *usageScreen) note(r usageRow, t *Theme, th domain.Thresholds) cell {
 		if p, ok := domain.Pct(ro.Use.MemBytes, ro.Limit.MemBytes); ok && ro.LimitSet.Mem && th.Severity(p) > domain.SeverityOK {
 			add(fmt.Sprintf("MEM %.0f%% of limit", p), th.Severity(p))
 		} else if th.Severity(ro.HottestMemPct) > domain.SeverityOK && ro.Reporting > 1 && r.kind != usagePod {
-			add(fmt.Sprintf("pod %s at %.0f%% of its memory limit", podShortID(ro.HottestPod), ro.HottestMemPct), th.Severity(ro.HottestMemPct))
+			sev := th.Severity(ro.HottestMemPct)
+			if r.kind == usageNamespace {
+				// The service row under it says the same in colour: the
+				// namespace only points at it.
+				sev = domain.SeverityOK
+			}
+			add(fmt.Sprintf("pod %s at %.0f%% of its memory limit", podShortID(ro.HottestPod), ro.HottestMemPct), sev)
 		}
 		if p, ok := domain.Pct(ro.Use.CPUMilli, ro.Limit.CPUMilli); ok && ro.LimitSet.CPU && th.Severity(p) > domain.SeverityOK {
 			add(fmt.Sprintf("CPU %.0f%% of limit", p), th.Severity(p))

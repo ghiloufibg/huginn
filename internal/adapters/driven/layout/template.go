@@ -154,8 +154,9 @@ func (p part) apply(v string) string {
 
 // Abbreviate shortens a dotted name like Logback's %logger{n}: package
 // segments are reduced to their first letter, from the left, until the
-// name fits; the last segment is never shortened, and truncated from the
-// left only as a last resort.
+// name fits; the last segment is never shortened. Still too long, the
+// name loses its first segments, then characters from the left, behind
+// "…" so the cut shows: "…c.w.CatalogIndexerController".
 func Abbreviate(name string, n int) string {
 	if len(name) <= n {
 		return name
@@ -167,10 +168,19 @@ func Abbreviate(name string, n int) string {
 		}
 	}
 	out := strings.Join(parts, ".")
-	if len(out) > n {
-		out = out[len(out)-n:]
+	if len([]rune(out)) <= n {
+		return out
 	}
-	return out
+	for len(parts) > 1 && len([]rune(strings.Join(parts, ".")))+1 > n {
+		parts = parts[1:]
+	}
+	if r := []rune(strings.Join(parts, ".")); len(r)+1 > n {
+		if n == 1 {
+			return "…"
+		}
+		return "…" + string(r[len(r)-n+1:])
+	}
+	return "…" + strings.Join(parts, ".")
 }
 
 func contains(xs []string, s string) bool {

@@ -2,7 +2,7 @@
  REPO              WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                                   
  HEALTHY 1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
  payment-service    2    5/5  ✓ Healthy             1    2h  v2.14.3         12d  last restart 2h ago                   
- ─ payment-service ─────────────────────────────────────────────────────────────────────────────────────────────────────
+ payment-service ───────────────────────────────────────────────────────────────────────────────────────────────────────
  WORKLOADS  Deployment payment-service  2/2 ready  2/2 updated  v2.14.3                                                 
             Deployment payment-service-worker-1  3/3 ready  3/3 updated                                                 
  DEPLOYED   payment-service           Sep 14 19:15  11d ago                                                             

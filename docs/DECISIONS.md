@@ -895,3 +895,17 @@ Context: the owner asked for non-regression tests over every TUI feature, and fo
 - **Left out:** benchmark thresholds in CI (shared runners vary too much; the guards above use wide margins instead).
 
 Status: accepted.
+
+## D-092 Visual polish: quieter log rows, one section header, one set of state symbols
+
+Context: the owner asked for quick wins that make the TUI look better, from a review of the demo in colour.
+
+- **Log rows.** DEBUG lines are dim whole (level word, logger and message), so the eye goes to INFO and above. A WARN message takes the warning colour, lighter than the level word (`Theme.WarnText`, not bold); ERROR messages already took the error colour. The text between the columns and the message (`separator` of a layout) has its own role, `separator`, drawn softer than the columns (`Theme.Separator`).
+- **Layouts.** A name still too long after `abbrev:N` is cut on the left behind `…` (it was cut with no mark: `letWebServerApplicationContext`). A column has `width` and `align`, which pad the whole column, literals included: `[{thread|last:15}]` with `width: 17, align: right` draws `[main]` and then the padding, where `right:15` inside the brackets drew `[           main]`. The example Spring layout uses it. Both are config, no layout in code.
+- **Notices of the logs** (a gap in the history, lines lost while paused) get their own row above the status bar, which they used to fill until the counts were cut off. A view too short for that row (4 rows of lines or fewer) keeps them in the bar. The correlation search keeps its own notice count in its status.
+- **One section header** (`sectionRule`): a title, then a rule to the end of the line in the rule colour. The services groups, the preview (`catalog-indexer ───`, was `─ catalog-indexer ───`), the usage detail panel, the usage band and the help sections use it.
+- **One set of state symbols** (`statusMark`): the usage screen used `● ▲ ◌ ✖` where the services screen used `✓ ▲ ↻ ○ ✗`. Both now use the services set, rolling out (`↻`) apart from degraded (`▲`).
+- **Usage.** A bar without a limit has no empty track after its fill, so its open end `▸` reads before `no lim`. The namespace row repeats its hottest pod's memory note dim: the service row under it says the same in colour.
+- **Help** is laid out in two columns when the terminal is wide enough for both, cut at a section (a top-level one, such as GLOBAL, when both columns then fit the screen). The move keys say what they do ("move up one line", "go to the top") where they repeated the key's name.
+
+Status: accepted.

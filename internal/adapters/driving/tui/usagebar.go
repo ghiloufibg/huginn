@@ -19,6 +19,7 @@ const (
 	barEmpty = '░'
 	barTick  = '│'
 	barOpen  = '▸' // the end of a bar without a limit
+	barNone  = ' ' // the rest of a bar without a limit: no track, so the end reads
 	// barPctWidth is the width of the number after a bar: "100%", "no lim".
 	barPctWidth = 6
 	// barCacheMax bounds the drawn bars kept (a screen shows about a hundred).
@@ -92,6 +93,9 @@ func drawBar(th domain.Thresholds, spec barSpec, width int) barDraw {
 	default:
 		// No limit: there is no cap to scale to. The bar is dim, scaled to the
 		// request when there is one, and ends open.
+		for i := range d.cells {
+			d.cells[i] = barNone
+		}
 		d.cells[width-1] = barOpen
 		d.kind, d.text = barDim, "no lim"
 		if spec.Request > 0 {

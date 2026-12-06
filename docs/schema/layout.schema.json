@@ -25,6 +25,14 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "align": {
+                "description": "Side of the text when width pads it: left (padding after) or right (padding before). Default left.",
+                "enum": [
+                  "left",
+                  "right"
+                ],
+                "type": "string"
+              },
               "hide_below": {
                 "description": "stream only: hidden automatically when the terminal is narrower than this many cells, until you choose columns.",
                 "type": "integer"
@@ -57,6 +65,10 @@
               "visible": {
                 "description": "stream only: shown when a logs screen opens. Default true.",
                 "type": "boolean"
+              },
+              "width": {
+                "description": "Pads the whole column, literals included, to this many cells: \"[{thread|last:15}]\" with width 17 draws \"[main]\" then the padding, not \"[      main]\". Default 0: no padding.",
+                "type": "integer"
               }
             },
             "required": [
@@ -108,6 +120,14 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "align": {
+                "description": "Side of the text when width pads it: left (padding after) or right (padding before). Default left.",
+                "enum": [
+                  "left",
+                  "right"
+                ],
+                "type": "string"
+              },
               "hide_below": {
                 "description": "stream only: hidden automatically when the terminal is narrower than this many cells, until you choose columns.",
                 "type": "integer"
@@ -140,6 +160,10 @@
               "visible": {
                 "description": "stream only: shown when a logs screen opens. Default true.",
                 "type": "boolean"
+              },
+              "width": {
+                "description": "Pads the whole column, literals included, to this many cells: \"[{thread|last:15}]\" with width 17 draws \"[main]\" then the padding, not \"[      main]\". Default 0: no padding.",
+                "type": "integer"
               }
             },
             "required": [

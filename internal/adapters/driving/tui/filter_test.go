@@ -186,6 +186,9 @@ func TestHelpGolden(t *testing.T) {
 	snapshot(m, mockupSnapshot("rec"))
 	press(m, "?")
 	golden(t, "help_services_100x30", render(m, 100, 30))
+	// Wide enough for two columns: the groups are split between them,
+	// none cut in half.
+	golden(t, "help_services_160x24", render(m, 160, 24))
 	press(m, "/")
 	typeText(m, "sort")
 	if out := render(m, 100, 10); !strings.Contains(out, "sort: status, name") || strings.Contains(out, "resync") {

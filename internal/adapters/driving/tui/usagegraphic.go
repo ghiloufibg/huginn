@@ -36,22 +36,11 @@ func graphicColumns() []column {
 	}
 }
 
-// statusSymbol is the symbol before a state word: the word carries the
-// meaning, the symbol and its colour only make it quick to find.
-func statusSymbol(s domain.ServiceStatus) string {
-	switch s {
-	case domain.StatusCrashLoopBackOff, domain.StatusOOMKilled, domain.StatusImagePullBackOff:
-		return "✖"
-	case domain.StatusProgressing, domain.StatusDegraded:
-		return "▲"
-	case domain.StatusPending, domain.StatusUnknown:
-		return "◌"
-	}
-	return "●"
-}
-
+// stateCell is a state word behind the symbol the services screen uses
+// for it (statusMark): the word carries the meaning, the symbol and its
+// colour only make it quick to find, and mean the same on every screen.
 func stateCell(t *Theme, st domain.ServiceStatus, word string) cell {
-	return cell{text: statusSymbol(st) + " " + word, style: t.statusStyle(st)}
+	return cell{text: statusMark(st) + " " + word, style: t.statusStyle(st)}
 }
 
 // readStates keeps the status of each service of the catalog snapshot, for
@@ -82,7 +71,7 @@ func (s *usageScreen) state(r usageRow, t *Theme) cell {
 		return stateCell(t, st, label)
 	case usageContainer:
 		if !r.ctr.Measured {
-			return cell{text: "◌ not running", style: t.Dim}
+			return cell{text: "○ not running", style: t.Dim}
 		}
 	}
 	return cell{}

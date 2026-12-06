@@ -23,8 +23,8 @@ func TestBarShapes(t *testing.T) {
 		"at the limit":                {barSpec{Use: 100, Request: 100, Limit: 100, Reporting: true}, "███████│", "100%"},
 		"beyond the limit stays full": {barSpec{Use: 150, Limit: 100, Reporting: true}, "████████", "150%"},
 		"partial block":               {barSpec{Use: 5, Limit: 100, Reporting: true}, "▍░░░░░░░", "5%"},
-		"no limit, a request":         {barSpec{Use: 50, Request: 100, Reporting: true}, "███▌░░░▸", "no lim"},
-		"no limit, no request":        {barSpec{Use: 50, Reporting: true}, "░░░░░░░▸", "no lim"},
+		"no limit, a request":         {barSpec{Use: 50, Request: 100, Reporting: true}, "███▌   ▸", "no lim"},
+		"no limit, no request":        {barSpec{Use: 50, Reporting: true}, "       ▸", "no lim"},
 		"no sample":                   {barSpec{Use: 0, Limit: 100, Reporting: false}, "░░░░░░░░", "—"},
 	} {
 		want := tt.cells + " " + fmt.Sprintf("%*s", barPctWidth, tt.num)

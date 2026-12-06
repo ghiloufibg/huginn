@@ -1,12 +1,12 @@
  huginn  REC  gke_acme_europe-west1_mai…   services › payment-service › logs › help   demo · watching · synced 19:14:02 
- LOGS                                                                                                                   
+ LOGS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Move                                                                                                                 
-     k  up            up                                                                                                
-     j  down          down                                                                                              
+     k  up            move up one line                                                                                  
+     j  down          move down one line                                                                                
      pgup  ctrl+b     page up                                                                                           
      pgdown  ctrl+d   page down                                                                                         
-     g  home          top                                                                                               
-     G  end           bottom (on logs: back to the live tail)                                                           
+     g  home          go to the top                                                                                     
+     G  end           go to the bottom (on logs: back to the live tail)                                                 
      >                next ERROR line                                                                                   
      <                previous ERROR line                                                                               
    Time and stream                                                                                                      
@@ -68,19 +68,19 @@
      L                pan half a screen right                                                                           
      F                fullscreen                                                                                        
                                                                                                                         
- GLOBAL                                                                                                                 
+ GLOBAL ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      ?  f1            help for this screen                                                                              
      f2  ctrl+k       key bar: compact, full, hidden                                                                    
      esc              back, close, exit fullscreen, clear the last filter                                               
      ctrl+e           switch environment                                                                                
      q  ctrl+c        quit                                                                                              
                                                                                                                         
- MUTED LOGGERS (lines hidden since the logs opened)                                                                     
+ MUTED LOGGERS (lines hidden since the logs opened) ────────────────────────────────────────────────────────────────────
      12               com.zaxxer.hikari.pool.HikariPool                                                                 
      3                com.example.metrics.*                                                                             
      0                com.example.idle.*                                                                                
                                                                                                                         
- IN THE FILTER PROMPT                                                                                                   
+ IN THE FILTER PROMPT ──────────────────────────────────────────────────────────────────────────────────────────────────
      ctrl+r           regex on/off                                                                                      
      ctrl+x           filter or highlight                                                                               
      !                invert (as first character; \! for a literal !)                                                   

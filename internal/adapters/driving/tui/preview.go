@@ -171,8 +171,7 @@ func (p *preview) store(m *Model, msg eventsMsg) {
 func (p *preview) render(m *Model, svc domain.ServiceSummary, w, h int) string {
 	t := &m.opts.Theme
 	now := m.opts.Now()
-	title := " " + t.Bold.Render(svc.Repo) + " "
-	title = t.Dim.Render(" ─") + title + t.Dim.Render(strings.Repeat("─", max(w-ansi.StringWidth(title)-2, 0)))
+	title := sectionRule(t, t.Bold, svc.Repo, w)
 
 	// A narrow panel (the side one) puts the labels on their own lines
 	// to leave the content the whole width, and wraps the warnings.

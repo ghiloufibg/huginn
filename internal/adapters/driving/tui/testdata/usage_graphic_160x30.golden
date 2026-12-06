@@ -1,18 +1,18 @@
  huginn  REC  gke_acme_europe-west1_main / app-rec   services › usage                                                         demo · watching · synced 00:00:00 
- app-rec  31 pods:  ● 0 healthy   ▲ 0 starting   ✖ 2 failing   29 not in the catalog                                                                            
+ app-rec  31 pods:  ✓ 0 healthy   ↻ 0 starting   ✗ 2 failing   29 not in the catalog                                                                            
  CPU    ███████████████████▎░░░░░░│░░░░░░░░░░░░░    48%  14.2 used · 20.0 requested · 29.5 limit                                                                
  MEMORY ███████████████████████████████▏│░░░░░░░    78%  38Gi used · 41Gi requested · 49Gi limit                                                                
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
  NAMESPACE / SERVICE       STATE                PODS     CPU  of limit          MEMORY  of limit         TREND       NOTE                                       
  ▾ app-rec                                     31/31    14.2  ███▉│░░░    48%     38Gi  ██████│░    78%                                                         
-     order-orchestrator    ● Healthy             6/6    2.40  ███│░░░░    40%    9.6Gi  ████▊│░░    60%                                                         
-   ▸ payment-service       ✖ CrashLoopBackOff    4/4    1.90  ████│▏░░    63%    7.2Gi  ███████│    96%  ▁▂▃▄▄▅▆▇██  MEM 96% of limit                           
-     pricing-engine        ● Healthy             3/3    200m  ▌░░│░░░░     7%    1.1Gi  ▊░░│░░░░     9%              over-provisioned                           
-     ledger-writer         ▲ Progressing         2/3    400m  ████▋░░▸ no lim    1.0Gi  ████▋░░▸ no lim              no limit · 1 pod not reporting             
-     orphan-job (no repo)  ● Healthy             1/1     50m  ██░│░░░░    25%    100Mi  █▋░│░░░░    20%                                                         
-     (not in the catalog)                        3/3    100m  ░░░░░░░▸ no lim    400Mi  ░░░░░░░▸ no lim              other pods of the namespace                
+     order-orchestrator    ✓ Healthy             6/6    2.40  ███│░░░░    40%    9.6Gi  ████▊│░░    60%                                                         
+   ▸ payment-service       ✗ CrashLoopBackOff    4/4    1.90  ████│▏░░    63%    7.2Gi  ███████│    96%  ▁▂▃▄▄▅▆▇██  MEM 96% of limit                           
+     pricing-engine        ✓ Healthy             3/3    200m  ▌░░│░░░░     7%    1.1Gi  ▊░░│░░░░     9%              over-provisioned                           
+     ledger-writer         ↻ Progressing         2/3    400m  ████▋  ▸ no lim    1.0Gi  ████▋  ▸ no lim              no limit · 1 pod not reporting             
+     orphan-job (no repo)  ✓ Healthy             1/1     50m  ██░│░░░░    25%    100Mi  █▋░│░░░░    20%                                                         
+     (not in the catalog)                        3/3    100m         ▸ no lim    400Mi         ▸ no lim              other pods of the namespace                
  ▾ app-rec-2                                     9/9    1.10  █▊░│░░░░    22%    5.0Gi  ███▋░│░░    45%                                                         
-     batch-runner          ● Healthy             9/9    1.10  █▊░│░░░░    22%    5.0Gi  ███▋░│░░    45%                                                         
+     batch-runner          ✓ Healthy             9/9    1.10  █▊░│░░░░    22%    5.0Gi  ███▋░│░░    45%                                                         
  ▾ batch-prd                                                                                                         no access: pods.metrics.k8s.io             
                                                                                                                                                                 
                                                                                                                                                                 

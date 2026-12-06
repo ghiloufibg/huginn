@@ -1,5 +1,5 @@
  huginn  REC  gke_acme_europe-west1_main / app-rec   services                                                                                                                             demo · watching · synced 19:14:02 
- REPO                   WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                                          │ ─ catalog-indexer ────────────────────────────────────────────────────────────────────
+ REPO                   WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                                          │ catalog-indexer ──────────────────────────────────────────────────────────────────────
  FAILING 3 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────│ WORKLOADS                                                                             
  catalog-indexer         1    0/2  ✗ CrashLoopBackOff   23    4m  v1.3.7          21m  app: exit 1 (Error) 4m ago · 23 restarts · b…│   Deployment catalog-indexer  0/2 ready  2/2 updated  v1.3.7                          
  order-orchestrator      2    2/3  ✗ OOMKilled          12   38m  v2.7.4           1h  app: OOMKilled exit 137, 38m ago · limit 1Gi…│ DEPLOYED                                                                              

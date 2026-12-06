@@ -10,7 +10,7 @@
  audit-stream       2    4/4  ✓ Healthy             0     -  v2.4.8          18d
  fraud-detector     1    3/3  ✓ Healthy             2    4d  v0.19.6          5d
  identity-provid…   2    4/4  ✓ Healthy             0     -  v5.0.1          31d
- ─ catalog-indexer ─────────────────────────────────────────────────────────────
+ catalog-indexer ───────────────────────────────────────────────────────────────
  WORKLOADS                                                                      
    Deployment catalog-indexer  0/2 ready  2/2 updated  v1.3.7                   
  DEPLOYED                                                                       

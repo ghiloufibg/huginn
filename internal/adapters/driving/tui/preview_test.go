@@ -45,7 +45,7 @@ func TestPreviewPlacement(t *testing.T) {
 			if got := strings.Contains(out, "│"); got != c.side {
 				t.Errorf("side panel = %v, want %v", got, c.side)
 			}
-			if got := strings.Contains(out, " ─ catalog-indexer ─"); got != (c.side || c.bottom) {
+			if got := strings.Contains(out, " catalog-indexer ──"); got != (c.side || c.bottom) {
 				t.Errorf("preview shown = %v, want %v", got, c.side || c.bottom)
 			}
 			// No row is hidden by the preview.
@@ -84,7 +84,7 @@ func TestPreviewFollowsCursorAndReadsEventsOnRest(t *testing.T) {
 
 	press(m, "j")
 	out = ansi.Strip(render(m, 160, 30))
-	if !strings.Contains(out, " ─ order-orchestrator ─") {
+	if !strings.Contains(out, " order-orchestrator ──") {
 		t.Fatalf("preview did not follow the cursor:\n%s", out)
 	}
 	rest(m)
@@ -112,22 +112,22 @@ func TestPreviewToggle(t *testing.T) {
 	snapshot(m, mockupSnapshot("rec"))
 	render(m, 160, 30)
 	press(m, "p")
-	if out := ansi.Strip(render(m, 160, 30)); strings.Contains(out, " ─ catalog-indexer ─") {
+	if out := ansi.Strip(render(m, 160, 30)); strings.Contains(out, " catalog-indexer ──") {
 		t.Fatal("p should hide the preview")
 	}
 	press(m, "p")
-	if out := ansi.Strip(render(m, 160, 30)); !strings.Contains(out, " ─ catalog-indexer ─") {
+	if out := ansi.Strip(render(m, 160, 30)); !strings.Contains(out, " catalog-indexer ──") {
 		t.Fatal("p should show the preview again")
 	}
 	// At 80×24 there is no room: p forces a bottom split.
 	m, _ = newTestModel(t, 1, "")
 	snapshot(m, mockupSnapshot("rec"))
-	if out := ansi.Strip(render(m, 80, 24)); strings.Contains(out, " ─ catalog-indexer ─") {
+	if out := ansi.Strip(render(m, 80, 24)); strings.Contains(out, " catalog-indexer ──") {
 		t.Fatal("no preview expected at 80×24")
 	}
 	press(m, "p")
 	out := ansi.Strip(render(m, 80, 24))
-	if !strings.Contains(out, " ─ catalog-indexer ─") {
+	if !strings.Contains(out, " catalog-indexer ──") {
 		t.Fatalf("p should force the preview on a small terminal:\n%s", out)
 	}
 	golden(t, "services_preview_forced_80x24", render(m, 80, 24))

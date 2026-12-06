@@ -101,14 +101,15 @@ type logsScreen struct {
 	formats        map[string]bool // formats of the entries received (their layouts' columns are offered)
 
 	// viewport
-	cursor   int  // position in display order
-	offset   int  // first displayed position
-	tail     bool // cursor sticks to the newest line
-	paused   bool
-	frozen   int               // len(view) when paused
-	held     []domain.LogEntry // arrived while paused, not yet in the buffer
-	heldLate []domain.LogEntry // same, for late entries
-	heldLost int               // held entries dropped (more than the buffer holds)
+	cursor    int  // position in display order
+	offset    int  // first displayed position
+	tail      bool // cursor sticks to the newest line
+	paused    bool
+	frozen    int               // len(view) when paused
+	held      []domain.LogEntry // arrived while paused, not yet in the buffer
+	heldLate  []domain.LogEntry // same, for late entries
+	heldLost  int               // held entries dropped (more than the buffer holds)
+	noticeRow bool              // the last frame drew the notice on its own row
 	// lateWaiting are late entries not merged yet (lateEvery); a merge
 	// is scheduled when lateTick is set.
 	lateWaiting []domain.LogEntry
@@ -1090,6 +1091,16 @@ func (l *logsScreen) view(m *Model, w, h int) string {
 		h--
 		l.linesTop++
 	}
+	// A notice (a gap in the history, lines lost while paused) gets its
+	// own row above the status bar: in the bar, its length pushed the
+	// counts out of a normal terminal. The correlation search counts its
+	// notices in its own status.
+	notice := ""
+	l.noticeRow = l.notice != "" && l.corr == nil && h > 4
+	if l.noticeRow {
+		notice = ansi.Truncate(" "+t.Info.Render("›")+" "+t.Dim.Render(safeText(l.notice)), w, "…")
+		h--
+	}
 	l.height = h
 	switch {
 	case l.err != nil:
@@ -1103,6 +1114,13 @@ func (l *logsScreen) view(m *Model, w, h int) string {
 		parts = append(parts, centered(l.emptyMessage(m), w, h))
 	default:
 		parts = append(parts, l.lines(m, w, h))
+	}
+	if notice != "" {
+		body := parts[len(parts)-1]
+		if n := strings.Count(body, "\n") + 1; n < h {
+			parts[len(parts)-1] = body + strings.Repeat("\n", h-n) // the notice sits on the last row
+		}
+		parts = append(parts, notice)
 	}
 	return strings.Join(parts, "\n")
 }
@@ -1299,8 +1317,8 @@ func (l *logsScreen) renderSpans(m *Model, e *domain.LogEntry, row viewRow, w in
 		if s.Role == ports.RoleMessage && f.warnColor && e.Level == domain.LevelWarn {
 			k = m.ink("warn", func() lipgloss.Style { return m.opts.Theme.Warn }) // the level column no longer says it
 		}
-		if row.context {
-			k = m.dim()
+		if row.context || (e.Level == domain.LevelDebug && s.Role != ports.RoleLevel) {
+			k = m.dim() // DEBUG lines step back: the eye goes to INFO and above
 		}
 		text := safeText(visiblePart(s.Text, l.visibleBytes(w)))
 		if filtering && (s.Role == ports.RoleMessage || s.Role == ports.RoleLogger || s.Role == ports.RoleThread) {
@@ -1383,9 +1401,14 @@ func (l *logsScreen) segmentStyle(t *Theme, e *domain.LogEntry, r ports.Role) li
 		return t.PID
 	case ports.RoleDim:
 		return t.Dim
+	case ports.RoleSeparator:
+		return t.Separator
 	case ports.RoleMessage:
-		if e.Level == domain.LevelError {
+		switch e.Level {
+		case domain.LevelError:
 			return t.ErrorText
+		case domain.LevelWarn:
+			return t.WarnText
 		}
 	}
 	return lipgloss.NewStyle()
@@ -1619,7 +1642,7 @@ func (l *logsScreen) statusLeft(m *Model) string {
 	if gone == "REMOVED" {
 		fields = append(fields, l.repo+" no longer exists in "+m.env.Name)
 	}
-	if l.notice != "" {
+	if l.notice != "" && !l.noticeRow { // no row of its own (view)
 		fields = append(fields, l.notice)
 	}
 	if cols := l.columnsLabel(m, m.width); cols != "" {

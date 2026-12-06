@@ -153,7 +153,20 @@ func (t *table) titleLine(i int, title string, w int, th *Theme) string {
 	if !ok {
 		style = th.TableHeader
 	}
-	title = ansi.Truncate(title, w-1, "…")
+	return sectionRule(th, style, title, w)
+}
+
+// sectionRule is the one section header of every screen: a title, then a
+// rule to the end of the line, " FAILING 3 ─────", exactly w cells. The
+// title is plain text drawn in style; without a title, the rule alone.
+func sectionRule(th *Theme, style lipgloss.Style, title string, w int) string {
+	if title == "" {
+		if w < 2 {
+			return strings.Repeat(" ", max(w, 0))
+		}
+		return " " + th.Rule.Render(strings.Repeat("─", w-2)) + " "
+	}
+	title = ansi.Truncate(title, max(w-1, 0), "…")
 	line := " " + style.Render(title)
 	if rest := w - 2 - textWidth(title); rest > 0 {
 		return line + " " + th.Rule.Render(strings.Repeat("─", rest))

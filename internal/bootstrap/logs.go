@@ -124,6 +124,7 @@ func lineSpec(l config.Line) layout.LineSpec {
 	for _, c := range l.Columns {
 		s.Columns = append(s.Columns, layout.ColumnSpec{
 			Name: c.Name, Key: c.Key, Show: c.Show, Role: roles[c.Role], HideBelow: c.HideBelow, Visible: c.Visible == nil || *c.Visible,
+			Width: c.Width, AlignRight: c.Align == "right",
 		})
 	}
 	return s

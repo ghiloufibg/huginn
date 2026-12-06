@@ -66,9 +66,14 @@ func (m *Model) segmentInk(e *domain.LogEntry, r ports.Role) ink {
 		return m.ink("pid", func() lipgloss.Style { return t.PID })
 	case ports.RoleDim:
 		return m.dim()
+	case ports.RoleSeparator:
+		return m.ink("sep", func() lipgloss.Style { return t.Separator })
 	case ports.RoleMessage:
-		if e.Level == domain.LevelError {
+		switch e.Level {
+		case domain.LevelError:
 			return m.ink("errtext", func() lipgloss.Style { return t.ErrorText })
+		case domain.LevelWarn:
+			return m.ink("warntext", func() lipgloss.Style { return t.WarnText })
 		}
 	}
 	return ink{}

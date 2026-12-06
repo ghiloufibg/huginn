@@ -383,6 +383,8 @@ type Column struct {
 	Role      string `yaml:"role" doc:"Color role from the theme. time columns follow ctrl+t; level columns hidden make WARN messages colored. Default plain." enum:"time,level,thread,logger,pid,dim,plain"`
 	HideBelow int    `yaml:"hide_below" doc:"stream only: hidden automatically when the terminal is narrower than this many cells, until you choose columns."`
 	Visible   *bool  `yaml:"visible" doc:"stream only: shown when a logs screen opens. Default true."`
+	Width     int    `yaml:"width" doc:"Pads the whole column, literals included, to this many cells: \"[{thread|last:15}]\" with width 17 draws \"[main]\" then the padding, not \"[      main]\". Default 0: no padding."`
+	Align     string `yaml:"align" doc:"Side of the text when width pads it: left (padding after) or right (padding before). Default left." enum:"left,right"`
 }
 
 // Separator is the text between the columns and the message.

@@ -46,9 +46,9 @@ func TestUsageGraphicIsTheDefaultAndShowsStateAndBars(t *testing.T) {
 	out := render(m, 160, 30)
 	for _, want := range []string{
 		// The summary of the namespace under the cursor.
-		"app-rec  31 pods:", "● 0 healthy", "CPU", "14.2 used · 20.0 requested · 29.5 limit", "MEMORY", "38Gi used · 41Gi requested · 49Gi limit",
+		"app-rec  31 pods:", "✓ 0 healthy", "CPU", "14.2 used · 20.0 requested · 29.5 limit", "MEMORY", "38Gi used · 41Gi requested · 49Gi limit",
 		// The state of each service, in words, beside its bars.
-		"✖ CrashLoopBackOff", "● Healthy", "▲ Progressing",
+		"✗ CrashLoopBackOff", "✓ Healthy", "↻ Progressing",
 		// A bar, a tick for the request, an open end without a limit.
 		"█", "│", "▸ no lim",
 		// The legend and the way to the glossary.
@@ -134,7 +134,7 @@ func TestUsageGraphicStateOfPodsAndContainers(t *testing.T) {
 	moveTo(t, m, s, "payment-service")
 	press(m, "enter", "j", "enter")
 	out := render(m, 160, 30)
-	if !strings.Contains(out, "◌ not running") {
+	if !strings.Contains(out, "○ not running") {
 		t.Errorf("a container that is not running says so:\n%s", out)
 	}
 	if !strings.Contains(out, "Running") && !strings.Contains(out, "Healthy") {

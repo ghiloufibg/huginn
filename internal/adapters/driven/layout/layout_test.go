@@ -199,7 +199,10 @@ func TestAbbreviate(t *testing.T) {
 		"io.gimle.payment.gateway.GatewayClient": "i.g.p.gateway.GatewayClient",
 		"com.zaxxer.hikari.pool.HikariPool":      "c.z.hikari.pool.HikariPool",
 		"short.Name":                             "short.Name",
-		"a.VeryVeryVeryVeryLongClassNameIndeed":  "eryVeryVeryLongClassNameIndeed",
+		"a.VeryVeryVeryVeryLongClassNameIndeed":  "…ryVeryVeryLongClassNameIndeed",
+		// Whole segments go first: no "…." left by a cut next to a dot.
+		"io.gimle.catalog.web.CatalogIndexerController":                                   "…c.w.CatalogIndexerController",
+		"org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext": "…etWebServerApplicationContext",
 	}
 	for in, want := range tests {
 		if got := Abbreviate(in, 30); got != want {
@@ -214,5 +217,30 @@ func BenchmarkSpringStreamLine(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		l.Render(entry, o)
+	}
+}
+
+// TestColumnWidth pads the whole column, brackets included, so the
+// padding sits outside them.
+func TestColumnWidth(t *testing.T) {
+	for _, tc := range []struct {
+		right bool
+		want  string
+	}{{false, "[main]      "}, {true, "      [main]"}} {
+		l, errs := New(Spec{Stream: LineSpec{Columns: []ColumnSpec{
+			{Name: "thread", Show: "[{thread|last:15}]", Role: ports.RoleThread, Visible: true, Width: 12, AlignRight: tc.right},
+		}}})
+		if errs != nil {
+			t.Fatal(errs)
+		}
+		e := entry
+		e.Thread = "main"
+		if got := l.Render(e, ports.RenderOptions{})[0].Text; got != tc.want {
+			t.Errorf("right=%v: %q, want %q", tc.right, got, tc.want)
+		}
+		e.Thread = "a-very-long-thread-name"
+		if got := l.Render(e, ports.RenderOptions{})[0].Text; got != "[ong-thread-name]" { // wider than width: no padding
+			t.Errorf("right=%v long: %q", tc.right, got)
+		}
 	}
 }

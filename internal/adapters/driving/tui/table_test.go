@@ -62,10 +62,10 @@ func TestStatusGroupsOnlyWhenTheyFit(t *testing.T) {
 	if out := render(m, 80, 20); has(out) {
 		t.Fatalf("groups must never cost a row:\n%s", out)
 	}
-	if out := render(m, 160, 30); has(out) || !strings.Contains(out, " ─ catalog-indexer ─") {
+	if out := render(m, 160, 30); has(out) || !strings.Contains(out, " catalog-indexer ──") {
 		t.Fatalf("groups must not hide the preview:\n%s", out)
 	}
-	if out := render(m, 160, 50); !has(out) || !strings.Contains(out, " ─ catalog-indexer ─") {
+	if out := render(m, 160, 50); !has(out) || !strings.Contains(out, " catalog-indexer ──") {
 		t.Fatalf("groups and preview expected on a tall terminal:\n%s", out)
 	}
 	press(m, "s") // sort by name

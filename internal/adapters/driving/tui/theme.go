@@ -33,11 +33,17 @@ type Theme struct {
 	// Log line roles.
 	Timestamp, Thread, Logger, PID lipgloss.Style
 	ErrorText, Stack               lipgloss.Style
+	// WarnText colors the message of a WARN line, lighter than Warn (not
+	// bold): the level word stays the loudest part.
+	WarnText lipgloss.Style
 	// ErrorBadge draws the ERROR level word of a log line as a chip, the
 	// first thing the eye finds when it scans a page of logs.
 	ErrorBadge lipgloss.Style
 	// Rule draws separator lines (group titles, preview sections).
 	Rule lipgloss.Style
+	// Separator draws the punctuation between a log line's columns and
+	// its message, softer than the columns.
+	Separator lipgloss.Style
 	// ErrorRow is the background of the rows of an error line, across
 	// the width of the view; only a background (the row's segments keep
 	// their colors), none in themes whose colors are the terminal's.
@@ -104,6 +110,7 @@ type palette struct {
 	prod, prodText           color.Color // production bars and chips
 	onColor                  color.Color // text on the ok, warn and accent chips
 	onBad, rule              color.Color // text on the error badge; separator lines
+	sep                      color.Color // punctuation before a log message
 	errRow                   color.Color // background of error rows, a red tint
 	pods                     []color.Color
 }
@@ -121,7 +128,7 @@ var lightPalette = palette{
 	selected: c(153), selectedText: c(16),
 	match: c(222), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(231),
-	onBad: c(231), rule: c(250), errRow: c(224),
+	onBad: c(231), rule: c(250), errRow: c(224), sep: c(246),
 	pods: []color.Color{c(25), c(127), c(23), c(22), c(58), c(91)},
 }
 
@@ -135,7 +142,7 @@ var darkPalette = palette{
 	selected: c(24), selectedText: c(231),
 	match: c(178), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(16),
-	onBad: c(16), rule: c(239), errRow: c(52),
+	onBad: c(16), rule: c(239), errRow: c(52), sep: c(242),
 	pods: []color.Color{c(75), c(176), c(80), c(114), c(215), c(141)},
 }
 
@@ -180,9 +187,11 @@ func paletteTheme(p palette) Theme {
 		Logger:       s().Foreground(p.logger),
 		PID:          s().Foreground(p.pid),
 		ErrorText:    s().Foreground(p.errText),
+		WarnText:     s().Foreground(p.warn),
 		Stack:        s().Foreground(p.errText),
 		ErrorBadge:   s().Bold(true).Background(p.bad).Foreground(p.onBad),
 		Rule:         s().Foreground(p.rule),
+		Separator:    s().Foreground(p.sep),
 		ErrorRow:     s().Background(p.errRow),
 		Highlight:    s().Background(p.match).Foreground(p.matchText).Underline(true),
 		Pods:         pods,
@@ -228,9 +237,11 @@ func ansiTheme(fg, bar, warn color.Color) Theme {
 		Logger:       lipgloss.NewStyle().Foreground(lipgloss.Cyan),
 		PID:          lipgloss.NewStyle().Foreground(lipgloss.Magenta),
 		ErrorText:    lipgloss.NewStyle().Foreground(lipgloss.Red),
+		WarnText:     lipgloss.NewStyle().Foreground(warn),
 		Stack:        lipgloss.NewStyle().Foreground(lipgloss.Red),
 		ErrorBadge:   lipgloss.NewStyle().Bold(true).Background(lipgloss.Red).Foreground(white),
 		Rule:         lipgloss.NewStyle().Foreground(lipgloss.BrightBlack),
+		Separator:    lipgloss.NewStyle().Foreground(lipgloss.BrightBlack),
 		Highlight:    lipgloss.NewStyle().Background(lipgloss.Yellow).Foreground(lipgloss.Black).Underline(true),
 		Pods: []lipgloss.Style{
 			lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Cyan),
@@ -268,8 +279,8 @@ func monoTheme() Theme {
 		Ok: plain, Warn: bold, Bad: bold.Underline(true), Info: plain, Body: plain,
 		Selected: rev, TableHeader: bold, Prompt: rev.Padding(0, 1),
 		Popup: plain.Border(lipgloss.RoundedBorder()).Padding(0, 1), PopupTitle: bold,
-		Timestamp: plain, Thread: plain, Logger: plain, PID: plain, ErrorText: bold, Stack: plain,
-		ErrorBadge: rev.Bold(true), Rule: plain.Faint(true),
+		Timestamp: plain, Thread: plain, Logger: plain, PID: plain, ErrorText: bold, WarnText: plain, Stack: plain,
+		ErrorBadge: rev.Bold(true), Rule: plain.Faint(true), Separator: plain.Faint(true),
 		Highlight: rev.Underline(true),
 		Pods:      []lipgloss.Style{bold},
 	}

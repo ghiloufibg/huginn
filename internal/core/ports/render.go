@@ -22,6 +22,9 @@ const (
 	RoleMessage   Role = "message"
 	RoleStack     Role = "stack"
 	RolePod       Role = "pod"
+	// RoleSeparator is the text between the columns and the message:
+	// punctuation, drawn softer than the columns around it.
+	RoleSeparator Role = "separator"
 )
 
 // Segment is a piece of a rendered line.

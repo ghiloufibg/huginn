@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/ghiloufibg/huginn/internal/core/domain"
 	"github.com/ghiloufibg/huginn/internal/core/ports"
@@ -34,6 +35,11 @@ type ColumnSpec struct {
 	Role            ports.Role
 	HideBelow       int
 	Visible         bool
+	// Width pads the whole column (literals included) to this many cells:
+	// "[main]" then the padding, not "[    main]". 0: no padding.
+	Width int
+	// AlignRight puts the padding before the text.
+	AlignRight bool
 }
 
 // FieldError locates a template error, e.g. at "stream.columns[2].show".
@@ -60,6 +66,8 @@ type column struct {
 	role     ports.Role
 	tmpl     template
 	timeOnly bool // uses the time field only: kept for undecoded lines
+	width    int
+	right    bool
 }
 
 // New compiles a layout; it returns every template error.
@@ -85,7 +93,7 @@ func compile(s LineSpec, path string, errs *[]FieldError) line {
 			*errs = append(*errs, FieldError{Path: fmt.Sprintf("%s.columns[%d].show", path, i), Msg: err.Error()})
 			continue
 		}
-		col := column{name: c.Name, role: c.Role, tmpl: t, timeOnly: true}
+		col := column{name: c.Name, role: c.Role, tmpl: t, timeOnly: true, width: c.Width, right: c.AlignRight}
 		fields := 0
 		for _, p := range t.parts {
 			if p.field != "" {
@@ -140,7 +148,7 @@ func (l *Layout) Render(e domain.LogEntry, o ports.RenderOptions) []ports.Segmen
 		shown = append(shown, c.name)
 	}
 	if e.Structured && ln.sep != "" && showSeparator(ln.sepAfter, shown) {
-		out = append(out, ports.Segment{Text: ln.sep, Role: ports.RoleDim})
+		out = append(out, ports.Segment{Text: ln.sep, Role: ports.RoleSeparator})
 	}
 	return append(out, ports.Segment{Text: e.Message, Role: ports.RoleMessage})
 }
@@ -176,7 +184,15 @@ func (c column) render(e domain.LogEntry, o ports.RenderOptions, timeFormat stri
 	if fields > 0 && filled == 0 {
 		return "", false
 	}
-	return b.String(), b.Len() > 0
+	out := b.String()
+	if pad := c.width - utf8.RuneCountInString(out); pad > 0 {
+		if c.right {
+			out = strings.Repeat(" ", pad) + out
+		} else {
+			out += strings.Repeat(" ", pad)
+		}
+	}
+	return out, out != ""
 }
 
 func value(e domain.LogEntry, p part, o ports.RenderOptions, timeFormat string) string {

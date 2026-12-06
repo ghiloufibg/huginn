@@ -521,6 +521,9 @@ func (v *validator) line(l Layout, p string, line Line, stream bool) {
 		if col.HideBelow < 0 {
 			v.add(l.File, cp+".hide_below", "must not be negative")
 		}
+		if col.Width < 0 {
+			v.add(l.File, cp+".width", "must not be negative")
+		}
 	}
 	for i, name := range line.Separator.After {
 		if _, ok := names[name]; !ok {
