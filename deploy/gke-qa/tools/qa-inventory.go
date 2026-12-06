@@ -16,7 +16,10 @@
 // tables: a key present in one and missing from another is written as a
 // "crosscheck" row, which the gate then asks to be explained.
 //
-// check fails (exit 1) when a row has neither a test id nor a written reason.
+// map applies a mapping file (case ids per kind and item glob) to the ledger.
+//
+// check fails (exit 1) when a row has neither a test id nor a written reason; -final
+// also fails on a row with no cluster result and no reason.
 //
 // Ledger columns: item, kind, test_id, evidence, result, reason.
 package main
@@ -30,6 +33,7 @@ import (
 	"go/token"
 	"os"
 	"os/exec"
+	pathpkg "path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -49,8 +53,8 @@ func (r row) fields() []string {
 }
 
 func main() {
-	if len(os.Args) < 2 || (os.Args[1] != "inventory" && os.Args[1] != "check" && os.Args[1] != "record") {
-		fmt.Fprintln(os.Stderr, "usage: qa-inventory inventory|check|record [flags]")
+	if len(os.Args) < 2 || (os.Args[1] != "inventory" && os.Args[1] != "check" && os.Args[1] != "record" && os.Args[1] != "map") {
+		fmt.Fprintln(os.Stderr, "usage: qa-inventory inventory|check|record|map [flags]")
 		os.Exit(2)
 	}
 	cmd := os.Args[1]
@@ -58,7 +62,8 @@ func main() {
 	root := fs.String("root", ".", "repository root")
 	ledger := fs.String("ledger", "deploy/gke-qa/m25/coverage.tsv", "ledger file, relative to -root")
 	bin := fs.String("bin", "", "huginn binary whose --help lists the CLI (optional)")
-	from := fs.String("from", "", "record: a TSV of item, kind, test_id, evidence, result, reason to merge into the ledger")
+	from := fs.String("from", "", "record: a TSV of item, kind, test_id, evidence, result, reason to merge; map: a mapping file of kind, globs, test ids, result, reason")
+	final := fs.Bool("final", false, "check: also fail on a row with no cluster result (or only a --demo dry run) and no reason")
 	_ = fs.Parse(os.Args[2:])
 	path := filepath.Join(*root, *ledger)
 
@@ -83,26 +88,149 @@ func main() {
 			fmt.Fprintln(os.Stderr, "qa-inventory:", err)
 			os.Exit(1)
 		}
-		if gate(rows) > 0 {
+		if gate(rows, *final) > 0 {
+			os.Exit(1)
+		}
+	case "map":
+		if *from == "" {
+			fmt.Fprintln(os.Stderr, "qa-inventory: map needs -from FILE")
+			os.Exit(2)
+		}
+		if err := mapIDs(path, *from); err != nil {
+			fmt.Fprintln(os.Stderr, "qa-inventory:", err)
 			os.Exit(1)
 		}
 	}
 }
 
-// gate prints every row with neither a test id nor a reason and returns their number.
-func gate(rows []row) int {
-	open, bad := 0, 0
+// gate prints every row that fails the gate and returns their number.
+//
+// The plan's gate (§1.2): a row with neither a test id nor a written reason fails.
+// With -final, which closes the session, a row also fails when it has no result,
+// or only a --demo dry-run result, and no reason, and always when its result is a FAIL (a
+// reason explains a failure, it does not excuse it): giving every row a test id
+// would otherwise pass the gate before a single cluster test has run.
+func gate(rows []row, final bool) int {
+	noID, notRun := 0, 0
 	for _, r := range rows {
 		switch {
 		case r.testID == "" && r.reason == "":
-			bad++
-			fmt.Printf("OPEN  %-10s %s\n", r.kind, r.item)
-		case r.result == "":
-			open++
+			noID++
+			fmt.Printf("NO TEST ID  %-10s %s\n", r.kind, r.item)
+		case final && strings.HasPrefix(r.result, "FAIL"):
+			notRun++
+			fmt.Printf("FAILED      %-10s %s  (%s)\n", r.kind, r.item, r.testID)
+		case final && r.reason == "" && (r.result == "" || strings.Contains(r.result, "dry-run")):
+			notRun++
+			fmt.Printf("NOT RUN     %-10s %s  (%s)\n", r.kind, r.item, r.testID)
 		}
 	}
-	fmt.Printf("%d rows, %d without test id or reason, %d with a test id but no result yet\n", len(rows), bad, open)
-	return bad
+	fmt.Printf("%d rows: %d without test id or reason", len(rows), noID)
+	if final {
+		fmt.Printf(", %d without a cluster result or reason", notRun)
+	}
+	fmt.Println()
+	return noID + notRun
+}
+
+// mapIDs applies a mapping file to the ledger. Each line of the file is
+//
+//	kind <TAB> globs <TAB> test ids [<TAB> result [<TAB> reason]]
+//
+// where globs are patterns of the item name separated by "|" ("*" matches every item
+// of the kind, other patterns follow path.Match). Test ids are added to the row's
+// (comma separated, no duplicates); a result or reason replaces the row's. It fails
+// on a pattern that matches no row (a typo would otherwise leave rows unmapped
+// without a word) and lists the rows of the ledger that no line reached.
+func mapIDs(path, from string) error {
+	rows, err := readLedger(path)
+	if err != nil {
+		return err
+	}
+	f, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	reached := make([]bool, len(rows))
+	var dead []string
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 1<<20), 1<<20)
+	for n := 1; sc.Scan(); n++ {
+		line := sc.Text()
+		if strings.TrimSpace(line) == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		p := strings.Split(line, "\t")
+		for len(p) < 5 {
+			p = append(p, "")
+		}
+		kind, ids, result, reason := p[0], p[2], p[3], p[4]
+		for glob := range strings.SplitSeq(p[1], "|") {
+			hit := false
+			for i := range rows {
+				if rows[i].kind != kind || !globMatch(glob, rows[i].item) {
+					continue
+				}
+				hit = true
+				reached[i] = true
+				rows[i].testID = addIDs(rows[i].testID, ids)
+				if result != "" {
+					rows[i].result = result
+				}
+				if reason != "" {
+					rows[i].reason = reason
+				}
+			}
+			if !hit {
+				dead = append(dead, fmt.Sprintf("%s:%d %s %q", from, n, kind, glob))
+			}
+		}
+	}
+	if err := sc.Err(); err != nil {
+		return err
+	}
+	if len(dead) > 0 {
+		return fmt.Errorf("patterns that match no row (nothing written):\n  %s", strings.Join(dead, "\n  "))
+	}
+	if err := writeLedger(path, rows); err != nil {
+		return err
+	}
+	var unmapped []string
+	for i, r := range rows {
+		if !reached[i] {
+			unmapped = append(unmapped, r.kind+" "+r.item)
+		}
+	}
+	fmt.Printf("%s: %d rows, %d reached by the mapping, %d not\n", path, len(rows), len(rows)-len(unmapped), len(unmapped))
+	for _, u := range unmapped {
+		fmt.Println("unmapped:", u)
+	}
+	return nil
+}
+
+func globMatch(glob, item string) bool {
+	if glob == "*" {
+		return true
+	}
+	ok, err := pathpkg.Match(glob, item)
+	return err == nil && ok
+}
+
+// addIDs appends the comma separated ids of add to list, without duplicates.
+func addIDs(list, add string) string {
+	var out []string
+	for s := range strings.SplitSeq(list, ",") {
+		if s = strings.TrimSpace(s); s != "" && !slices.Contains(out, s) {
+			out = append(out, s)
+		}
+	}
+	for s := range strings.SplitSeq(add, ",") {
+		if s = strings.TrimSpace(s); s != "" && !slices.Contains(out, s) {
+			out = append(out, s)
+		}
+	}
+	return strings.Join(out, ",")
 }
 
 func inventory(root, path, bin string) error {
@@ -154,6 +282,15 @@ func inventory(root, path, bin string) error {
 	for _, h := range heads {
 		add("config", h)
 	}
+	// Every case of the catalogue is a row too: a P0 case that no screen, key or flag
+	// points to (L-13, T-5, N-5…) would otherwise leave no trace if it were skipped.
+	cases, err := catalogueCases(root, "docs/plan/M22-gke-full-qa.md", "docs/plan/M25-gke-full-qa.md")
+	if err != nil {
+		return err
+	}
+	for _, c := range cases {
+		rows = append(rows, row{item: c, kind: "case", testID: c})
+	}
 
 	readmeKeyCol, readmeAny, err := readmeKeys(filepath.Join(root, "README.md"))
 	if err != nil {
@@ -164,6 +301,14 @@ func inventory(root, path, bin string) error {
 	}
 
 	old, _ := readLedger(path) // a missing ledger is a first run
+	if bin == "" {
+		// The CLI rows come from a built binary's --help: without one, keep the ledger's.
+		for _, r := range old {
+			if r.kind == "cli" {
+				rows = append(rows, r)
+			}
+		}
+	}
 	byItem := map[string]row{}
 	for _, r := range old {
 		byItem[r.kind+"\x00"+r.item] = r
@@ -363,6 +508,32 @@ func parseCLI(bin string) ([]string, error) {
 				out = append(out, name+" "+m[1])
 			}
 		}
+	}
+	return out, nil
+}
+
+// caseRe matches a table row of a catalogue: "| X-1 | P0 | ..." or, in a group table,
+// "| S | S-11 ...". D- rows are decisions, not cases.
+var caseRe = regexp.MustCompile(`^\|\s*(?:[A-Z]\s*\|\s*)?([CSULKPTXHJGNR]-\d+)\s*[|\s]`)
+
+// catalogueCases returns the case ids of the plans' tables, once each, in order.
+func catalogueCases(root string, plans ...string) ([]string, error) {
+	var out []string
+	seen := map[string]bool{}
+	for _, p := range plans {
+		b, err := os.ReadFile(filepath.Join(root, p))
+		if err != nil {
+			return nil, err
+		}
+		for line := range strings.SplitSeq(string(b), "\n") {
+			if m := caseRe.FindStringSubmatch(line); m != nil && !seen[m[1]] {
+				seen[m[1]] = true
+				out = append(out, m[1])
+			}
+		}
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("no case ids found in %v: have the plans' tables changed shape?", plans)
 	}
 	return out, nil
 }

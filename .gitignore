@@ -3,5 +3,7 @@
 *.test
 *.out
 coverage.*
+# the M25 QA ledger is a result to keep, not a Go coverage profile
+!deploy/gke-qa/m25/coverage.tsv
 deploy/gke-qa/services/*/target/
 deploy/gke-qa/kafka-secrets/

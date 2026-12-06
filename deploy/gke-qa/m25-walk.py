@@ -238,9 +238,9 @@ def write_updates(work, done, actions):
             rows.append((name, "action", "W-walk", ev, "pass (dry-run, --demo)", ""))
     for c, res, detail in done:
         if c.kind == "help":
-            rows.append((c.screen, "help", "W-help", ev, "pass (dry-run, --demo)" if res == "pass" else res, detail))
+            rows.append((c.screen, "help", "W-help", ev, "pass (dry-run, --demo)" if res == "pass" else res, ""))  # detail stays in walk.tsv: a reason would exempt the row from the final gate
         if c.kind == "matrix":
-            rows.append((c.screen, "matrix", "W-matrix", ev, "pass (dry-run, --demo)" if res == "pass" else res, detail))
+            rows.append((c.screen, "matrix", "W-matrix", ev, "pass (dry-run, --demo)" if res == "pass" else res, ""))
     with open(os.path.join(work, "updates.tsv"), "w", encoding="utf-8") as f:
         f.write("item\tkind\ttest_id\tevidence\tresult\treason\n")
         for item, kind, tid, evid, result, reason in rows:

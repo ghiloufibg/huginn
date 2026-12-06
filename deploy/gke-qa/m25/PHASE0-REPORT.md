@@ -1,8 +1,8 @@
 # M25 QA, phase 0 report (local and free)
 
-Written 2026-12-06 against `docs/plan/M25-gke-full-qa.md` §9. Branch `qa/m25-gke-full-qa`, commits `9aa98ec`..`69ace8d`.
+Written 2026-12-06 against `docs/plan/M25-gke-full-qa.md` §9. Branch `qa/m25-gke-full-qa`, commits `9aa98ec`..`69ace8d`, then the commit that adds the ledger and its mapping (the first ledger commit did not contain it, see §7).
 
-**Verdict.** Phase 0 is mostly done. The tools, the config, the chain fixture and a `--demo` dry run of the ledger work. **No cluster has been created and nothing has been created in GCP.** Four things are not done (§8) and two decisions are needed before phase 1 (§9). The gate (`qa-inventory check`) fails by design: 103 of 245 rows wait for the cluster.
+**Verdict.** Phase 0 is mostly done. The tools, the config, the chain fixture and a `--demo` dry run of the ledger work. **No cluster has been created and nothing has been created in GCP.** Three things are not done (§8) and four decisions are needed before phase 1 (§9). The plan's gate (`qa-inventory check`) passes now that all 385 ledger rows carry a test id or a reason; the stricter `check -final` fails by design on the 369 rows that still need a cluster result.
 
 ## 1. Environment
 
@@ -94,26 +94,32 @@ Failure modes seen in the real output: 502 (`payment502`), 504 (`ledger-silent`,
 - `badbody` makes Logbook write a line with a raw ESC byte, which is not valid JSON. Huginn still decodes and pairs it. J-4 will check what the real terminal gets.
 - **Not tested:** the Kafka producer (off, no broker yet), the Kubernetes manifests, the push to Artifact Registry, `qa-rec2` RBAC (`m22-rbac.yaml` covers only M22's namespaces). The fallback emitter was not built, since the JVM images built and ran.
 
-## 7. The ledger (`m25/coverage.tsv`, 245 rows)
+## 7. The ledger (`m25/coverage.tsv`, 385 rows)
 
-| Kind | Pass | FAIL | Open |
-|---|---|---|---|
-| actions | 88 | 1 | 0 |
-| help groups | 8 | 0 | 0 |
-| theme × size | 24 | 0 | 0 |
-| screens | 20 | 1 | 17 |
-| CLI | 0 | 0 | 59 |
-| config sections | 0 | 0 | 13 |
-| crosscheck | 0 | 0 | 14 |
+Each row is an item of the denominator (generated from the code) or a case of the catalogue. Its **test id** is the case that will exercise it on the cluster, from `mapping.src`; it is a plan, not a result. "Dry-run" is the `--demo` walk and does not count as a cluster result.
 
-The plan counted 50 `layoutScreens`; the code has 38, and the tool's count holds. The **14 crosscheck findings are product questions**, not QA failures: 4 actions are in no help group (`bug_report`, `diagnostics`, `error_groups`, `find_service`), and 10 default keys are missing from the README key tables (`B`, `E`, `d`, `u`, `ctrl+b`, `ctrl+d`, `ctrl+p`, `ctrl+y`, `home`, `end`). They are left as findings, not edited.
+| Kind | Dry-run pass | FAIL | Waiting for the cluster | With a reason |
+|---|---|---|---|---|
+| actions | 88 | 1 | 0 | |
+| help groups | 8 | 0 | 0 | |
+| theme × size | 24 | 0 | 0 | |
+| screens | 20 | 1 | 17 | |
+| CLI | 0 | 0 | 59 | |
+| config sections | 0 | 0 | 11 | 2 (GitLab `releases.yaml`, a tutorial section) |
+| catalogue cases (X, H, J, L, S, U, K, P, T, C, G, N, R) | 0 | 0 | 140 | |
+| crosscheck findings | 0 | 0 | 0 | 14 |
+
+- **Two gates.** `check` is the plan's gate (§1.2): a row with neither a test id nor a reason fails. It passes now, with all 385 rows mapped. `check -final` closes the session: it also fails on a row with no cluster result and no reason, **and always on a FAIL**. It fails now, on 369 rows. Without `-final`, giving every row a test id would pass the gate before one cluster test had run.
+- **Why case rows.** 77 case ids are referenced by a screen, key, flag or section row, but 25 functional cases (including P0 ones: L-13 terminal never corrupted, T-2 resize storm, T-3 mouse, T-4 clipboard, T-5 exit paths) point to no such row. A skipped one would have left no trace, so every case of both plans' tables is a row of its own. M22's `U-1…U-11` and `K-1…K-n` are ranges the plans do not number; they are not rows. `K-*` stands for the whole K group.
+- The plan counted 50 `layoutScreens`; the code has 38, and the tool's count holds.
+- The **14 crosscheck findings are product questions**, not QA failures: 4 actions are in no help group (`bug_report`, `diagnostics`, `error_groups`, `find_service`), and 10 default keys are missing from the README key tables (`B`, `E`, `d`, `u`, `ctrl+b`, `ctrl+d`, `ctrl+p`, `ctrl+y`, `home`, `end`). They are left as findings, not edited.
+- **`.gitignore` hid the ledger.** Its `coverage.*` rule (for Go coverage profiles) silently ignored `coverage.tsv`, so the commit that said it held the ledger did not. An exception for that one path now sits in `.gitignore`.
 
 ## 8. Not done
 
-1. **Test-id mapping** of the X, H, J and other catalogue cases onto ledger rows: only the walk's rows carry a test id.
-2. **Fallback emitter** (D-3): not needed so far.
-3. **GitLab** rows (G-1, G-2): out of scope by the owner's decision, so *not exercised*.
-4. **`kcat`**: Kafka CLI cases stay *not exercised* unless it is installed.
+1. **Fallback emitter** (D-3): not needed so far.
+2. **GitLab** rows (G-1, G-2): out of scope by the owner's decision, so *not exercised*.
+3. **`kcat`**: Kafka CLI cases stay *not exercised* unless it is installed.
 
 ## 9. Decisions needed before phase 1
 

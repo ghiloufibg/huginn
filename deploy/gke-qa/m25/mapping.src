@@ -1,0 +1,127 @@
+# Maps the ledger rows (coverage.tsv) to the cases of the M25 catalogue (docs/plan/M25-gke-full-qa.md §4, §6, §7)
+# and of M22's, which M25 re-runs (docs/plan/M22-gke-full-qa.md §4). Applied by
+#   go run ./deploy/gke-qa/tools/qa-inventory.go map -from deploy/gke-qa/m25/mapping.tsv
+# mapping.tsv is generated from this file (<T> becomes a tab; see the Makefile-free recipe in PHASE0-REPORT.md §8).
+# Columns: kind <T> item globs separated by | ("*" = every row of the kind) <T> test ids <T> result <T> reason
+# A test id is the case that will exercise the row on the cluster: it is a PLAN, not a result. The walk's
+# own id (W-walk, W-help, W-matrix) is the --demo dry run and is kept on the rows it already covers.
+# K-* is the whole K group of M22 §4.5, which M22 itself leaves as "K-1...K-n" without numbering them.
+# "Closest case" means the catalogue has no case naming the row; the mapped case is the one that cannot avoid it.
+
+# ---- screens: one row per layoutScreens entry ----
+screen<T>connecting<T>S-1
+screen<T>services<T>S-1,S-5
+screen<T>services prd<T>S-6,X-4
+screen<T>preview<T>S-4
+screen<T>filter<T>S-3
+screen<T>env picker<T>S-6,P-1
+screen<T>help<T>S-10,P-1
+screen<T>not logged in<T>C-9,P-2
+screen<T>stale<T>S-8,R-10
+screen<T>unreachable<T>P-2,R-10
+screen<T>configuration<T>C-4,P-2
+screen<T>logs<T>L-1
+screen<T>logs error<T>P-2
+screen<T>logs filtered with context<T>L-4
+screen<T>logs fullscreen<T>L-7
+screen<T>logs paused<T>L-1
+screen<T>logs selecting<T>L-8
+screen<T>pod selector<T>L-6,P-1
+screen<T>window picker<T>L-1,P-1
+screen<T>level picker<T>L-5,P-1
+screen<T>columns picker<T>L-7,P-1
+screen<T>range picker<T>L-2,P-1
+screen<T>zoom<T>L-9
+screen<T>trace view<T>L-10
+screen<T>payload open<T>J-1,J-2,J-3,J-5
+screen<T>request tree<T>H-1,H-10
+screen<T>request tree empty<T>H-11,H-12
+screen<T>request tree open<T>H-2,H-3,H-4,H-5,H-6
+screen<T>request tree zoom<T>H-2,H-9
+screen<T>correlation prompt<T>X-2,T-9,P-5
+screen<T>correlation<T>X-1,X-13,X-14
+screen<T>correlation confirm<T>X-4,X-5,P-5
+screen<T>usage<T>U-12,U-13
+screen<T>usage graphic<T>U-12,U-21
+screen<T>kafka topics|kafka records|kafka zoom<T>K-*
+screen<T>kafka records error<T>P-2,K-*
+screen<T>*<T>T-10
+
+# ---- actions: the case that exercises the key's behaviour; every key is also pressed on every screen by the walk ----
+action<T>quit|help|back|key_bar<T>S-10
+action<T>switch_env<T>S-6,L-14
+action<T>find_service<T>S-7
+action<T>up|down|page_up|page_down|top|bottom<T>S-1,L-1
+action<T>open<T>S-5
+action<T>filter<T>S-3,L-4
+action<T>sort<T>S-2,U-13
+action<T>preview<T>S-4
+action<T>refresh<T>S-8
+action<T>window_next|window_pick|window_1|window_2|window_3|window_4|window_5|window_6|window_7|window_tail|window_head<T>L-1
+action<T>window_range|page_next|page_prev<T>L-2
+action<T>follow|pause|order<T>L-1
+action<T>levels|errors_only|warn_and_error|all_levels|next_error|prev_error|error_groups<T>L-5
+action<T>filter_mode|regex|add_filter|context|next_match|prev_match<T>L-4
+action<T>columns|columns_cycle|focus|reset_display|wrap|timestamps|pan_left|pan_right|pan_left_half|pan_right_half|fullscreen<T>L-7,L-15
+action<T>pod_scope|pod_selector|all_containers|pod_id<T>L-6
+action<T>next_entry|prev_entry|json_view|field_next|field_prev|field_keep|field_exclude<T>L-9
+action<T>view_trace<T>L-10
+action<T>diagnostics|bug_report<T>L-11
+action<T>previous_logs<T>L-3
+action<T>payload<T>J-1,J-2,J-3
+action<T>request_tree<T>H-1,H-2
+action<T>show_muted<T>L-12
+action<T>mark|select|copy|copy_raw|save<T>L-8
+action<T>kafka|kafka_isolation|kafka_raw<T>K-*
+action<T>usage|usage_logs|usage_view<T>U-12
+action<T>correlation_from_line<T>X-1,X-6,X-13
+action<T>correlation_search<T>X-2,T-9
+
+# ---- theme x size ----
+matrix<T>*<T>T-1,T-10
+
+# ---- command line: flags, commands, exit codes ----
+cli<T>huginn<T>C-1,C-5
+cli<T>huginn --env<T>C-1
+# closest case: the catalogue has none for --demo; phase 0 ran it ~2,200 times (W-walk)
+cli<T>huginn --demo<T>C-1
+cli<T>huginn --repo|huginn --since|huginn --from|huginn --to<T>C-2
+cli<T>huginn --containers|huginn --theme<T>C-3
+cli<T>huginn --config<T>C-4
+cli<T>huginn --log-level<T>C-6
+cli<T>huginn --help|huginn --version|huginn completion|huginn completion --help<T>C-8
+cli<T>huginn kafka*<T>C-7
+cli<T>huginn trace<T>X-9,X-12
+cli<T>huginn trace --yes<T>X-10
+cli<T>huginn trace --raw|huginn trace --id-field|huginn trace --id-pattern|huginn trace --from|huginn trace --since|huginn trace --to|huginn trace --namespace|huginn trace --containers<T>X-11
+cli<T>huginn trace --env|huginn trace --config|huginn trace --demo|huginn trace --log-level|huginn trace --help<T>X-9
+cli<T>exit 0<T>C-8,X-9
+cli<T>exit 1<T>C-7,X-10,X-11
+cli<T>exit 2<T>C-1,C-2,C-4,C-5
+
+# ---- config sections of docs/CONFIG.md ----
+config<T>1. Starting Huginn with a folder|2. The folder|12. Errors<T>C-4,P-2
+config<T>3. `huginn.yaml`<T>X-4,X-6,X-8,N-20
+config<T>4. `environments.yaml`<T>C-1,X-3,X-4
+config<T>5. `services.yaml`<T>S-11
+config<T>6. `containers.yaml`<T>L-6
+config<T>7. `ui.yaml`<T>P-4,U-15,L-8
+config<T>8. `formats/<name>.yaml`<T>L-5,H-12,J-2
+config<T>9. `layouts/<name>.yaml`<T>L-7,S-12
+config<T>10. `kafka/<name>.yaml`<T>K-*
+config<T>11. `releases.yaml`<T>G-1,G-2<T>not exercised<T>GitLab is out of scope (owner decision D-6): no gitlab: entry in config-m25, so the COMMIT line and merge commits (D-077, D-078) are not tested.
+config<T>13. Your folder in 15 minutes<T><T>not exercised<T>A tutorial section with no behaviour of its own: its steps are the other sections, tested above.
+
+# ---- crosscheck findings: product questions, not QA failures ----
+crosscheck<T>*<T><T>finding<T>keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
+
+# ---- help groups: the plan's rule "walk every row of ? and of the README key table of each screen" (M25 §4) ----
+help<T>Services<T>S-10
+help<T>Logs<T>S-10,L-1
+help<T>Zoom<T>S-10,L-9
+help<T>Usage<T>S-10,U-12
+help<T>Pod selector<T>S-10,L-6
+help<T>Kafka topics|Kafka records|Kafka record<T>S-10,K-*
+
+# ---- catalogue cases: a row per case id of the plans, its own test id; closed by a result or a reason ----
+case<T>*<T>
