@@ -1,0 +1,2177 @@
+kind	screen	key	result	detail
+help	Kafka record	?	pass	
+help	Kafka records	?	pass	
+help	Kafka topics	?	pass	
+help	Logs	?	pass	
+help	Pod selector	?	pass	
+help	Services	?	pass	
+help	Usage	?	pass	did not quit with esc x3 + ctrl+c
+help	Zoom	?	pass	
+key	columns picker	!	pass	
+key	columns picker	"	pass	
+key	columns picker	&	pass	
+key	columns picker	'	pass	
+key	columns picker	(	pass	
+key	columns picker	-	pass	
+key	columns picker	/	pass	
+key	columns picker	0	pass	
+key	columns picker	1	pass	
+key	columns picker	2	pass	
+key	columns picker	3	pass	
+key	columns picker	4	pass	
+key	columns picker	5	pass	
+key	columns picker	6	pass	
+key	columns picker	7	pass	
+key	columns picker	9	pass	
+key	columns picker	<	pass	
+key	columns picker	=	pass	
+key	columns picker	>	pass	
+key	columns picker	?	pass	
+key	columns picker	A	pass	
+key	columns picker	B	pass	
+key	columns picker	C	pass	
+key	columns picker	D	pass	
+key	columns picker	E	pass	
+key	columns picker	F	pass	
+key	columns picker	G	pass	
+key	columns picker	H	pass	
+key	columns picker	I	pass	
+key	columns picker	J	pass	
+key	columns picker	K	pass	
+key	columns picker	L	pass	
+key	columns picker	M	pass	
+key	columns picker	N	pass	
+key	columns picker	O	pass	
+key	columns picker	P	pass	
+key	columns picker	R	pass	
+key	columns picker	S	pass	
+key	columns picker	T	pass	
+key	columns picker	V	pass	
+key	columns picker	W	pass	
+key	columns picker	X	pass	
+key	columns picker	Y	pass	
+key	columns picker	[	pass	
+key	columns picker	]	pass	
+key	columns picker	a	pass	
+key	columns picker	b	pass	
+key	columns picker	c	pass	
+key	columns picker	ctrl+a	pass	
+key	columns picker	ctrl+b	pass	
+key	columns picker	ctrl+d	pass	
+key	columns picker	ctrl+e	pass	
+key	columns picker	ctrl+f	pass	
+key	columns picker	ctrl+g	pass	
+key	columns picker	ctrl+k	pass	
+key	columns picker	ctrl+p	pass	
+key	columns picker	ctrl+r	pass	
+key	columns picker	ctrl+s	pass	did not quit with esc x3 + ctrl+c
+key	columns picker	ctrl+t	pass	
+key	columns picker	ctrl+x	pass	
+key	columns picker	ctrl+y	pass	
+key	columns picker	d	pass	
+key	columns picker	down	pass	
+key	columns picker	e	pass	
+key	columns picker	end	pass	
+key	columns picker	enter	pass	
+key	columns picker	esc	pass	
+key	columns picker	f	pass	
+key	columns picker	f1	pass	
+key	columns picker	f2	pass	
+key	columns picker	g	pass	
+key	columns picker	h	pass	
+key	columns picker	home	pass	
+key	columns picker	i	pass	
+key	columns picker	j	pass	
+key	columns picker	k	pass	
+key	columns picker	l	pass	
+key	columns picker	left	pass	
+key	columns picker	m	pass	
+key	columns picker	n	pass	
+key	columns picker	o	pass	
+key	columns picker	p	pass	
+key	columns picker	pgdown	pass	
+key	columns picker	pgup	pass	
+key	columns picker	r	pass	
+key	columns picker	right	pass	
+key	columns picker	s	pass	
+key	columns picker	shift+tab	pass	
+key	columns picker	space	pass	
+key	columns picker	t	pass	
+key	columns picker	tab	pass	
+key	columns picker	u	pass	
+key	columns picker	up	pass	
+key	columns picker	v	pass	
+key	columns picker	w	pass	
+key	columns picker	x	pass	
+key	columns picker	y	pass	
+key	columns picker	z	pass	
+key	columns picker	à	pass	
+key	columns picker	ç	pass	
+key	columns picker	è	pass	
+key	columns picker	é	pass	
+key	env picker	!	pass	
+key	env picker	"	pass	
+key	env picker	&	pass	
+key	env picker	'	pass	
+key	env picker	(	pass	
+key	env picker	-	pass	
+key	env picker	/	pass	
+key	env picker	0	pass	
+key	env picker	1	pass	
+key	env picker	2	pass	
+key	env picker	3	pass	
+key	env picker	4	pass	
+key	env picker	5	pass	
+key	env picker	6	pass	
+key	env picker	7	pass	
+key	env picker	9	pass	
+key	env picker	<	pass	
+key	env picker	=	pass	
+key	env picker	>	pass	
+key	env picker	?	pass	
+key	env picker	A	pass	
+key	env picker	B	pass	
+key	env picker	C	pass	
+key	env picker	D	pass	
+key	env picker	E	pass	
+key	env picker	F	pass	
+key	env picker	G	pass	
+key	env picker	H	pass	
+key	env picker	I	pass	
+key	env picker	J	pass	
+key	env picker	K	pass	
+key	env picker	L	pass	
+key	env picker	M	pass	
+key	env picker	N	pass	
+key	env picker	O	pass	
+key	env picker	P	pass	
+key	env picker	R	pass	
+key	env picker	S	pass	
+key	env picker	T	pass	
+key	env picker	V	pass	
+key	env picker	W	pass	
+key	env picker	X	pass	
+key	env picker	Y	pass	
+key	env picker	[	pass	
+key	env picker	]	pass	
+key	env picker	a	pass	
+key	env picker	b	pass	
+key	env picker	c	pass	
+key	env picker	ctrl+a	pass	
+key	env picker	ctrl+b	pass	
+key	env picker	ctrl+d	pass	
+key	env picker	ctrl+e	pass	
+key	env picker	ctrl+f	pass	
+key	env picker	ctrl+g	pass	
+key	env picker	ctrl+k	pass	
+key	env picker	ctrl+p	pass	
+key	env picker	ctrl+r	pass	
+key	env picker	ctrl+s	pass	
+key	env picker	ctrl+t	pass	
+key	env picker	ctrl+x	pass	
+key	env picker	ctrl+y	pass	
+key	env picker	d	pass	
+key	env picker	down	pass	
+key	env picker	e	pass	
+key	env picker	end	pass	
+key	env picker	enter	pass	
+key	env picker	esc	pass	
+key	env picker	f	pass	
+key	env picker	f1	pass	
+key	env picker	f2	pass	
+key	env picker	g	pass	
+key	env picker	h	pass	
+key	env picker	home	pass	
+key	env picker	i	pass	
+key	env picker	j	pass	
+key	env picker	k	pass	
+key	env picker	l	pass	
+key	env picker	left	pass	
+key	env picker	m	pass	
+key	env picker	n	pass	
+key	env picker	o	pass	
+key	env picker	p	pass	
+key	env picker	pgdown	pass	
+key	env picker	pgup	pass	
+key	env picker	r	pass	
+key	env picker	right	pass	
+key	env picker	s	pass	
+key	env picker	shift+tab	pass	
+key	env picker	space	pass	
+key	env picker	t	pass	
+key	env picker	tab	pass	
+key	env picker	u	pass	
+key	env picker	up	pass	
+key	env picker	v	pass	
+key	env picker	w	pass	
+key	env picker	x	pass	
+key	env picker	y	pass	
+key	env picker	z	pass	
+key	env picker	à	pass	
+key	env picker	ç	pass	
+key	env picker	è	pass	
+key	env picker	é	pass	
+key	filter	!	pass	
+key	filter	"	pass	
+key	filter	&	pass	
+key	filter	'	pass	
+key	filter	(	pass	
+key	filter	-	pass	
+key	filter	/	pass	
+key	filter	0	pass	
+key	filter	1	pass	
+key	filter	2	pass	
+key	filter	3	pass	
+key	filter	4	pass	
+key	filter	5	pass	
+key	filter	6	pass	
+key	filter	7	pass	
+key	filter	9	pass	
+key	filter	<	pass	
+key	filter	=	pass	
+key	filter	>	pass	
+key	filter	?	pass	
+key	filter	A	pass	
+key	filter	B	pass	
+key	filter	C	pass	
+key	filter	D	pass	
+key	filter	E	pass	
+key	filter	F	pass	
+key	filter	G	pass	
+key	filter	H	pass	
+key	filter	I	pass	
+key	filter	J	pass	
+key	filter	K	pass	
+key	filter	L	pass	
+key	filter	M	pass	
+key	filter	N	pass	
+key	filter	O	pass	
+key	filter	P	pass	
+key	filter	R	pass	
+key	filter	S	pass	
+key	filter	T	pass	
+key	filter	V	pass	
+key	filter	W	pass	
+key	filter	X	pass	
+key	filter	Y	pass	
+key	filter	[	pass	
+key	filter	]	pass	
+key	filter	a	pass	
+key	filter	b	pass	
+key	filter	c	pass	
+key	filter	ctrl+a	pass	
+key	filter	ctrl+b	pass	
+key	filter	ctrl+d	pass	
+key	filter	ctrl+e	pass	
+key	filter	ctrl+f	pass	
+key	filter	ctrl+g	pass	
+key	filter	ctrl+k	pass	
+key	filter	ctrl+p	pass	
+key	filter	ctrl+r	pass	
+key	filter	ctrl+s	pass	
+key	filter	ctrl+t	pass	
+key	filter	ctrl+x	pass	
+key	filter	ctrl+y	pass	
+key	filter	d	pass	
+key	filter	down	pass	
+key	filter	e	pass	
+key	filter	end	pass	
+key	filter	enter	pass	
+key	filter	esc	pass	
+key	filter	f	pass	
+key	filter	f1	pass	
+key	filter	f2	pass	
+key	filter	g	pass	
+key	filter	h	pass	
+key	filter	home	pass	
+key	filter	i	pass	
+key	filter	j	pass	
+key	filter	k	pass	
+key	filter	l	pass	
+key	filter	left	pass	
+key	filter	m	pass	
+key	filter	n	pass	
+key	filter	o	pass	
+key	filter	p	pass	
+key	filter	pgdown	pass	
+key	filter	pgup	pass	
+key	filter	r	pass	
+key	filter	right	pass	
+key	filter	s	pass	
+key	filter	shift+tab	pass	
+key	filter	space	pass	
+key	filter	t	pass	
+key	filter	tab	pass	
+key	filter	u	pass	
+key	filter	up	pass	
+key	filter	v	pass	
+key	filter	w	pass	
+key	filter	x	pass	
+key	filter	y	pass	
+key	filter	z	pass	
+key	filter	à	pass	
+key	filter	ç	pass	
+key	filter	è	pass	
+key	filter	é	pass	
+key	help	!	pass	
+key	help	"	pass	
+key	help	&	pass	
+key	help	'	pass	
+key	help	(	pass	
+key	help	-	pass	
+key	help	/	pass	
+key	help	0	pass	
+key	help	1	pass	
+key	help	2	pass	
+key	help	3	pass	
+key	help	4	pass	
+key	help	5	pass	
+key	help	6	pass	
+key	help	7	pass	
+key	help	9	pass	
+key	help	<	pass	
+key	help	=	pass	
+key	help	>	pass	
+key	help	?	pass	
+key	help	A	pass	
+key	help	B	pass	
+key	help	C	pass	
+key	help	D	pass	
+key	help	E	pass	
+key	help	F	pass	
+key	help	G	pass	
+key	help	H	pass	
+key	help	I	pass	
+key	help	J	pass	
+key	help	K	pass	
+key	help	L	pass	
+key	help	M	pass	
+key	help	N	pass	
+key	help	O	pass	
+key	help	P	pass	
+key	help	R	pass	
+key	help	S	pass	
+key	help	T	pass	
+key	help	V	pass	
+key	help	W	pass	
+key	help	X	pass	
+key	help	Y	pass	
+key	help	[	pass	
+key	help	]	pass	
+key	help	a	pass	
+key	help	b	pass	
+key	help	c	pass	
+key	help	ctrl+a	pass	
+key	help	ctrl+b	pass	
+key	help	ctrl+d	pass	
+key	help	ctrl+e	pass	
+key	help	ctrl+f	pass	
+key	help	ctrl+g	pass	
+key	help	ctrl+k	pass	
+key	help	ctrl+p	pass	
+key	help	ctrl+r	pass	
+key	help	ctrl+s	pass	
+key	help	ctrl+t	pass	
+key	help	ctrl+x	pass	
+key	help	ctrl+y	pass	
+key	help	d	pass	
+key	help	down	pass	
+key	help	e	pass	
+key	help	end	pass	
+key	help	enter	pass	
+key	help	esc	pass	
+key	help	f	pass	
+key	help	f1	pass	
+key	help	f2	pass	
+key	help	g	pass	
+key	help	h	pass	
+key	help	home	pass	
+key	help	i	pass	
+key	help	j	pass	
+key	help	k	pass	
+key	help	l	pass	
+key	help	left	pass	
+key	help	m	pass	
+key	help	n	pass	
+key	help	o	pass	
+key	help	p	pass	
+key	help	pgdown	pass	
+key	help	pgup	pass	
+key	help	r	pass	
+key	help	right	pass	
+key	help	s	pass	
+key	help	shift+tab	pass	
+key	help	space	pass	
+key	help	t	pass	
+key	help	tab	pass	
+key	help	u	pass	
+key	help	up	pass	
+key	help	v	pass	
+key	help	w	pass	
+key	help	x	pass	
+key	help	y	pass	
+key	help	z	pass	
+key	help	à	pass	
+key	help	ç	pass	
+key	help	è	pass	
+key	help	é	pass	
+key	kafka records	!	pass	
+key	kafka records	"	pass	
+key	kafka records	&	pass	
+key	kafka records	'	pass	
+key	kafka records	(	pass	
+key	kafka records	-	pass	
+key	kafka records	/	pass	
+key	kafka records	0	pass	
+key	kafka records	1	pass	
+key	kafka records	2	pass	
+key	kafka records	3	pass	
+key	kafka records	4	pass	
+key	kafka records	5	pass	
+key	kafka records	6	pass	
+key	kafka records	7	pass	
+key	kafka records	9	pass	
+key	kafka records	<	pass	
+key	kafka records	=	pass	
+key	kafka records	>	pass	
+key	kafka records	?	pass	
+key	kafka records	A	pass	
+key	kafka records	B	pass	
+key	kafka records	C	pass	
+key	kafka records	D	pass	
+key	kafka records	E	pass	
+key	kafka records	F	pass	
+key	kafka records	G	pass	
+key	kafka records	H	pass	
+key	kafka records	I	pass	
+key	kafka records	J	pass	
+key	kafka records	K	pass	
+key	kafka records	L	pass	
+key	kafka records	M	pass	
+key	kafka records	N	pass	
+key	kafka records	O	pass	
+key	kafka records	P	pass	
+key	kafka records	R	pass	
+key	kafka records	S	pass	
+key	kafka records	T	pass	
+key	kafka records	V	pass	
+key	kafka records	W	pass	
+key	kafka records	X	pass	
+key	kafka records	Y	pass	
+key	kafka records	[	pass	
+key	kafka records	]	pass	
+key	kafka records	a	pass	
+key	kafka records	b	pass	
+key	kafka records	c	pass	
+key	kafka records	ctrl+a	pass	
+key	kafka records	ctrl+b	pass	
+key	kafka records	ctrl+d	pass	
+key	kafka records	ctrl+e	pass	
+key	kafka records	ctrl+f	pass	
+key	kafka records	ctrl+g	pass	
+key	kafka records	ctrl+k	pass	
+key	kafka records	ctrl+p	pass	
+key	kafka records	ctrl+r	pass	
+key	kafka records	ctrl+s	pass	
+key	kafka records	ctrl+t	pass	
+key	kafka records	ctrl+x	pass	
+key	kafka records	ctrl+y	pass	
+key	kafka records	d	pass	
+key	kafka records	down	pass	
+key	kafka records	e	pass	
+key	kafka records	end	pass	
+key	kafka records	enter	pass	
+key	kafka records	esc	pass	
+key	kafka records	f	pass	
+key	kafka records	f1	pass	
+key	kafka records	f2	pass	
+key	kafka records	g	pass	
+key	kafka records	h	pass	
+key	kafka records	home	pass	
+key	kafka records	i	pass	
+key	kafka records	j	pass	
+key	kafka records	k	pass	
+key	kafka records	l	pass	
+key	kafka records	left	pass	
+key	kafka records	m	pass	
+key	kafka records	n	pass	
+key	kafka records	o	pass	
+key	kafka records	p	pass	
+key	kafka records	pgdown	pass	
+key	kafka records	pgup	pass	
+key	kafka records	r	pass	
+key	kafka records	right	pass	
+key	kafka records	s	pass	
+key	kafka records	shift+tab	pass	
+key	kafka records	space	pass	
+key	kafka records	t	pass	
+key	kafka records	tab	pass	
+key	kafka records	u	pass	
+key	kafka records	up	pass	
+key	kafka records	v	pass	
+key	kafka records	w	pass	
+key	kafka records	x	pass	
+key	kafka records	y	pass	
+key	kafka records	z	pass	
+key	kafka records	à	pass	
+key	kafka records	ç	pass	
+key	kafka records	è	pass	
+key	kafka records	é	pass	
+key	kafka topics	!	pass	
+key	kafka topics	"	pass	
+key	kafka topics	&	pass	
+key	kafka topics	'	pass	
+key	kafka topics	(	pass	
+key	kafka topics	-	pass	
+key	kafka topics	/	pass	
+key	kafka topics	0	pass	
+key	kafka topics	1	pass	
+key	kafka topics	2	pass	
+key	kafka topics	3	pass	
+key	kafka topics	4	pass	
+key	kafka topics	5	pass	
+key	kafka topics	6	pass	
+key	kafka topics	7	pass	
+key	kafka topics	9	pass	
+key	kafka topics	<	pass	
+key	kafka topics	=	pass	
+key	kafka topics	>	pass	
+key	kafka topics	?	pass	
+key	kafka topics	A	pass	
+key	kafka topics	B	pass	
+key	kafka topics	C	pass	
+key	kafka topics	D	pass	
+key	kafka topics	E	pass	
+key	kafka topics	F	pass	
+key	kafka topics	G	pass	
+key	kafka topics	H	pass	
+key	kafka topics	I	pass	
+key	kafka topics	J	pass	
+key	kafka topics	K	pass	
+key	kafka topics	L	pass	
+key	kafka topics	M	pass	
+key	kafka topics	N	pass	
+key	kafka topics	O	pass	
+key	kafka topics	P	pass	
+key	kafka topics	R	pass	
+key	kafka topics	S	pass	
+key	kafka topics	T	pass	
+key	kafka topics	V	pass	
+key	kafka topics	W	pass	
+key	kafka topics	X	pass	
+key	kafka topics	Y	pass	
+key	kafka topics	[	pass	
+key	kafka topics	]	pass	
+key	kafka topics	a	pass	
+key	kafka topics	b	pass	
+key	kafka topics	c	pass	
+key	kafka topics	ctrl+a	pass	
+key	kafka topics	ctrl+b	pass	
+key	kafka topics	ctrl+d	pass	
+key	kafka topics	ctrl+e	pass	
+key	kafka topics	ctrl+f	pass	
+key	kafka topics	ctrl+g	pass	
+key	kafka topics	ctrl+k	pass	
+key	kafka topics	ctrl+p	pass	
+key	kafka topics	ctrl+r	pass	
+key	kafka topics	ctrl+s	pass	
+key	kafka topics	ctrl+t	pass	
+key	kafka topics	ctrl+x	pass	
+key	kafka topics	ctrl+y	pass	
+key	kafka topics	d	pass	
+key	kafka topics	down	pass	
+key	kafka topics	e	pass	
+key	kafka topics	end	pass	
+key	kafka topics	enter	pass	
+key	kafka topics	esc	pass	
+key	kafka topics	f	pass	
+key	kafka topics	f1	pass	
+key	kafka topics	f2	pass	
+key	kafka topics	g	pass	
+key	kafka topics	h	pass	
+key	kafka topics	home	pass	
+key	kafka topics	i	pass	
+key	kafka topics	j	pass	
+key	kafka topics	k	pass	
+key	kafka topics	l	pass	
+key	kafka topics	left	pass	
+key	kafka topics	m	pass	
+key	kafka topics	n	pass	
+key	kafka topics	o	pass	
+key	kafka topics	p	pass	
+key	kafka topics	pgdown	pass	
+key	kafka topics	pgup	pass	
+key	kafka topics	r	pass	
+key	kafka topics	right	pass	
+key	kafka topics	s	pass	
+key	kafka topics	shift+tab	pass	
+key	kafka topics	space	pass	
+key	kafka topics	t	pass	
+key	kafka topics	tab	pass	
+key	kafka topics	u	pass	
+key	kafka topics	up	pass	
+key	kafka topics	v	pass	
+key	kafka topics	w	pass	
+key	kafka topics	x	pass	
+key	kafka topics	y	pass	
+key	kafka topics	z	pass	
+key	kafka topics	à	pass	
+key	kafka topics	ç	pass	
+key	kafka topics	è	pass	
+key	kafka topics	é	pass	
+key	kafka zoom	!	pass	
+key	kafka zoom	"	pass	
+key	kafka zoom	&	pass	
+key	kafka zoom	'	pass	
+key	kafka zoom	(	pass	
+key	kafka zoom	-	pass	
+key	kafka zoom	/	pass	
+key	kafka zoom	0	pass	
+key	kafka zoom	1	pass	
+key	kafka zoom	2	pass	
+key	kafka zoom	3	pass	
+key	kafka zoom	4	pass	
+key	kafka zoom	5	pass	
+key	kafka zoom	6	pass	
+key	kafka zoom	7	pass	
+key	kafka zoom	9	pass	
+key	kafka zoom	<	pass	
+key	kafka zoom	=	pass	
+key	kafka zoom	>	pass	
+key	kafka zoom	?	pass	
+key	kafka zoom	A	pass	
+key	kafka zoom	B	pass	
+key	kafka zoom	C	pass	
+key	kafka zoom	D	pass	
+key	kafka zoom	E	pass	
+key	kafka zoom	F	pass	
+key	kafka zoom	G	pass	
+key	kafka zoom	H	pass	
+key	kafka zoom	I	pass	
+key	kafka zoom	J	pass	
+key	kafka zoom	K	pass	
+key	kafka zoom	L	pass	
+key	kafka zoom	M	pass	
+key	kafka zoom	N	pass	
+key	kafka zoom	O	pass	
+key	kafka zoom	P	pass	
+key	kafka zoom	R	pass	
+key	kafka zoom	S	pass	
+key	kafka zoom	T	pass	
+key	kafka zoom	V	pass	
+key	kafka zoom	W	pass	
+key	kafka zoom	X	pass	
+key	kafka zoom	Y	pass	
+key	kafka zoom	[	pass	
+key	kafka zoom	]	pass	
+key	kafka zoom	a	pass	
+key	kafka zoom	b	pass	
+key	kafka zoom	c	pass	
+key	kafka zoom	ctrl+a	pass	
+key	kafka zoom	ctrl+b	pass	
+key	kafka zoom	ctrl+d	pass	
+key	kafka zoom	ctrl+e	pass	
+key	kafka zoom	ctrl+f	pass	
+key	kafka zoom	ctrl+g	pass	
+key	kafka zoom	ctrl+k	pass	
+key	kafka zoom	ctrl+p	pass	
+key	kafka zoom	ctrl+r	pass	
+key	kafka zoom	ctrl+s	pass	
+key	kafka zoom	ctrl+t	pass	
+key	kafka zoom	ctrl+x	pass	
+key	kafka zoom	ctrl+y	pass	
+key	kafka zoom	d	pass	
+key	kafka zoom	down	pass	
+key	kafka zoom	e	pass	
+key	kafka zoom	end	pass	
+key	kafka zoom	enter	pass	
+key	kafka zoom	esc	pass	
+key	kafka zoom	f	pass	
+key	kafka zoom	f1	pass	
+key	kafka zoom	f2	pass	
+key	kafka zoom	g	pass	
+key	kafka zoom	h	pass	
+key	kafka zoom	home	pass	
+key	kafka zoom	i	pass	
+key	kafka zoom	j	pass	
+key	kafka zoom	k	pass	
+key	kafka zoom	l	pass	
+key	kafka zoom	left	pass	
+key	kafka zoom	m	pass	
+key	kafka zoom	n	pass	
+key	kafka zoom	o	pass	
+key	kafka zoom	p	pass	
+key	kafka zoom	pgdown	pass	
+key	kafka zoom	pgup	pass	
+key	kafka zoom	r	pass	
+key	kafka zoom	right	pass	
+key	kafka zoom	s	pass	
+key	kafka zoom	shift+tab	pass	
+key	kafka zoom	space	pass	
+key	kafka zoom	t	pass	
+key	kafka zoom	tab	pass	
+key	kafka zoom	u	pass	
+key	kafka zoom	up	pass	
+key	kafka zoom	v	pass	
+key	kafka zoom	w	pass	
+key	kafka zoom	x	pass	
+key	kafka zoom	y	pass	
+key	kafka zoom	z	pass	
+key	kafka zoom	à	pass	
+key	kafka zoom	ç	pass	
+key	kafka zoom	è	pass	
+key	kafka zoom	é	pass	
+key	level picker	!	pass	
+key	level picker	"	pass	
+key	level picker	&	pass	
+key	level picker	'	pass	
+key	level picker	(	pass	
+key	level picker	-	pass	
+key	level picker	/	pass	
+key	level picker	0	pass	
+key	level picker	1	pass	
+key	level picker	2	pass	
+key	level picker	3	pass	
+key	level picker	4	pass	
+key	level picker	5	pass	
+key	level picker	6	pass	
+key	level picker	7	pass	
+key	level picker	9	pass	
+key	level picker	<	pass	
+key	level picker	=	pass	
+key	level picker	>	pass	
+key	level picker	?	pass	
+key	level picker	A	pass	
+key	level picker	B	pass	
+key	level picker	C	pass	
+key	level picker	D	pass	
+key	level picker	E	pass	
+key	level picker	F	pass	
+key	level picker	G	pass	
+key	level picker	H	pass	
+key	level picker	I	pass	
+key	level picker	J	pass	
+key	level picker	K	pass	
+key	level picker	L	pass	
+key	level picker	M	pass	
+key	level picker	N	pass	
+key	level picker	O	pass	
+key	level picker	P	pass	
+key	level picker	R	pass	
+key	level picker	S	pass	
+key	level picker	T	pass	
+key	level picker	V	pass	
+key	level picker	W	pass	
+key	level picker	X	pass	
+key	level picker	Y	pass	
+key	level picker	[	pass	
+key	level picker	]	pass	
+key	level picker	a	pass	
+key	level picker	b	pass	
+key	level picker	c	pass	
+key	level picker	ctrl+a	pass	
+key	level picker	ctrl+b	pass	
+key	level picker	ctrl+d	pass	
+key	level picker	ctrl+e	pass	
+key	level picker	ctrl+f	pass	
+key	level picker	ctrl+g	pass	
+key	level picker	ctrl+k	pass	
+key	level picker	ctrl+p	pass	
+key	level picker	ctrl+r	pass	
+key	level picker	ctrl+s	pass	
+key	level picker	ctrl+t	pass	
+key	level picker	ctrl+x	pass	
+key	level picker	ctrl+y	pass	
+key	level picker	d	pass	
+key	level picker	down	pass	
+key	level picker	e	pass	
+key	level picker	end	pass	
+key	level picker	enter	pass	
+key	level picker	esc	pass	
+key	level picker	f	pass	
+key	level picker	f1	pass	
+key	level picker	f2	pass	
+key	level picker	g	pass	
+key	level picker	h	pass	
+key	level picker	home	pass	
+key	level picker	i	pass	
+key	level picker	j	pass	did not quit with esc x3 + ctrl+c
+key	level picker	k	pass	
+key	level picker	l	pass	
+key	level picker	left	pass	
+key	level picker	m	pass	
+key	level picker	n	pass	
+key	level picker	o	pass	
+key	level picker	p	pass	
+key	level picker	pgdown	pass	
+key	level picker	pgup	pass	
+key	level picker	r	pass	
+key	level picker	right	pass	
+key	level picker	s	pass	
+key	level picker	shift+tab	pass	
+key	level picker	space	pass	
+key	level picker	t	pass	
+key	level picker	tab	pass	
+key	level picker	u	pass	
+key	level picker	up	pass	
+key	level picker	v	pass	
+key	level picker	w	pass	
+key	level picker	x	pass	
+key	level picker	y	pass	
+key	level picker	z	pass	
+key	level picker	à	pass	
+key	level picker	ç	pass	
+key	level picker	è	pass	
+key	level picker	é	pass	
+key	logs	!	pass	
+key	logs	"	pass	
+key	logs	&	pass	
+key	logs	'	pass	
+key	logs	(	pass	
+key	logs	-	pass	
+key	logs	/	pass	
+key	logs	0	pass	
+key	logs	1	pass	
+key	logs	2	pass	
+key	logs	3	pass	
+key	logs	4	pass	
+key	logs	5	pass	
+key	logs	6	pass	
+key	logs	7	pass	
+key	logs	9	pass	
+key	logs	<	pass	
+key	logs	=	pass	
+key	logs	>	pass	
+key	logs	?	pass	
+key	logs	A	pass	
+key	logs	B	pass	
+key	logs	C	pass	
+key	logs	D	pass	
+key	logs	E	pass	
+key	logs	F	pass	
+key	logs	G	pass	
+key	logs	H	pass	
+key	logs	I	pass	
+key	logs	J	pass	
+key	logs	K	pass	
+key	logs	L	pass	
+key	logs	M	pass	
+key	logs	N	pass	
+key	logs	O	pass	
+key	logs	P	pass	
+key	logs	R	pass	
+key	logs	S	pass	
+key	logs	T	pass	
+key	logs	V	pass	
+key	logs	W	pass	
+key	logs	X	pass	
+key	logs	Y	pass	
+key	logs	[	pass	
+key	logs	]	pass	
+key	logs	a	pass	
+key	logs	b	pass	
+key	logs	c	pass	
+key	logs	ctrl+a	pass	
+key	logs	ctrl+b	pass	
+key	logs	ctrl+d	pass	
+key	logs	ctrl+e	pass	
+key	logs	ctrl+f	pass	
+key	logs	ctrl+g	pass	
+key	logs	ctrl+k	pass	
+key	logs	ctrl+p	pass	
+key	logs	ctrl+r	pass	
+key	logs	ctrl+s	pass	
+key	logs	ctrl+t	pass	
+key	logs	ctrl+x	pass	
+key	logs	ctrl+y	pass	
+key	logs	d	pass	
+key	logs	down	pass	
+key	logs	e	pass	
+key	logs	end	pass	
+key	logs	enter	pass	
+key	logs	esc	pass	
+key	logs	f	pass	
+key	logs	f1	pass	
+key	logs	f2	pass	
+key	logs	g	pass	
+key	logs	h	pass	
+key	logs	home	pass	
+key	logs	i	pass	
+key	logs	j	pass	
+key	logs	k	pass	did not quit with esc x3 + ctrl+c
+key	logs	l	pass	
+key	logs	left	pass	
+key	logs	m	pass	
+key	logs	n	pass	
+key	logs	o	pass	
+key	logs	p	pass	
+key	logs	pgdown	pass	
+key	logs	pgup	pass	
+key	logs	r	pass	
+key	logs	right	pass	
+key	logs	s	pass	
+key	logs	shift+tab	pass	
+key	logs	space	pass	
+key	logs	t	pass	
+key	logs	tab	pass	
+key	logs	u	pass	
+key	logs	up	pass	
+key	logs	v	pass	
+key	logs	w	pass	
+key	logs	x	pass	
+key	logs	y	pass	
+key	logs	z	pass	
+key	logs	à	pass	
+key	logs	ç	pass	
+key	logs	è	pass	
+key	logs	é	pass	
+key	logs filtered with context	!	pass	
+key	logs filtered with context	"	pass	
+key	logs filtered with context	&	pass	
+key	logs filtered with context	'	pass	
+key	logs filtered with context	(	pass	
+key	logs filtered with context	-	pass	
+key	logs filtered with context	/	pass	
+key	logs filtered with context	0	pass	
+key	logs filtered with context	1	pass	
+key	logs filtered with context	2	pass	
+key	logs filtered with context	3	pass	
+key	logs filtered with context	4	pass	
+key	logs filtered with context	5	pass	
+key	logs filtered with context	6	pass	
+key	logs filtered with context	7	pass	
+key	logs filtered with context	9	pass	
+key	logs filtered with context	<	pass	
+key	logs filtered with context	=	pass	
+key	logs filtered with context	>	pass	
+key	logs filtered with context	?	pass	
+key	logs filtered with context	A	pass	
+key	logs filtered with context	B	pass	
+key	logs filtered with context	C	pass	
+key	logs filtered with context	D	pass	
+key	logs filtered with context	E	pass	
+key	logs filtered with context	F	pass	
+key	logs filtered with context	G	pass	
+key	logs filtered with context	H	pass	
+key	logs filtered with context	I	pass	
+key	logs filtered with context	J	pass	
+key	logs filtered with context	K	pass	
+key	logs filtered with context	L	pass	
+key	logs filtered with context	M	pass	
+key	logs filtered with context	N	pass	
+key	logs filtered with context	O	pass	
+key	logs filtered with context	P	pass	
+key	logs filtered with context	R	pass	
+key	logs filtered with context	S	pass	
+key	logs filtered with context	T	pass	
+key	logs filtered with context	V	pass	
+key	logs filtered with context	W	pass	
+key	logs filtered with context	X	pass	
+key	logs filtered with context	Y	pass	
+key	logs filtered with context	[	pass	
+key	logs filtered with context	]	pass	
+key	logs filtered with context	a	pass	
+key	logs filtered with context	b	pass	
+key	logs filtered with context	c	pass	
+key	logs filtered with context	ctrl+a	pass	
+key	logs filtered with context	ctrl+b	pass	
+key	logs filtered with context	ctrl+d	pass	
+key	logs filtered with context	ctrl+e	pass	
+key	logs filtered with context	ctrl+f	pass	
+key	logs filtered with context	ctrl+g	pass	
+key	logs filtered with context	ctrl+k	pass	
+key	logs filtered with context	ctrl+p	pass	
+key	logs filtered with context	ctrl+r	pass	
+key	logs filtered with context	ctrl+s	pass	
+key	logs filtered with context	ctrl+t	pass	
+key	logs filtered with context	ctrl+x	pass	
+key	logs filtered with context	ctrl+y	pass	
+key	logs filtered with context	d	pass	
+key	logs filtered with context	down	pass	
+key	logs filtered with context	e	pass	
+key	logs filtered with context	end	pass	
+key	logs filtered with context	enter	pass	
+key	logs filtered with context	esc	pass	
+key	logs filtered with context	f	pass	
+key	logs filtered with context	f1	pass	
+key	logs filtered with context	f2	pass	
+key	logs filtered with context	g	pass	
+key	logs filtered with context	h	pass	
+key	logs filtered with context	home	pass	
+key	logs filtered with context	i	pass	
+key	logs filtered with context	j	pass	
+key	logs filtered with context	k	pass	
+key	logs filtered with context	l	pass	
+key	logs filtered with context	left	pass	
+key	logs filtered with context	m	pass	
+key	logs filtered with context	n	pass	
+key	logs filtered with context	o	pass	
+key	logs filtered with context	p	pass	
+key	logs filtered with context	pgdown	pass	
+key	logs filtered with context	pgup	pass	
+key	logs filtered with context	r	pass	
+key	logs filtered with context	right	pass	
+key	logs filtered with context	s	pass	
+key	logs filtered with context	shift+tab	pass	
+key	logs filtered with context	space	pass	
+key	logs filtered with context	t	pass	
+key	logs filtered with context	tab	pass	
+key	logs filtered with context	u	pass	
+key	logs filtered with context	up	pass	
+key	logs filtered with context	v	pass	
+key	logs filtered with context	w	pass	
+key	logs filtered with context	x	pass	
+key	logs filtered with context	y	pass	
+key	logs filtered with context	z	pass	
+key	logs filtered with context	à	pass	
+key	logs filtered with context	ç	pass	
+key	logs filtered with context	è	pass	
+key	logs filtered with context	é	pass	
+key	logs fullscreen	!	pass	
+key	logs fullscreen	"	pass	
+key	logs fullscreen	&	pass	
+key	logs fullscreen	'	pass	
+key	logs fullscreen	(	pass	
+key	logs fullscreen	-	pass	
+key	logs fullscreen	/	pass	
+key	logs fullscreen	0	pass	
+key	logs fullscreen	1	pass	
+key	logs fullscreen	2	pass	
+key	logs fullscreen	3	pass	
+key	logs fullscreen	4	pass	
+key	logs fullscreen	5	pass	
+key	logs fullscreen	6	pass	
+key	logs fullscreen	7	pass	
+key	logs fullscreen	9	pass	
+key	logs fullscreen	<	pass	
+key	logs fullscreen	=	pass	
+key	logs fullscreen	>	pass	
+key	logs fullscreen	?	pass	
+key	logs fullscreen	A	pass	
+key	logs fullscreen	B	pass	
+key	logs fullscreen	C	pass	
+key	logs fullscreen	D	pass	
+key	logs fullscreen	E	pass	
+key	logs fullscreen	F	pass	
+key	logs fullscreen	G	pass	
+key	logs fullscreen	H	pass	
+key	logs fullscreen	I	pass	
+key	logs fullscreen	J	pass	
+key	logs fullscreen	K	pass	
+key	logs fullscreen	L	pass	
+key	logs fullscreen	M	pass	
+key	logs fullscreen	N	pass	
+key	logs fullscreen	O	pass	
+key	logs fullscreen	P	pass	
+key	logs fullscreen	R	pass	
+key	logs fullscreen	S	pass	
+key	logs fullscreen	T	pass	
+key	logs fullscreen	V	pass	
+key	logs fullscreen	W	pass	
+key	logs fullscreen	X	pass	
+key	logs fullscreen	Y	pass	
+key	logs fullscreen	[	pass	
+key	logs fullscreen	]	pass	
+key	logs fullscreen	a	pass	
+key	logs fullscreen	b	pass	
+key	logs fullscreen	c	pass	
+key	logs fullscreen	ctrl+a	pass	
+key	logs fullscreen	ctrl+b	pass	
+key	logs fullscreen	ctrl+d	pass	
+key	logs fullscreen	ctrl+e	pass	
+key	logs fullscreen	ctrl+f	pass	
+key	logs fullscreen	ctrl+g	pass	
+key	logs fullscreen	ctrl+k	pass	
+key	logs fullscreen	ctrl+p	pass	
+key	logs fullscreen	ctrl+r	pass	
+key	logs fullscreen	ctrl+s	pass	
+key	logs fullscreen	ctrl+t	pass	
+key	logs fullscreen	ctrl+x	pass	
+key	logs fullscreen	ctrl+y	pass	
+key	logs fullscreen	d	pass	
+key	logs fullscreen	down	pass	
+key	logs fullscreen	e	pass	
+key	logs fullscreen	end	pass	
+key	logs fullscreen	enter	pass	
+key	logs fullscreen	esc	pass	
+key	logs fullscreen	f	pass	
+key	logs fullscreen	f1	pass	
+key	logs fullscreen	f2	pass	
+key	logs fullscreen	g	pass	
+key	logs fullscreen	h	pass	
+key	logs fullscreen	home	pass	
+key	logs fullscreen	i	pass	
+key	logs fullscreen	j	pass	
+key	logs fullscreen	k	pass	
+key	logs fullscreen	l	pass	
+key	logs fullscreen	left	pass	
+key	logs fullscreen	m	pass	
+key	logs fullscreen	n	pass	
+key	logs fullscreen	o	pass	
+key	logs fullscreen	p	pass	
+key	logs fullscreen	pgdown	pass	
+key	logs fullscreen	pgup	pass	
+key	logs fullscreen	r	pass	
+key	logs fullscreen	right	pass	
+key	logs fullscreen	s	pass	
+key	logs fullscreen	shift+tab	pass	
+key	logs fullscreen	space	pass	
+key	logs fullscreen	t	pass	
+key	logs fullscreen	tab	pass	
+key	logs fullscreen	u	pass	
+key	logs fullscreen	up	pass	
+key	logs fullscreen	v	pass	
+key	logs fullscreen	w	pass	
+key	logs fullscreen	x	pass	
+key	logs fullscreen	y	pass	
+key	logs fullscreen	z	pass	
+key	logs fullscreen	à	pass	
+key	logs fullscreen	ç	pass	
+key	logs fullscreen	è	pass	
+key	logs fullscreen	é	pass	
+key	logs paused	!	pass	
+key	logs paused	"	pass	
+key	logs paused	&	pass	
+key	logs paused	'	pass	
+key	logs paused	(	pass	
+key	logs paused	-	pass	
+key	logs paused	/	pass	
+key	logs paused	0	pass	
+key	logs paused	1	pass	
+key	logs paused	2	pass	
+key	logs paused	3	pass	
+key	logs paused	4	pass	
+key	logs paused	5	pass	
+key	logs paused	6	pass	
+key	logs paused	7	pass	
+key	logs paused	9	pass	
+key	logs paused	<	pass	
+key	logs paused	=	pass	
+key	logs paused	>	pass	
+key	logs paused	?	pass	
+key	logs paused	A	pass	
+key	logs paused	B	pass	
+key	logs paused	C	pass	
+key	logs paused	D	pass	
+key	logs paused	E	pass	
+key	logs paused	F	pass	
+key	logs paused	G	pass	
+key	logs paused	H	pass	
+key	logs paused	I	pass	
+key	logs paused	J	pass	
+key	logs paused	K	pass	
+key	logs paused	L	pass	
+key	logs paused	M	pass	
+key	logs paused	N	pass	
+key	logs paused	O	pass	
+key	logs paused	P	pass	
+key	logs paused	R	pass	
+key	logs paused	S	pass	
+key	logs paused	T	pass	
+key	logs paused	V	pass	
+key	logs paused	W	pass	
+key	logs paused	X	pass	
+key	logs paused	Y	pass	
+key	logs paused	[	pass	
+key	logs paused	]	pass	
+key	logs paused	a	pass	
+key	logs paused	b	pass	
+key	logs paused	c	pass	
+key	logs paused	ctrl+a	pass	
+key	logs paused	ctrl+b	pass	
+key	logs paused	ctrl+d	pass	
+key	logs paused	ctrl+e	pass	
+key	logs paused	ctrl+f	pass	
+key	logs paused	ctrl+g	pass	
+key	logs paused	ctrl+k	pass	
+key	logs paused	ctrl+p	pass	
+key	logs paused	ctrl+r	pass	
+key	logs paused	ctrl+s	pass	
+key	logs paused	ctrl+t	pass	
+key	logs paused	ctrl+x	pass	
+key	logs paused	ctrl+y	pass	
+key	logs paused	d	pass	
+key	logs paused	down	pass	
+key	logs paused	e	pass	
+key	logs paused	end	pass	
+key	logs paused	enter	pass	
+key	logs paused	esc	pass	
+key	logs paused	f	pass	
+key	logs paused	f1	pass	
+key	logs paused	f2	pass	
+key	logs paused	g	pass	
+key	logs paused	h	pass	
+key	logs paused	home	pass	
+key	logs paused	i	pass	
+key	logs paused	j	pass	
+key	logs paused	k	pass	
+key	logs paused	l	pass	
+key	logs paused	left	pass	
+key	logs paused	m	pass	
+key	logs paused	n	pass	
+key	logs paused	o	pass	
+key	logs paused	p	pass	
+key	logs paused	pgdown	pass	
+key	logs paused	pgup	pass	
+key	logs paused	r	pass	
+key	logs paused	right	pass	
+key	logs paused	s	pass	
+key	logs paused	shift+tab	pass	
+key	logs paused	space	pass	
+key	logs paused	t	pass	
+key	logs paused	tab	pass	
+key	logs paused	u	pass	
+key	logs paused	up	pass	
+key	logs paused	v	pass	
+key	logs paused	w	pass	
+key	logs paused	x	pass	
+key	logs paused	y	pass	
+key	logs paused	z	pass	
+key	logs paused	à	pass	
+key	logs paused	ç	pass	
+key	logs paused	è	pass	
+key	logs paused	é	pass	
+key	logs selecting	!	pass	
+key	logs selecting	"	pass	
+key	logs selecting	&	pass	
+key	logs selecting	'	pass	
+key	logs selecting	(	pass	
+key	logs selecting	-	pass	
+key	logs selecting	/	pass	
+key	logs selecting	0	pass	
+key	logs selecting	1	pass	
+key	logs selecting	2	pass	
+key	logs selecting	3	pass	
+key	logs selecting	4	pass	
+key	logs selecting	5	pass	
+key	logs selecting	6	pass	
+key	logs selecting	7	pass	
+key	logs selecting	9	pass	
+key	logs selecting	<	pass	
+key	logs selecting	=	pass	
+key	logs selecting	>	pass	
+key	logs selecting	?	pass	
+key	logs selecting	A	pass	
+key	logs selecting	B	pass	
+key	logs selecting	C	pass	
+key	logs selecting	D	pass	
+key	logs selecting	E	pass	
+key	logs selecting	F	pass	
+key	logs selecting	G	pass	
+key	logs selecting	H	pass	
+key	logs selecting	I	pass	
+key	logs selecting	J	pass	
+key	logs selecting	K	pass	
+key	logs selecting	L	pass	
+key	logs selecting	M	pass	
+key	logs selecting	N	pass	
+key	logs selecting	O	pass	
+key	logs selecting	P	pass	
+key	logs selecting	R	pass	
+key	logs selecting	S	pass	
+key	logs selecting	T	pass	
+key	logs selecting	V	pass	
+key	logs selecting	W	pass	
+key	logs selecting	X	pass	
+key	logs selecting	Y	pass	
+key	logs selecting	[	pass	
+key	logs selecting	]	pass	
+key	logs selecting	a	pass	
+key	logs selecting	b	pass	
+key	logs selecting	c	pass	
+key	logs selecting	ctrl+a	pass	
+key	logs selecting	ctrl+b	pass	
+key	logs selecting	ctrl+d	pass	
+key	logs selecting	ctrl+e	pass	
+key	logs selecting	ctrl+f	pass	
+key	logs selecting	ctrl+g	pass	
+key	logs selecting	ctrl+k	pass	
+key	logs selecting	ctrl+p	pass	
+key	logs selecting	ctrl+r	pass	
+key	logs selecting	ctrl+s	pass	
+key	logs selecting	ctrl+t	pass	
+key	logs selecting	ctrl+x	pass	
+key	logs selecting	ctrl+y	pass	
+key	logs selecting	d	pass	
+key	logs selecting	down	pass	
+key	logs selecting	e	pass	
+key	logs selecting	end	pass	
+key	logs selecting	enter	pass	
+key	logs selecting	esc	pass	
+key	logs selecting	f	pass	
+key	logs selecting	f1	pass	
+key	logs selecting	f2	pass	
+key	logs selecting	g	pass	
+key	logs selecting	h	pass	
+key	logs selecting	home	pass	
+key	logs selecting	i	pass	
+key	logs selecting	j	pass	
+key	logs selecting	k	pass	
+key	logs selecting	l	pass	
+key	logs selecting	left	pass	
+key	logs selecting	m	pass	
+key	logs selecting	n	pass	
+key	logs selecting	o	pass	
+key	logs selecting	p	pass	
+key	logs selecting	pgdown	pass	
+key	logs selecting	pgup	pass	
+key	logs selecting	r	pass	
+key	logs selecting	right	pass	
+key	logs selecting	s	pass	
+key	logs selecting	shift+tab	pass	
+key	logs selecting	space	pass	
+key	logs selecting	t	pass	
+key	logs selecting	tab	pass	
+key	logs selecting	u	pass	
+key	logs selecting	up	pass	
+key	logs selecting	v	pass	
+key	logs selecting	w	pass	
+key	logs selecting	x	pass	
+key	logs selecting	y	FAIL	signal 9
+key	logs selecting	z	pass	
+key	logs selecting	à	pass	
+key	logs selecting	ç	pass	
+key	logs selecting	è	pass	
+key	logs selecting	é	pass	
+key	pod selector	!	pass	
+key	pod selector	"	pass	
+key	pod selector	&	pass	
+key	pod selector	'	pass	
+key	pod selector	(	pass	
+key	pod selector	-	pass	
+key	pod selector	/	pass	
+key	pod selector	0	pass	
+key	pod selector	1	pass	
+key	pod selector	2	pass	
+key	pod selector	3	pass	
+key	pod selector	4	pass	
+key	pod selector	5	pass	
+key	pod selector	6	pass	
+key	pod selector	7	pass	
+key	pod selector	9	pass	
+key	pod selector	<	pass	
+key	pod selector	=	pass	
+key	pod selector	>	pass	
+key	pod selector	?	pass	
+key	pod selector	A	pass	
+key	pod selector	B	pass	
+key	pod selector	C	pass	
+key	pod selector	D	pass	
+key	pod selector	E	pass	
+key	pod selector	F	pass	
+key	pod selector	G	pass	
+key	pod selector	H	pass	
+key	pod selector	I	pass	
+key	pod selector	J	pass	
+key	pod selector	K	pass	
+key	pod selector	L	pass	
+key	pod selector	M	pass	
+key	pod selector	N	pass	
+key	pod selector	O	pass	
+key	pod selector	P	pass	
+key	pod selector	R	pass	
+key	pod selector	S	pass	
+key	pod selector	T	pass	
+key	pod selector	V	pass	
+key	pod selector	W	pass	
+key	pod selector	X	pass	
+key	pod selector	Y	pass	
+key	pod selector	[	pass	
+key	pod selector	]	pass	
+key	pod selector	a	pass	
+key	pod selector	b	pass	
+key	pod selector	c	pass	
+key	pod selector	ctrl+a	pass	
+key	pod selector	ctrl+b	pass	
+key	pod selector	ctrl+d	pass	
+key	pod selector	ctrl+e	pass	
+key	pod selector	ctrl+f	pass	
+key	pod selector	ctrl+g	pass	
+key	pod selector	ctrl+k	pass	
+key	pod selector	ctrl+p	pass	
+key	pod selector	ctrl+r	pass	
+key	pod selector	ctrl+s	pass	
+key	pod selector	ctrl+t	pass	
+key	pod selector	ctrl+x	pass	
+key	pod selector	ctrl+y	pass	
+key	pod selector	d	pass	
+key	pod selector	down	pass	
+key	pod selector	e	pass	
+key	pod selector	end	pass	
+key	pod selector	enter	pass	
+key	pod selector	esc	pass	
+key	pod selector	f	pass	
+key	pod selector	f1	pass	
+key	pod selector	f2	pass	
+key	pod selector	g	pass	
+key	pod selector	h	pass	
+key	pod selector	home	pass	
+key	pod selector	i	pass	
+key	pod selector	j	pass	
+key	pod selector	k	pass	
+key	pod selector	l	pass	
+key	pod selector	left	pass	
+key	pod selector	m	pass	
+key	pod selector	n	pass	
+key	pod selector	o	pass	
+key	pod selector	p	pass	
+key	pod selector	pgdown	pass	
+key	pod selector	pgup	pass	
+key	pod selector	r	pass	
+key	pod selector	right	pass	
+key	pod selector	s	pass	
+key	pod selector	shift+tab	pass	
+key	pod selector	space	pass	
+key	pod selector	t	pass	
+key	pod selector	tab	pass	
+key	pod selector	u	pass	
+key	pod selector	up	pass	
+key	pod selector	v	pass	
+key	pod selector	w	pass	
+key	pod selector	x	pass	
+key	pod selector	y	pass	
+key	pod selector	z	pass	
+key	pod selector	à	pass	
+key	pod selector	ç	pass	
+key	pod selector	è	pass	
+key	pod selector	é	pass	
+key	preview	!	pass	
+key	preview	"	pass	
+key	preview	&	pass	
+key	preview	'	pass	
+key	preview	(	pass	
+key	preview	-	pass	
+key	preview	/	pass	
+key	preview	0	pass	
+key	preview	1	pass	
+key	preview	2	pass	
+key	preview	3	pass	
+key	preview	4	pass	
+key	preview	5	pass	
+key	preview	6	pass	
+key	preview	7	pass	
+key	preview	9	pass	
+key	preview	<	pass	
+key	preview	=	pass	
+key	preview	>	pass	
+key	preview	?	pass	
+key	preview	A	pass	
+key	preview	B	pass	
+key	preview	C	pass	
+key	preview	D	pass	
+key	preview	E	pass	
+key	preview	F	pass	
+key	preview	G	pass	
+key	preview	H	pass	
+key	preview	I	pass	
+key	preview	J	pass	
+key	preview	K	pass	
+key	preview	L	pass	
+key	preview	M	pass	
+key	preview	N	pass	
+key	preview	O	pass	
+key	preview	P	pass	
+key	preview	R	pass	
+key	preview	S	pass	
+key	preview	T	pass	
+key	preview	V	pass	
+key	preview	W	pass	
+key	preview	X	pass	
+key	preview	Y	pass	
+key	preview	[	pass	
+key	preview	]	pass	
+key	preview	a	pass	
+key	preview	b	pass	
+key	preview	c	pass	
+key	preview	ctrl+a	pass	
+key	preview	ctrl+b	pass	
+key	preview	ctrl+d	pass	
+key	preview	ctrl+e	pass	
+key	preview	ctrl+f	pass	
+key	preview	ctrl+g	pass	
+key	preview	ctrl+k	pass	
+key	preview	ctrl+p	pass	
+key	preview	ctrl+r	pass	
+key	preview	ctrl+s	pass	
+key	preview	ctrl+t	pass	
+key	preview	ctrl+x	pass	
+key	preview	ctrl+y	pass	
+key	preview	d	pass	
+key	preview	down	pass	
+key	preview	e	pass	
+key	preview	end	pass	
+key	preview	enter	pass	
+key	preview	esc	pass	
+key	preview	f	pass	
+key	preview	f1	pass	
+key	preview	f2	pass	
+key	preview	g	pass	
+key	preview	h	pass	
+key	preview	home	pass	
+key	preview	i	pass	
+key	preview	j	pass	
+key	preview	k	pass	
+key	preview	l	pass	
+key	preview	left	pass	
+key	preview	m	pass	
+key	preview	n	pass	
+key	preview	o	pass	
+key	preview	p	pass	
+key	preview	pgdown	pass	
+key	preview	pgup	pass	
+key	preview	r	pass	
+key	preview	right	pass	
+key	preview	s	pass	
+key	preview	shift+tab	pass	
+key	preview	space	pass	
+key	preview	t	pass	
+key	preview	tab	pass	
+key	preview	u	pass	
+key	preview	up	pass	
+key	preview	v	pass	
+key	preview	w	pass	
+key	preview	x	pass	
+key	preview	y	pass	
+key	preview	z	pass	
+key	preview	à	pass	
+key	preview	ç	pass	
+key	preview	è	pass	
+key	preview	é	pass	
+key	range picker	!	pass	
+key	range picker	"	pass	
+key	range picker	&	pass	
+key	range picker	'	pass	
+key	range picker	(	pass	
+key	range picker	-	pass	
+key	range picker	/	pass	
+key	range picker	0	pass	
+key	range picker	1	pass	
+key	range picker	2	pass	
+key	range picker	3	pass	
+key	range picker	4	pass	
+key	range picker	5	pass	
+key	range picker	6	pass	
+key	range picker	7	pass	
+key	range picker	9	pass	
+key	range picker	<	pass	
+key	range picker	=	pass	
+key	range picker	>	pass	
+key	range picker	?	pass	
+key	range picker	A	pass	
+key	range picker	B	pass	
+key	range picker	C	pass	
+key	range picker	D	pass	
+key	range picker	E	pass	
+key	range picker	F	pass	
+key	range picker	G	pass	
+key	range picker	H	pass	
+key	range picker	I	pass	
+key	range picker	J	pass	
+key	range picker	K	pass	
+key	range picker	L	pass	
+key	range picker	M	pass	
+key	range picker	N	pass	
+key	range picker	O	pass	
+key	range picker	P	pass	
+key	range picker	R	pass	
+key	range picker	S	pass	
+key	range picker	T	pass	
+key	range picker	V	pass	
+key	range picker	W	pass	
+key	range picker	X	pass	
+key	range picker	Y	pass	
+key	range picker	[	pass	
+key	range picker	]	pass	
+key	range picker	a	pass	
+key	range picker	b	pass	
+key	range picker	c	pass	
+key	range picker	ctrl+a	pass	
+key	range picker	ctrl+b	pass	
+key	range picker	ctrl+d	pass	
+key	range picker	ctrl+e	pass	
+key	range picker	ctrl+f	pass	
+key	range picker	ctrl+g	pass	
+key	range picker	ctrl+k	pass	
+key	range picker	ctrl+p	pass	
+key	range picker	ctrl+r	pass	
+key	range picker	ctrl+s	pass	
+key	range picker	ctrl+t	pass	
+key	range picker	ctrl+x	pass	
+key	range picker	ctrl+y	pass	
+key	range picker	d	pass	
+key	range picker	down	pass	
+key	range picker	e	pass	
+key	range picker	end	pass	
+key	range picker	enter	pass	
+key	range picker	esc	pass	
+key	range picker	f	pass	
+key	range picker	f1	pass	
+key	range picker	f2	pass	
+key	range picker	g	pass	
+key	range picker	h	pass	
+key	range picker	home	pass	
+key	range picker	i	pass	
+key	range picker	j	pass	
+key	range picker	k	pass	
+key	range picker	l	pass	
+key	range picker	left	pass	
+key	range picker	m	pass	
+key	range picker	n	pass	
+key	range picker	o	pass	
+key	range picker	p	pass	
+key	range picker	pgdown	pass	
+key	range picker	pgup	pass	
+key	range picker	r	pass	
+key	range picker	right	pass	
+key	range picker	s	pass	
+key	range picker	shift+tab	pass	
+key	range picker	space	pass	
+key	range picker	t	pass	
+key	range picker	tab	pass	
+key	range picker	u	pass	
+key	range picker	up	pass	
+key	range picker	v	pass	
+key	range picker	w	pass	
+key	range picker	x	pass	
+key	range picker	y	pass	
+key	range picker	z	pass	
+key	range picker	à	pass	
+key	range picker	ç	pass	
+key	range picker	è	pass	
+key	range picker	é	pass	
+key	services	!	pass	
+key	services	"	pass	
+key	services	&	pass	
+key	services	'	pass	
+key	services	(	pass	
+key	services	-	pass	
+key	services	/	pass	
+key	services	0	pass	
+key	services	1	pass	
+key	services	2	pass	
+key	services	3	pass	
+key	services	4	pass	
+key	services	5	pass	
+key	services	6	pass	
+key	services	7	pass	
+key	services	9	pass	
+key	services	<	pass	
+key	services	=	pass	
+key	services	>	pass	
+key	services	?	pass	
+key	services	A	pass	
+key	services	B	pass	
+key	services	C	pass	
+key	services	D	pass	
+key	services	E	pass	
+key	services	F	pass	
+key	services	G	pass	
+key	services	H	pass	
+key	services	I	pass	
+key	services	J	pass	
+key	services	K	pass	
+key	services	L	pass	
+key	services	M	pass	
+key	services	N	pass	
+key	services	O	pass	
+key	services	P	pass	
+key	services	R	pass	
+key	services	S	pass	
+key	services	T	pass	
+key	services	V	pass	
+key	services	W	pass	
+key	services	X	pass	
+key	services	Y	pass	
+key	services	[	pass	
+key	services	]	pass	
+key	services	a	pass	
+key	services	b	pass	
+key	services	c	pass	
+key	services	ctrl+a	pass	
+key	services	ctrl+b	pass	
+key	services	ctrl+d	pass	
+key	services	ctrl+e	pass	
+key	services	ctrl+f	pass	
+key	services	ctrl+g	pass	
+key	services	ctrl+k	pass	
+key	services	ctrl+p	pass	
+key	services	ctrl+r	pass	
+key	services	ctrl+s	pass	
+key	services	ctrl+t	pass	
+key	services	ctrl+x	pass	
+key	services	ctrl+y	pass	
+key	services	d	pass	
+key	services	down	pass	
+key	services	e	pass	
+key	services	end	pass	
+key	services	enter	pass	
+key	services	esc	pass	
+key	services	f	pass	
+key	services	f1	pass	
+key	services	f2	pass	
+key	services	g	pass	
+key	services	h	pass	
+key	services	home	pass	
+key	services	i	pass	
+key	services	j	pass	
+key	services	k	pass	
+key	services	l	pass	
+key	services	left	pass	
+key	services	m	pass	
+key	services	n	pass	
+key	services	o	pass	
+key	services	p	pass	
+key	services	pgdown	pass	
+key	services	pgup	pass	
+key	services	r	pass	
+key	services	right	pass	
+key	services	s	pass	
+key	services	shift+tab	pass	
+key	services	space	pass	
+key	services	t	pass	
+key	services	tab	pass	
+key	services	u	pass	
+key	services	up	pass	
+key	services	v	pass	
+key	services	w	pass	
+key	services	x	pass	
+key	services	y	pass	
+key	services	z	pass	
+key	services	à	pass	
+key	services	ç	pass	
+key	services	è	pass	
+key	services	é	pass	
+key	usage	!	pass	
+key	usage	"	pass	
+key	usage	&	pass	
+key	usage	'	pass	
+key	usage	(	pass	
+key	usage	-	pass	
+key	usage	/	pass	
+key	usage	0	pass	
+key	usage	1	pass	
+key	usage	2	pass	
+key	usage	3	pass	
+key	usage	4	pass	
+key	usage	5	pass	
+key	usage	6	pass	
+key	usage	7	pass	
+key	usage	9	pass	
+key	usage	<	pass	
+key	usage	=	pass	
+key	usage	>	pass	
+key	usage	?	pass	
+key	usage	A	pass	
+key	usage	B	pass	
+key	usage	C	pass	
+key	usage	D	pass	
+key	usage	E	pass	
+key	usage	F	pass	
+key	usage	G	pass	
+key	usage	H	pass	
+key	usage	I	pass	
+key	usage	J	pass	
+key	usage	K	pass	
+key	usage	L	pass	
+key	usage	M	pass	
+key	usage	N	pass	
+key	usage	O	pass	
+key	usage	P	pass	
+key	usage	R	pass	
+key	usage	S	pass	
+key	usage	T	pass	
+key	usage	V	pass	
+key	usage	W	pass	did not quit with esc x3 + ctrl+c
+key	usage	X	pass	
+key	usage	Y	pass	
+key	usage	[	pass	
+key	usage	]	pass	
+key	usage	a	pass	
+key	usage	b	pass	
+key	usage	c	pass	
+key	usage	ctrl+a	pass	
+key	usage	ctrl+b	pass	
+key	usage	ctrl+d	pass	
+key	usage	ctrl+e	pass	
+key	usage	ctrl+f	pass	
+key	usage	ctrl+g	pass	
+key	usage	ctrl+k	pass	
+key	usage	ctrl+p	pass	
+key	usage	ctrl+r	pass	
+key	usage	ctrl+s	pass	
+key	usage	ctrl+t	pass	
+key	usage	ctrl+x	pass	
+key	usage	ctrl+y	pass	
+key	usage	d	pass	
+key	usage	down	pass	
+key	usage	e	pass	
+key	usage	end	pass	
+key	usage	enter	pass	
+key	usage	esc	pass	
+key	usage	f	pass	
+key	usage	f1	pass	
+key	usage	f2	pass	
+key	usage	g	pass	
+key	usage	h	pass	
+key	usage	home	pass	
+key	usage	i	pass	
+key	usage	j	pass	
+key	usage	k	pass	
+key	usage	l	pass	
+key	usage	left	pass	
+key	usage	m	pass	
+key	usage	n	pass	
+key	usage	o	pass	
+key	usage	p	pass	
+key	usage	pgdown	pass	
+key	usage	pgup	pass	
+key	usage	r	pass	
+key	usage	right	pass	
+key	usage	s	pass	
+key	usage	shift+tab	pass	
+key	usage	space	pass	
+key	usage	t	pass	
+key	usage	tab	pass	
+key	usage	u	pass	
+key	usage	up	pass	
+key	usage	v	pass	
+key	usage	w	pass	
+key	usage	x	pass	
+key	usage	y	pass	
+key	usage	z	pass	
+key	usage	à	pass	
+key	usage	ç	pass	
+key	usage	è	pass	
+key	usage	é	pass	
+key	usage graphic	!	pass	
+key	usage graphic	"	pass	
+key	usage graphic	&	pass	
+key	usage graphic	'	pass	
+key	usage graphic	(	pass	
+key	usage graphic	-	pass	
+key	usage graphic	/	pass	
+key	usage graphic	0	pass	
+key	usage graphic	1	pass	
+key	usage graphic	2	pass	
+key	usage graphic	3	pass	
+key	usage graphic	4	pass	
+key	usage graphic	5	pass	
+key	usage graphic	6	pass	
+key	usage graphic	7	pass	
+key	usage graphic	9	pass	
+key	usage graphic	<	pass	
+key	usage graphic	=	pass	
+key	usage graphic	>	pass	
+key	usage graphic	?	pass	
+key	usage graphic	A	pass	
+key	usage graphic	B	pass	
+key	usage graphic	C	pass	
+key	usage graphic	D	pass	
+key	usage graphic	E	pass	
+key	usage graphic	F	pass	
+key	usage graphic	G	pass	
+key	usage graphic	H	pass	
+key	usage graphic	I	pass	
+key	usage graphic	J	pass	
+key	usage graphic	K	pass	
+key	usage graphic	L	pass	
+key	usage graphic	M	pass	
+key	usage graphic	N	pass	
+key	usage graphic	O	pass	
+key	usage graphic	P	pass	
+key	usage graphic	R	pass	
+key	usage graphic	S	pass	
+key	usage graphic	T	pass	
+key	usage graphic	V	pass	
+key	usage graphic	W	pass	
+key	usage graphic	X	pass	
+key	usage graphic	Y	pass	
+key	usage graphic	[	pass	
+key	usage graphic	]	pass	
+key	usage graphic	a	pass	
+key	usage graphic	b	pass	
+key	usage graphic	c	pass	
+key	usage graphic	ctrl+a	pass	
+key	usage graphic	ctrl+b	pass	
+key	usage graphic	ctrl+d	pass	
+key	usage graphic	ctrl+e	pass	
+key	usage graphic	ctrl+f	pass	
+key	usage graphic	ctrl+g	pass	
+key	usage graphic	ctrl+k	pass	
+key	usage graphic	ctrl+p	pass	
+key	usage graphic	ctrl+r	pass	
+key	usage graphic	ctrl+s	pass	
+key	usage graphic	ctrl+t	pass	
+key	usage graphic	ctrl+x	pass	
+key	usage graphic	ctrl+y	pass	
+key	usage graphic	d	pass	
+key	usage graphic	down	pass	
+key	usage graphic	e	pass	
+key	usage graphic	end	pass	
+key	usage graphic	enter	pass	
+key	usage graphic	esc	pass	
+key	usage graphic	f	pass	
+key	usage graphic	f1	pass	
+key	usage graphic	f2	pass	
+key	usage graphic	g	pass	
+key	usage graphic	h	pass	
+key	usage graphic	home	pass	
+key	usage graphic	i	pass	
+key	usage graphic	j	pass	
+key	usage graphic	k	pass	
+key	usage graphic	l	pass	
+key	usage graphic	left	pass	
+key	usage graphic	m	pass	
+key	usage graphic	n	pass	
+key	usage graphic	o	pass	
+key	usage graphic	p	pass	
+key	usage graphic	pgdown	pass	
+key	usage graphic	pgup	pass	
+key	usage graphic	r	pass	
+key	usage graphic	right	pass	
+key	usage graphic	s	pass	
+key	usage graphic	shift+tab	pass	
+key	usage graphic	space	pass	
+key	usage graphic	t	pass	
+key	usage graphic	tab	pass	
+key	usage graphic	u	pass	
+key	usage graphic	up	pass	
+key	usage graphic	v	pass	
+key	usage graphic	w	pass	
+key	usage graphic	x	pass	
+key	usage graphic	y	pass	
+key	usage graphic	z	pass	
+key	usage graphic	à	pass	
+key	usage graphic	ç	pass	
+key	usage graphic	è	pass	
+key	usage graphic	é	pass	
+key	window picker	!	pass	
+key	window picker	"	pass	
+key	window picker	&	pass	
+key	window picker	'	pass	
+key	window picker	(	pass	
+key	window picker	-	pass	
+key	window picker	/	pass	
+key	window picker	0	pass	
+key	window picker	1	pass	
+key	window picker	2	pass	
+key	window picker	3	pass	
+key	window picker	4	pass	
+key	window picker	5	pass	
+key	window picker	6	pass	
+key	window picker	7	pass	
+key	window picker	9	pass	
+key	window picker	<	pass	
+key	window picker	=	pass	
+key	window picker	>	pass	
+key	window picker	?	pass	
+key	window picker	A	pass	
+key	window picker	B	pass	
+key	window picker	C	pass	
+key	window picker	D	pass	
+key	window picker	E	pass	
+key	window picker	F	pass	
+key	window picker	G	pass	
+key	window picker	H	pass	
+key	window picker	I	pass	
+key	window picker	J	pass	
+key	window picker	K	pass	
+key	window picker	L	pass	
+key	window picker	M	pass	
+key	window picker	N	pass	
+key	window picker	O	pass	
+key	window picker	P	pass	
+key	window picker	R	pass	
+key	window picker	S	pass	
+key	window picker	T	pass	
+key	window picker	V	pass	
+key	window picker	W	pass	
+key	window picker	X	pass	
+key	window picker	Y	pass	
+key	window picker	[	pass	
+key	window picker	]	pass	
+key	window picker	a	pass	
+key	window picker	b	pass	
+key	window picker	c	pass	
+key	window picker	ctrl+a	pass	
+key	window picker	ctrl+b	pass	
+key	window picker	ctrl+d	pass	
+key	window picker	ctrl+e	pass	
+key	window picker	ctrl+f	pass	
+key	window picker	ctrl+g	pass	
+key	window picker	ctrl+k	pass	
+key	window picker	ctrl+p	pass	
+key	window picker	ctrl+r	pass	
+key	window picker	ctrl+s	pass	
+key	window picker	ctrl+t	pass	
+key	window picker	ctrl+x	pass	
+key	window picker	ctrl+y	pass	
+key	window picker	d	pass	
+key	window picker	down	pass	
+key	window picker	e	pass	
+key	window picker	end	pass	
+key	window picker	enter	pass	
+key	window picker	esc	pass	
+key	window picker	f	pass	
+key	window picker	f1	pass	
+key	window picker	f2	pass	
+key	window picker	g	pass	
+key	window picker	h	pass	
+key	window picker	home	pass	
+key	window picker	i	pass	
+key	window picker	j	pass	
+key	window picker	k	pass	
+key	window picker	l	pass	
+key	window picker	left	pass	
+key	window picker	m	pass	
+key	window picker	n	pass	
+key	window picker	o	pass	
+key	window picker	p	pass	
+key	window picker	pgdown	pass	
+key	window picker	pgup	pass	
+key	window picker	r	pass	
+key	window picker	right	pass	
+key	window picker	s	pass	
+key	window picker	shift+tab	pass	
+key	window picker	space	pass	
+key	window picker	t	pass	
+key	window picker	tab	pass	
+key	window picker	u	pass	
+key	window picker	up	pass	
+key	window picker	v	pass	
+key	window picker	w	pass	
+key	window picker	x	pass	
+key	window picker	y	pass	
+key	window picker	z	pass	
+key	window picker	à	pass	
+key	window picker	ç	pass	
+key	window picker	è	pass	
+key	window picker	é	pass	
+key	zoom	!	pass	
+key	zoom	"	pass	
+key	zoom	&	pass	
+key	zoom	'	pass	
+key	zoom	(	pass	
+key	zoom	-	pass	
+key	zoom	/	pass	
+key	zoom	0	pass	
+key	zoom	1	pass	
+key	zoom	2	pass	
+key	zoom	3	pass	
+key	zoom	4	pass	
+key	zoom	5	pass	
+key	zoom	6	pass	
+key	zoom	7	pass	
+key	zoom	9	pass	
+key	zoom	<	pass	
+key	zoom	=	pass	
+key	zoom	>	pass	
+key	zoom	?	pass	
+key	zoom	A	pass	
+key	zoom	B	pass	
+key	zoom	C	pass	
+key	zoom	D	pass	
+key	zoom	E	pass	
+key	zoom	F	pass	
+key	zoom	G	pass	
+key	zoom	H	pass	
+key	zoom	I	pass	
+key	zoom	J	pass	
+key	zoom	K	pass	
+key	zoom	L	pass	
+key	zoom	M	pass	
+key	zoom	N	pass	
+key	zoom	O	pass	
+key	zoom	P	pass	
+key	zoom	R	pass	
+key	zoom	S	pass	
+key	zoom	T	pass	
+key	zoom	V	pass	
+key	zoom	W	pass	
+key	zoom	X	pass	
+key	zoom	Y	pass	
+key	zoom	[	pass	
+key	zoom	]	pass	
+key	zoom	a	pass	
+key	zoom	b	pass	
+key	zoom	c	pass	
+key	zoom	ctrl+a	pass	
+key	zoom	ctrl+b	pass	
+key	zoom	ctrl+d	pass	
+key	zoom	ctrl+e	pass	
+key	zoom	ctrl+f	pass	
+key	zoom	ctrl+g	pass	
+key	zoom	ctrl+k	pass	
+key	zoom	ctrl+p	pass	
+key	zoom	ctrl+r	pass	
+key	zoom	ctrl+s	pass	
+key	zoom	ctrl+t	pass	
+key	zoom	ctrl+x	pass	
+key	zoom	ctrl+y	pass	
+key	zoom	d	pass	
+key	zoom	down	pass	
+key	zoom	e	pass	
+key	zoom	end	pass	
+key	zoom	enter	pass	
+key	zoom	esc	pass	
+key	zoom	f	pass	
+key	zoom	f1	pass	
+key	zoom	f2	pass	
+key	zoom	g	pass	
+key	zoom	h	pass	
+key	zoom	home	pass	
+key	zoom	i	pass	
+key	zoom	j	pass	
+key	zoom	k	pass	
+key	zoom	l	pass	
+key	zoom	left	pass	
+key	zoom	m	pass	
+key	zoom	n	pass	
+key	zoom	o	pass	
+key	zoom	p	pass	
+key	zoom	pgdown	pass	
+key	zoom	pgup	pass	
+key	zoom	r	pass	
+key	zoom	right	pass	
+key	zoom	s	pass	
+key	zoom	shift+tab	pass	
+key	zoom	space	pass	
+key	zoom	t	pass	
+key	zoom	tab	pass	
+key	zoom	u	pass	
+key	zoom	up	pass	
+key	zoom	v	pass	
+key	zoom	w	pass	
+key	zoom	x	pass	
+key	zoom	y	pass	
+key	zoom	z	pass	
+key	zoom	à	pass	
+key	zoom	ç	pass	
+key	zoom	è	pass	
+key	zoom	é	pass	
+matrix	theme=accessible size=120x30		pass	
+matrix	theme=accessible size=220x50		pass	
+matrix	theme=accessible size=40x10		pass	
+matrix	theme=accessible size=80x24		pass	
+matrix	theme=auto size=120x30		pass	
+matrix	theme=auto size=220x50		pass	
+matrix	theme=auto size=40x10		pass	
+matrix	theme=auto size=80x24		pass	
+matrix	theme=classic size=120x30		pass	
+matrix	theme=classic size=220x50		pass	
+matrix	theme=classic size=40x10		pass	
+matrix	theme=classic size=80x24		pass	
+matrix	theme=dark size=120x30		pass	
+matrix	theme=dark size=220x50		pass	
+matrix	theme=dark size=40x10		pass	
+matrix	theme=dark size=80x24		pass	
+matrix	theme=light size=120x30		pass	
+matrix	theme=light size=220x50		pass	
+matrix	theme=light size=40x10		pass	
+matrix	theme=light size=80x24		pass	
+matrix	theme=none size=120x30		pass	
+matrix	theme=none size=220x50		pass	
+matrix	theme=none size=40x10		pass	
+matrix	theme=none size=80x24		pass	
+quit	services	ctrl+c	pass	
+quit	services	q	pass	

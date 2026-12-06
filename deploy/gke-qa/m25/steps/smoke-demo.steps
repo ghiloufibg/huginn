@@ -1,0 +1,11 @@
+# Smoke test of the PTY driver itself, on the built-in demo (no cluster).
+wait REC 15
+key down down
+burst up down up
+mouse wheel-down 10 5
+mouse click 10 5
+paste hello\nworld
+raw ff fe 41
+key esc
+key ctrl+c
+quit 5
