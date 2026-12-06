@@ -26,19 +26,22 @@ func NewLogBuffer(capacity int) *LogBuffer {
 func (b *LogBuffer) Append(e LogEntry) uint64 {
 	e.Seq = b.nextSeq
 	b.nextSeq++
-	if b.n < b.limit { // not full: start is 0 and buf holds the n entries
-		if len(b.buf) == cap(b.buf) {
-			grown := make([]LogEntry, len(b.buf), min(max(2*cap(b.buf), 256), b.limit))
-			copy(grown, b.buf)
-			b.buf = grown
+	if b.n == b.limit { // full, the steady state of a live view: a ring
+		b.buf[b.start] = e
+		if b.start++; b.start == b.limit {
+			b.start = 0
 		}
-		b.buf = append(b.buf, e)
-		b.n++
+		b.dropped++
 		return e.Seq
 	}
-	b.buf[b.start] = e
-	b.start = (b.start + 1) % len(b.buf)
-	b.dropped++
+	// Not full: start is 0 and buf holds the n entries.
+	if len(b.buf) == cap(b.buf) {
+		grown := make([]LogEntry, len(b.buf), min(max(2*cap(b.buf), 256), b.limit))
+		copy(grown, b.buf)
+		b.buf = grown
+	}
+	b.buf = append(b.buf, e)
+	b.n++
 	return e.Seq
 }
 

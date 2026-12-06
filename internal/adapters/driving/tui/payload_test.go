@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -239,6 +240,20 @@ func FuzzPayloads(f *testing.F) {
 			if squeeze(pretty) != squeeze(p.text) {
 				t.Fatalf("%s changed more than whitespace:\n in  %q\n out %q", p.kind, p.text, pretty)
 			}
+		}
+	})
+}
+
+// FuzzFindSQLMatchesTheRegex: the start of a statement that skips most messages before
+// the regex finds exactly what the regex alone finds.
+func FuzzFindSQLMatchesTheRegex(f *testing.F) {
+	for _, s := range []string{"select a from t", "reselect x from y", "ſelect a from t", "x ſ y select a from t", "WITH r AS (", "upDATE t SET a=1", "nothing here", "_select a from b", "1select a from b"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, msg string) {
+		want, got := sqlStart.FindStringIndex(msg), sqlStartIndex(msg)
+		if !slices.Equal(want, got) {
+			t.Fatalf("%q: regex %v, sqlStartIndex %v", msg, want, got)
 		}
 	})
 }

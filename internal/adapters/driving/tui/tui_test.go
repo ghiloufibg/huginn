@@ -70,12 +70,16 @@ var (
 	osc52Sent []string
 	osc52Mu   sync.Mutex // the key sweep runs screens in parallel
 	fakesMu   sync.Mutex
-	// runWait is how long run waits for a command before abandoning it as
-	// blocking; the key sweep, which needs no result, waits less.
-	runWait = 20 * time.Millisecond
 )
 
-func run(m *Model, cmd tea.Cmd) {
+// runWait is how long run waits for a command before abandoning it as
+// blocking. The key sweep, which checks frames and not results, passes a
+// shorter one to runWithin for the keys it sweeps, never for the setup.
+const runWait = 20 * time.Millisecond
+
+func run(m *Model, cmd tea.Cmd) { runWithin(m, cmd, runWait) }
+
+func runWithin(m *Model, cmd tea.Cmd, wait time.Duration) {
 	if cmd == nil {
 		return
 	}
@@ -84,7 +88,7 @@ func run(m *Model, cmd tea.Cmd) {
 	var msg tea.Msg
 	select {
 	case msg = <-done:
-	case <-time.After(runWait):
+	case <-time.After(wait):
 		return
 	}
 	switch msg := msg.(type) {
@@ -96,14 +100,14 @@ func run(m *Model, cmd tea.Cmd) {
 		}
 	case corrPlannedMsg, corrStartedMsg:
 		_, next := m.Update(msg) // the plan starts the search, which starts the wait for batches
-		run(m, next)
+		runWithin(m, next, wait)
 	case eventsMsg, releasesMsg, kafkaReposMsg, kafkaOpenedMsg:
 		m.Update(msg)
 	case kafkaStartedMsg:
 		m.Update(kafkaStartedMsg{screen: msg.screen, gen: msg.gen, err: msg.err}) // tests feed batches
 	case tea.BatchMsg:
 		for _, c := range msg {
-			run(m, c)
+			runWithin(m, c, wait)
 		}
 	case clipboardDoneMsg, saveDoneMsg:
 		m.Update(msg)

@@ -166,11 +166,80 @@ var (
 	sqlClause = regexp.MustCompile(`(?i)\b(?:where|join|group\s+by|order\s+by|having|limit|values|set|returning|union|on\s+conflict)\b`)
 )
 
+// sqlWordAt is where the first word a statement starts with (select,
+// insert, update, delete, with) is, in any case, at a word boundary; -1
+// without one. No match of sqlStart starts before it: the regex runs from
+// there, and not at all on most messages (it is most of the search's cost).
+func sqlWordAt(msg string) int {
+	for i := 0; i+4 <= len(msg); i++ {
+		c := msg[i] | 0x20
+		if c != 's' && c != 'i' && c != 'u' && c != 'd' && c != 'w' {
+			continue
+		}
+		if i > 0 && isASCIIWord(msg[i-1]) {
+			continue
+		}
+		for _, w := range [...]string{"select", "insert", "update", "delete", "with"} {
+			if len(msg)-i >= len(w) && asciiFoldEqual(msg[i:i+len(w)], w) {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+// isASCIIWord is a word character for the \b of Go's regexp: an ASCII letter, digit or _.
+func isASCIIWord(c byte) bool {
+	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+func firstNonASCII(s string) int {
+	for i := range len(s) {
+		if s[i] >= 0x80 {
+			return i
+		}
+	}
+	return -1
+}
+
+// asciiFoldEqual compares s with the lower-case ASCII word w, ignoring case.
+func asciiFoldEqual(s, w string) bool {
+	for i := range len(w) {
+		c := s[i]
+		if c >= 'A' && c <= 'Z' {
+			c += 'a' - 'A'
+		}
+		if c != w[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// sqlStartIndex is sqlStart.FindStringIndex(msg), the regex run from the
+// first word it can match at.
+func sqlStartIndex(msg string) []int {
+	from := sqlWordAt(msg)
+	// (?i) folds some non-ASCII letters to ASCII ones (ſ to s, K to k): with
+	// one before the word found, or without a word, the regex reads it all.
+	if na := firstNonASCII(msg); na >= 0 && (from < 0 || na < from) {
+		from = 0
+	}
+	if from < 0 {
+		return nil
+	}
+	loc := sqlStart.FindStringIndex(msg[from:])
+	if loc == nil {
+		return nil
+	}
+	return []int{loc[0] + from, loc[1] + from}
+}
+
 // findSQL returns the bounds of the SQL statement of msg, or -1. The
 // statement ends at a ';', at the bracket or quote closing the one it
 // started in ("statement [select …]"), or at the end of the message.
 func findSQL(msg string) (int, int) {
-	loc := sqlStart.FindStringIndex(msg)
+	loc := sqlStartIndex(msg)
 	if loc == nil {
 		return -1, -1
 	}

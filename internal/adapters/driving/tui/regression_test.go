@@ -60,7 +60,8 @@ func checkFrame(t *testing.T, m *Model, w, h int, what string) {
 }
 
 // pressSafely presses a key and turns a panic into a test failure naming
-// the key and what led to it.
+// the key and what led to it. Its command is abandoned after sweepWait
+// when it blocks: the sweeps check frames, not results.
 func pressSafely(t *testing.T, m *Model, key, what string) {
 	t.Helper()
 	defer func() {
@@ -68,8 +69,10 @@ func pressSafely(t *testing.T, m *Model, key, what string) {
 			t.Fatalf("%s: key %q panicked: %v", what, key, r)
 		}
 	}()
-	press(m, key)
+	runWithin(m, m.handleKey(keyMsg(key)), sweepWait)
 }
+
+const sweepWait = 2 * time.Millisecond
 
 // TestEveryKeyOnEveryScreen presses each key of the keymap, then esc, on
 // a fresh copy of every screen of the layout table, and draws the frame
@@ -79,11 +82,8 @@ func TestEveryKeyOnEveryScreen(t *testing.T) {
 		t.Skip("long: every key on every screen")
 	}
 	keys := allKeys()
-	// Commands are abandoned sooner: the sweep checks frames, not results.
-	// The screens run in parallel; the wait is restored once all are done.
-	wait := runWait
-	runWait = 2 * time.Millisecond
-	t.Cleanup(func() { runWait = wait })
+	// The screens run in parallel; the swept keys' commands are abandoned
+	// sooner (pressSafely), the setup's are not.
 	for _, s := range layoutScreens {
 		t.Run(s.name, func(t *testing.T) {
 			t.Parallel()
@@ -164,9 +164,6 @@ func TestRandomWalks(t *testing.T) {
 	if testing.Short() {
 		n = 100
 	}
-	wait := runWait
-	runWait = 2 * time.Millisecond // frames are checked, not command results
-	t.Cleanup(func() { runWait = wait })
 	starts := map[string]func(t *testing.T) *Model{
 		"services":     services(1, "rec"),
 		"logs":         onLogs(liveBatch(0)),

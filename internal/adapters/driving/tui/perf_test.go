@@ -145,18 +145,16 @@ func BenchmarkRequestTreeFrame(b *testing.B) {
 	}
 }
 
-// BenchmarkRequestTreeLive is a frame of the tree while lines arrive: each
-// batch of a live stream (330 lines, 30 times a second at 10 000 lines/s)
-// changes the buffer, and the tree is read again.
-func BenchmarkRequestTreeLive(b *testing.B) {
-	m, l := requestLogs(b)
-	var batch ports.LogBatch
-	for i := range 330 {
-		batch.Entries = append(batch.Entries, logEntry(i, podB, domain.LevelInfo, "i.g.p.PaymentController", "live line"))
-	}
+// BenchmarkRequestTreeRebuild is a frame of the tree read again from the
+// 50 000 lines of the buffer: what each batch of a live stream costs while
+// the tree is open (the buffer changed: the trace's lines are looked for
+// again). Lines are not appended here: they would evict the trace.
+func BenchmarkRequestTreeRebuild(b *testing.B) {
+	m, _ := requestLogs(b)
+	s := m.top().(*requestScreen)
 	b.ReportAllocs()
 	for b.Loop() {
-		l.apply(batch, t0)
+		s.cacheKey = [3]uint64{}
 		_ = m.View()
 	}
 }
@@ -194,17 +192,14 @@ func TestFramesStayFast(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds buffers of 50 000 lines")
 	}
-	tree, l := requestLogs(t)
-	var batch ports.LogBatch
-	for i := range 330 {
-		batch.Entries = append(batch.Entries, logEntry(i, podB, domain.LevelInfo, "x", "live"))
-	}
+	tree, _ := requestLogs(t)
+	s := tree.top().(*requestScreen)
 	payloads, _ := payloadLogs(t, 50000)
 	for _, tc := range []struct {
 		name  string
 		frame func()
 	}{
-		{"request tree while lines arrive", func() { l.apply(batch, t0); _ = tree.View() }},
+		{"request tree read again from 50 000 lines", func() { s.cacheKey = [3]uint64{}; _ = tree.View() }},
 		{"logs with payloads", func() { _ = payloads.View() }},
 	} {
 		const n = 30
