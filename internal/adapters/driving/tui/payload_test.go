@@ -203,3 +203,42 @@ func TestPayloadsOnlyChangeWhitespace(t *testing.T) {
 		t.Errorf("a line comment is kept as written:\n%s", got)
 	}
 }
+
+// FuzzPayloads finds and lays out the payloads of any message: no panic, a
+// payload taken from the message (or the JSON a string of it holds), and a
+// layout that changes only whitespace (the guarantee of D-089).
+func FuzzPayloads(f *testing.F) {
+	for _, s := range []string{
+		`request body {"a":[1,{"b":"x"}],"c":null}`,
+		`select a.id from t a where a.x in (?, 'it''s') -- c`,
+		`/* c */ insert into t (a) values (?) on conflict (a) do nothing`,
+		`sent "{\"k\":\"v\\\"q\"}"`, `with r as (select 1) select * from r`,
+		`[x] {y} select`, `select from where`, "{\"a\":\"\x1b[31m\"}", `{"a":1e999}`, `{"a":"\ud800"}`,
+	} {
+		f.Add(s)
+	}
+	squeeze := func(s string) string {
+		return strings.Map(func(r rune) rune {
+			if r == ' ' || r == '\t' || r == '\n' || r == '\r' {
+				return -1
+			}
+			return r
+		}, s)
+	}
+	inks := payloadInks{key: ink{"\x1b[1m", "\x1b[m"}, kw: ink{"\x1b[2m", "\x1b[m"}}
+	f.Fuzz(func(t *testing.T, msg string) {
+		for _, p := range findPayloads(msg) {
+			if p.kind == payloadSQL && !strings.Contains(msg, p.text) {
+				t.Fatalf("SQL %q is not in the message %q", p.text, msg)
+			}
+			lines := p.prettyLines(inks)
+			if len(lines) == 0 {
+				t.Fatalf("no line for %s %q", p.kind, p.text)
+			}
+			pretty := stripEscapes(strings.Join(lines, "\n"))
+			if squeeze(pretty) != squeeze(p.text) {
+				t.Fatalf("%s changed more than whitespace:\n in  %q\n out %q", p.kind, p.text, pretty)
+			}
+		}
+	})
+}

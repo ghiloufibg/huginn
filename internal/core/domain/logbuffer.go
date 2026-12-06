@@ -3,11 +3,14 @@ package domain
 import "slices"
 
 // LogBuffer is a bounded ring buffer of log entries. When full, appending
-// evicts the oldest entry and counts it as dropped. Every entry receives a
+// evicts the oldest entry and counts it as dropped. Its memory grows with
+// the entries held, up to its capacity: a screen of 200 lines does not
+// hold room for 50 000 (an entry is about 300 bytes). Every entry receives a
 // sequence number, contiguous across the buffer's life, so a view can keep
 // pointing at an entry (by Seq) while older ones are evicted.
 type LogBuffer struct {
-	buf     []LogEntry
+	buf     []LogEntry // grows to limit; a ring once full
+	limit   int
 	start   int // index of the oldest entry in buf
 	n       int
 	nextSeq uint64
@@ -16,15 +19,20 @@ type LogBuffer struct {
 
 // NewLogBuffer returns a buffer holding at most capacity entries.
 func NewLogBuffer(capacity int) *LogBuffer {
-	return &LogBuffer{buf: make([]LogEntry, max(capacity, 1)), nextSeq: 1}
+	return &LogBuffer{limit: max(capacity, 1), nextSeq: 1}
 }
 
 // Append stores e with the next sequence number and returns that number.
 func (b *LogBuffer) Append(e LogEntry) uint64 {
 	e.Seq = b.nextSeq
 	b.nextSeq++
-	if b.n < len(b.buf) {
-		b.buf[(b.start+b.n)%len(b.buf)] = e
+	if b.n < b.limit { // not full: start is 0 and buf holds the n entries
+		if len(b.buf) == cap(b.buf) {
+			grown := make([]LogEntry, len(b.buf), min(max(2*cap(b.buf), 256), b.limit))
+			copy(grown, b.buf)
+			b.buf = grown
+		}
+		b.buf = append(b.buf, e)
 		b.n++
 		return e.Seq
 	}
@@ -38,7 +46,7 @@ func (b *LogBuffer) Append(e LogEntry) uint64 {
 func (b *LogBuffer) Len() int { return b.n }
 
 // Cap is the maximum number of entries held.
-func (b *LogBuffer) Cap() int { return len(b.buf) }
+func (b *LogBuffer) Cap() int { return b.limit }
 
 // Dropped is the number of entries evicted since creation or Reset.
 func (b *LogBuffer) Dropped() uint64 { return b.dropped }
@@ -60,9 +68,11 @@ func (b *LogBuffer) Index(seq uint64) (int, bool) {
 	return int(seq - first), true
 }
 
-// Reset empties the buffer; sequence numbers keep increasing.
+// Reset empties the buffer; sequence numbers keep increasing. The memory
+// is kept for the entries that follow (a new window of the same view).
 func (b *LogBuffer) Reset() {
 	clear(b.buf)
+	b.buf = b.buf[:0]
 	b.start, b.n, b.dropped = 0, 0, 0
 }
 

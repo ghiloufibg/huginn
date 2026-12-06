@@ -10,7 +10,7 @@ import (
 )
 
 // bigLogs opens the logs screen with n entries from three pods.
-func bigLogs(b *testing.B, n int) (*Model, *logsScreen) {
+func bigLogs(b testing.TB, n int) (*Model, *logsScreen) {
 	b.Helper()
 	m, l := openLogs(b)
 	pods := []string{podA, podB, podC}

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -47,10 +48,13 @@ func newTestModel(t testing.TB, env int, repo string) (*Model, *fakeCatalog) {
 		t.Fatal(err)
 	}
 	fc := &fakeCatalog{}
-	sessions, events = &fakeSessions{}, &fakeEvents{}
+	ss, ev := &fakeSessions{}, &fakeEvents{}
+	fakesMu.Lock() // the key sweep opens models in parallel; the tests that read these do not
+	sessions, events = ss, ev
+	fakesMu.Unlock()
 	m := NewModel(Options{
 		Env: envs[env], Envs: envs, Theme: theme, Keys: keys, Source: "demo", Catalog: fc, Repo: repo,
-		Sessions: sessions, Events: events, Layout: compactRenderer{}, Columns: testColumns,
+		Sessions: ss, Events: ev, Layout: compactRenderer{}, Columns: testColumns,
 		Now:    func() time.Time { return t0 },
 		Filter: domain.ContainerFilter{Deny: []string{"istio-proxy", "istio-init", "vault-agent"}},
 	})
@@ -62,7 +66,14 @@ func newTestModel(t testing.TB, env int, repo string) (*Model, *fakeCatalog) {
 // that block (snapshot and batch waits, timers) are abandoned: tests send
 // snapshots, batches and ticks themselves.
 // osc52Sent records the OSC 52 copies the commands asked for.
-var osc52Sent []string
+var (
+	osc52Sent []string
+	osc52Mu   sync.Mutex // the key sweep runs screens in parallel
+	fakesMu   sync.Mutex
+	// runWait is how long run waits for a command before abandoning it as
+	// blocking; the key sweep, which needs no result, waits less.
+	runWait = 20 * time.Millisecond
+)
 
 func run(m *Model, cmd tea.Cmd) {
 	if cmd == nil {
@@ -73,7 +84,7 @@ func run(m *Model, cmd tea.Cmd) {
 	var msg tea.Msg
 	select {
 	case msg = <-done:
-	case <-time.After(20 * time.Millisecond):
+	case <-time.After(runWait):
 		return
 	}
 	switch msg := msg.(type) {
@@ -98,7 +109,9 @@ func run(m *Model, cmd tea.Cmd) {
 		m.Update(msg)
 	default:
 		if strings.Contains(fmt.Sprintf("%T", msg), "setClipboard") {
+			osc52Mu.Lock()
 			osc52Sent = append(osc52Sent, fmt.Sprint(msg))
+			osc52Mu.Unlock()
 		}
 	}
 }
@@ -113,28 +126,32 @@ func press(m *Model, keys ...string) {
 	}
 }
 
+// namedKeys are the keys a binding names by word.
+var namedKeys = map[string]rune{
+	"enter": tea.KeyEnter, "esc": tea.KeyEscape, "backspace": tea.KeyBackspace, "tab": tea.KeyTab,
+	"up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight,
+	"pgup": tea.KeyPgUp, "pgdown": tea.KeyPgDown, "home": tea.KeyHome, "end": tea.KeyEnd,
+	"f1": tea.KeyF1, "f2": tea.KeyF2, "delete": tea.KeyDelete,
+}
+
+// keyMsg is the key press whose String() is k: "j", "G", "enter", "pgup",
+// "ctrl+e", "shift+tab", "space". TestKeyMsgMatchesTheKeymap checks it for
+// every key of the default keymap.
 func keyMsg(k string) tea.KeyPressMsg {
-	switch k {
-	case "enter":
-		return tea.KeyPressMsg{Code: tea.KeyEnter}
-	case "esc":
-		return tea.KeyPressMsg{Code: tea.KeyEscape}
-	case "backspace":
-		return tea.KeyPressMsg{Code: tea.KeyBackspace}
-	case "down":
-		return tea.KeyPressMsg{Code: tea.KeyDown}
-	case "ctrl+e", "ctrl+r", "ctrl+x", "ctrl+a", "ctrl+f", "ctrl+l", "ctrl+u", "ctrl+t", "ctrl+s", "ctrl+y":
-		return tea.KeyPressMsg{Code: rune(k[5]), Mod: tea.ModCtrl}
-	case "tab":
-		return tea.KeyPressMsg{Code: tea.KeyTab}
-	case "shift+tab":
-		return tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}
-	case "f2":
-		return tea.KeyPressMsg{Code: tea.KeyF2}
-	case "space":
+	switch {
+	case k == "space":
 		return tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}
-	case "ctrl+c":
-		return tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}
+	case k == "shift+tab":
+		return tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift}
+	case strings.HasPrefix(k, "ctrl+"):
+		rest := strings.TrimPrefix(k, "ctrl+")
+		if code, ok := namedKeys[rest]; ok {
+			return tea.KeyPressMsg{Code: code, Mod: tea.ModCtrl}
+		}
+		return tea.KeyPressMsg{Code: []rune(rest)[0], Mod: tea.ModCtrl}
+	}
+	if code, ok := namedKeys[k]; ok {
+		return tea.KeyPressMsg{Code: code}
 	}
 	r := []rune(k)[0]
 	return tea.KeyPressMsg{Code: r, Text: k}

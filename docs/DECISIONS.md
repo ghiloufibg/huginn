@@ -876,3 +876,18 @@ Context: the owner asked for a request reconstruction like the traces of an APM,
 - **Left out:** traces across services (that is `ctrl+g`), spans written by a tracer (not in logs), and pairing by time windows.
 
 Status: accepted.
+
+## D-091 Non-regression, performance and resource guards; buffers grow with their lines
+
+Context: the owner asked for non-regression tests over every TUI feature, and for performance, resource and efficiency tests.
+
+- **Every key on every screen** (`TestEveryKeyOnEveryScreen`): each key of the default keymap, then `esc`, on a fresh copy of each of the 50 screens and states of the layout table (now with the trace view, the request tree, opened payloads, correlation, usage…), the frame checked wide and narrow: no panic, exactly the terminal's size. **Random walks** (`TestRandomWalks`): 600 random keys from five screens, live batches and resizes in between, fixed seeds (a failure names its seed and the keys that led to it). The test helper `keyMsg` now builds every key the keymap names (`pgup`, `home`, `left`… used to arrive as their first letter), which `TestKeyMsgMatchesTheKeymap` checks.
+- **Fuzzing** of the newest parsing: payloads (`FuzzPayloads`: a payload comes from the message and its layout changes only whitespace), the request tree (`FuzzBuildRequestTree`: no line lost or repeated, pairs only on a shared rule, pod and key, a reply never paired with a later request), and decoding with exchange rules (`FuzzExchangeDecode`). Their failing inputs stay in `testdata/fuzz`, run by every `go test`.
+- **Performance guards** (`perf_test.go`): frames of the hottest screens with budgets a few times their measured allocations and time (`TestFramesStayCheap`, `TestFramesStayFast`), so that an algorithm that starts working per line of the buffer fails, not a slower machine. Benchmarks for the payload search and layout, the logs with payloads, the request tree (still and while lines arrive), decoding with exchange rules, and building a tree.
+- **Found and fixed:**
+  - **A logs screen held room for its whole capacity** (`LogBuffer` allocated `buffer_lines` entries of about 300 bytes up front: 15 MB per screen at the default 50 000, also for a trace view or a correlation search, and cleared in full on every new window). It now grows with its lines, doubling up to its capacity, and is the same ring once full: opening a service's logs went from 15.3 MB to 0.2 MB. `TestLogBufferMatchesAModel` compares it with a plain slice; `TestLogsScreenMemoryFollowsItsLines` guards the memory.
+  - **The request tree ignored keys that came before the next frame** (`h G k enter` typed or pasted at once): its rows are now built when a key is handled, not only when drawn.
+  - **A payload lost the invalid UTF-8 bytes of its message** (`ansi.Strip` dropped them): escape sequences are removed alone, and every other byte is kept, as the line shows it (D-089's guarantee).
+- **Left out:** benchmark thresholds in CI (shared runners vary too much; the guards above use wide margins instead).
+
+Status: accepted.

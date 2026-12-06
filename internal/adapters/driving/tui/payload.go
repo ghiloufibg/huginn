@@ -54,8 +54,32 @@ const (
 
 // findPayloads returns the JSON documents and the SQL statement of msg, in
 // their order in the message.
+// stripEscapes removes the terminal escape sequences of s (colors a logger
+// wrote) and keeps every other byte, invalid UTF-8 included: a payload is
+// shown as logged.
+func stripEscapes(s string) string {
+	if strings.IndexByte(s, 0x1b) < 0 {
+		return s
+	}
+	s = safeText(s) // only color sequences are left
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		if s[i] == 0x1b && i+1 < len(s) && s[i+1] == '[' {
+			j := i + 2
+			for j < len(s) && s[j] != 'm' {
+				j++
+			}
+			i = j
+			continue
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}
+
 func findPayloads(msg string) []payload {
-	msg = ansi.Strip(msg)
+	msg = stripEscapes(msg)
 	if len(msg) > payloadMaxScan {
 		msg = msg[:payloadMaxScan]
 	}

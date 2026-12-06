@@ -2,7 +2,9 @@ package domain
 
 import (
 	"errors"
+	"fmt"
 	"regexp"
+	"slices"
 	"testing"
 	"time"
 )
@@ -189,5 +191,126 @@ func TestExchangeRuleValidate(t *testing.T) {
 		if err := r.Validate(); !errors.Is(err, ErrExchangeRule) {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+// FuzzBuildRequestTree builds trees of lines made from the fuzzer's bytes
+// (each line: a role, a rule, a pod, a key, a time, a duration) and checks
+// what the tree must never do: lose or repeat a line, pair lines that do
+// not share their rule, pod and key, or pair a reply with a later request.
+func FuzzBuildRequestTree(f *testing.F) {
+	f.Add([]byte{1, 0, 0, 1, 0, 0, 2, 0, 0, 1, 5, 12})
+	f.Add([]byte{2, 1, 1, 0, 3, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 2, 7})
+	f.Add([]byte{1, 0, 0, 2, 9, 0, 1, 0, 0, 2, 9, 0, 2, 0, 0, 2, 10, 3})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		var lines []*LogEntry
+		for i := 0; i+5 < len(data) && len(lines) < 200; i += 6 {
+			role, rule, pod, key, ms, dur := data[i]%3, data[i+1]%2, data[i+2]%2, data[i+3]%3, data[i+4], data[i+5]
+			e := &LogEntry{Seq: uint64(len(lines) + 1), Time: t0.Add(time.Duration(ms) * time.Millisecond), Pod: fmt.Sprint("p", pod)}
+			if role > 0 {
+				e.Exchange = &ExchangePart{
+					Rule: fmt.Sprint("r", rule), Role: ExchangeRole(role), Direction: ExchangeDirection(rule + 1),
+					Duration: fmt.Sprint(dur % 50),
+				}
+				if key > 0 {
+					e.Exchange.Key = fmt.Sprint("k", key)
+				}
+				if dur > 200 {
+					e.Exchange.Duration = "?" // not a duration: measured between lines
+				}
+			}
+			lines = append(lines, e)
+		}
+		tree := BuildRequestTree(lines)
+		seen := map[uint64]int{}
+		for _, e := range tree.Lines {
+			seen[e.Seq]++
+			if e.Exchange != nil {
+				t.Fatalf("line %d of an exchange listed as a line", e.Seq)
+			}
+		}
+		for _, x := range append(slices.Clone(tree.Inbound), tree.Outbound...) {
+			if x.Request == nil && x.Response == nil {
+				t.Fatal("an exchange without a line")
+			}
+			for _, e := range []*LogEntry{x.Request, x.Response} {
+				if e != nil {
+					seen[e.Seq]++
+					if e.Exchange.Rule != x.Rule || e.Exchange.Direction != x.Direction {
+						t.Fatalf("line %d of rule %s in an exchange of %s", e.Seq, e.Exchange.Rule, x.Rule)
+					}
+					if e.Time.Before(tree.Start) || e.Time.After(tree.End) {
+						t.Fatalf("line %d outside the tree's bounds", e.Seq)
+					}
+				}
+			}
+			if x.Request != nil && x.Response != nil {
+				q, r := x.Request.Exchange, x.Response.Exchange
+				if q.Key == "" || q.Key != r.Key || x.Request.Pod != x.Response.Pod || q.Role != ExchangeRequest || r.Role != ExchangeResponse {
+					t.Fatalf("paired %+v with %+v", q, r)
+				}
+				if x.Response.Time.Before(x.Request.Time) {
+					t.Fatal("a reply paired with a later request")
+				}
+			}
+			if x.Took < 0 || x.Start().Before(tree.Start) {
+				t.Fatalf("took %v, start %v before the tree's %v", x.Took, x.Start(), tree.Start)
+			}
+		}
+		for _, e := range lines {
+			if seen[e.Seq] != 1 {
+				t.Fatalf("line %d is in the tree %d times", e.Seq, seen[e.Seq])
+			}
+		}
+	})
+}
+
+func TestExchangeStatusClasses(t *testing.T) {
+	for _, tc := range []struct {
+		status           string
+		level            Level
+		failed, rejected bool
+	}{
+		{"200", LevelInfo, false, false},
+		{"404", LevelInfo, false, true},
+		{"504", LevelWarn, true, false},
+		{"200", LevelError, true, false}, // logged as an error
+		{"OK", LevelInfo, false, false},  // not a number: as logged
+		{"", LevelInfo, false, false},
+	} {
+		x := &Exchange{Status: tc.status, Response: &LogEntry{Level: tc.level, Time: t0}}
+		if x.Failed() != tc.failed || x.Rejected() != tc.rejected {
+			t.Errorf("%s at %v: failed %v rejected %v", tc.status, tc.level, x.Failed(), x.Rejected())
+		}
+		if !x.End().Equal(t0) {
+			t.Errorf("end %v", x.End())
+		}
+	}
+	if (&Exchange{Request: &LogEntry{}}).End() != (time.Time{}) {
+		t.Error("an exchange without reply has no end")
+	}
+	if Inbound.String() != "in" || Outbound.String() != "out" {
+		t.Error("direction names")
+	}
+}
+
+// BenchmarkBuildRequestTree builds the tree of a trace of 2 000 lines: a
+// request, 500 calls and their replies, 1 000 other lines.
+func BenchmarkBuildRequestTree(b *testing.B) {
+	r := correlationRules()
+	var lines []*LogEntry
+	lines = append(lines, line(r, 0, "a", map[string]string{"type": "request", "origin": "remote", "correlation": "in", "method": "POST", "uri": "/v1/x"}, ""))
+	for i := range 500 {
+		c := fmt.Sprint("c", i)
+		lines = append(lines,
+			line(r, 1+4*i, "a", map[string]string{"type": "request", "origin": "local", "correlation": c, "method": "GET", "uri": "http://y"}, ""),
+			line(r, 2+4*i, "a", nil, "working"),
+			line(r, 3+4*i, "a", map[string]string{"type": "response", "origin": "remote", "correlation": c, "status": "200", "duration": "2"}, ""),
+			line(r, 4+4*i, "a", nil, "done"))
+	}
+	lines = append(lines, line(r, 3000, "a", map[string]string{"type": "response", "origin": "local", "correlation": "in", "status": "201"}, ""))
+	b.ReportAllocs()
+	for b.Loop() {
+		BuildRequestTree(lines)
 	}
 }

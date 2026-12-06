@@ -2,6 +2,7 @@ package logformat
 
 import (
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/ghiloufibg/huginn/internal/core/domain"
@@ -43,5 +44,93 @@ func TestRegexDecoderRecognizesExchangesByThread(t *testing.T) {
 	e = d.Decode(domain.RawLine{Text: "[exec-1] <--- HTTP/1.1 200 (23ms)"})
 	if p := e.Exchange; p == nil || p.Role != domain.ExchangeResponse || p.Status != "200" || p.Duration != "23" {
 		t.Fatalf("reply %+v", p)
+	}
+}
+
+// FuzzExchangeDecode decodes any line with exchange rules: no panic, and a
+// line recognized as an exchange says which role and rule it is, and has a
+// key only when every pair_by value was found.
+func FuzzExchangeDecode(f *testing.F) {
+	for _, s := range []string{
+		`{"message":"m","http":{"type":"request","origin":"local","correlation":"c1","method":"GET","uri":"/x","body":{"a":[1]}}}`,
+		`{"message":"m","http":{"type":"response","origin":"remote","correlation":"c1","status":504,"duration":"1.5s"}}`,
+		`{"message":"m","http":{"type":"request","origin":"local"}}`,
+		`{"message":"m","http":"flat"}`, `{"http":{"type":["request"]}}`, `{`, "", "\x00",
+	} {
+		f.Add(s)
+	}
+	fields := domain.ExchangeFields{Method: "http.method", Target: "http.uri", Status: "http.status", Duration: "http.duration", Body: "http.body"}
+	rules := []domain.ExchangeRule{
+		{
+			Name: "in", Direction: domain.Inbound, Fields: fields, PairBy: []string{"http.correlation"},
+			Request:  domain.ExchangeMatcher{When: map[string]string{"http.type": "request", "http.origin": "remote"}},
+			Response: domain.ExchangeMatcher{When: map[string]string{"http.type": "response", "http.origin": "local"}},
+		},
+		{
+			Name: "out", Direction: domain.Outbound, Fields: fields, PairBy: []string{"http.correlation", "thread"},
+			Request:  domain.ExchangeMatcher{When: map[string]string{"http.type": "req*"}, Pattern: regexp.MustCompile(`(?P<method>[A-Z]+) (?P<target>\S+)`)},
+			Response: domain.ExchangeMatcher{When: map[string]string{"http.type": "res*"}},
+		},
+	}
+	d := NewJSON(Profile{Name: "app", Message: []string{"message"}, Thread: []string{"thread"}, Hidden: []string{"http.*"}, Exchanges: rules})
+	f.Fuzz(func(t *testing.T, line string) {
+		e := d.Decode(domain.RawLine{Text: line})
+		p := e.Exchange
+		if p == nil {
+			return
+		}
+		if (p.Role != domain.ExchangeRequest && p.Role != domain.ExchangeResponse) || (p.Rule != "in" && p.Rule != "out") {
+			t.Fatalf("part %+v of %q", p, line)
+		}
+		if want := map[string]int{"in": 1, "out": 2}[p.Rule]; p.Key != "" && len(strings.Split(p.Key, "\x00")) != want {
+			t.Fatalf("key %q of rule %s from %q", p.Key, p.Rule, line)
+		}
+	})
+}
+
+// exchangeProfile is the logstash profile with the rules of
+// examples/config's formats.
+func exchangeProfile() Profile {
+	p := logstash
+	fields := domain.ExchangeFields{Method: "http.method", Target: "http.uri", Status: "http.status", Duration: "http.duration", Body: "http.body"}
+	p.Hidden = append(append([]string{}, p.Hidden...), "http.*")
+	p.Exchanges = []domain.ExchangeRule{
+		{
+			Name: "in", Direction: domain.Inbound, Fields: fields, PairBy: []string{"http.correlation"},
+			Request:  domain.ExchangeMatcher{When: map[string]string{"http.type": "request", "http.origin": "remote"}},
+			Response: domain.ExchangeMatcher{When: map[string]string{"http.type": "response", "http.origin": "local"}},
+		},
+		{
+			Name: "out", Direction: domain.Outbound, Fields: fields, PairBy: []string{"http.correlation"},
+			Request:  domain.ExchangeMatcher{When: map[string]string{"http.type": "request", "http.origin": "local"}},
+			Response: domain.ExchangeMatcher{When: map[string]string{"http.type": "response", "http.origin": "remote"}},
+		},
+	}
+	return p
+}
+
+// BenchmarkDecodeWithExchanges decodes an ordinary line and an exchange
+// line, with and without the rules: what recognizing exchanges costs the
+// lines that are not one (most of them).
+func BenchmarkDecodeWithExchanges(b *testing.B) {
+	ordinary := raw(`{"@timestamp":"2026-09-26T18:53:10.729Z","message":"request completed POST /v1/payments status=201 duration=96ms","logger_name":"io.gimle.payment.web.PaymentController","thread_name":"http-nio-8080-exec-1","level":"INFO","traceId":"bc9632ddbc9632ddbc9632ddbc9632dd","app":"payment-service","kubernetes":{"namespace_name":"app-rec","pod_name":"payment-service-7b9c8d4f6c-m8q7v"}}`)
+	exchange := raw(`{"@timestamp":"2026-09-26T18:53:10.729Z","message":"Outgoing Request: POST http://ledger-writer/v1/entries","logger_name":"org.zalando.logbook.Logbook","thread_name":"http-nio-8080-exec-1","level":"INFO","traceId":"bc9632ddbc9632ddbc9632ddbc9632dd","app":"payment-service","kubernetes":{"namespace_name":"app-rec","pod_name":"payment-service-7b9c8d4f6c-m8q7v"},"http":{"type":"request","origin":"local","correlation":"7f3a9c21d4e5b6a8","method":"POST","uri":"http://ledger-writer/v1/entries","body":{"ref":"pay_2c53d","amount":306.68,"currency":"EUR"}}}`)
+	for _, tc := range []struct {
+		name string
+		p    Profile
+		line domain.RawLine
+	}{
+		{"ordinary line/no rules", logstash, ordinary},
+		{"ordinary line/rules", exchangeProfile(), ordinary},
+		{"exchange line/no rules", logstash, exchange},
+		{"exchange line/rules", exchangeProfile(), exchange},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			d := NewJSON(tc.p)
+			b.ReportAllocs()
+			for b.Loop() {
+				d.Decode(tc.line)
+			}
+		})
 	}
 }

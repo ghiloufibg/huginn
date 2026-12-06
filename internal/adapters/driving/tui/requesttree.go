@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -28,6 +29,7 @@ type requestScreen struct {
 	cursor int             // index in the selectable rows
 	offset int             // first drawn row
 	height int
+	width  int       // of the last frame
 	rows   []treeRow // last drawn rows, for the keys
 }
 
@@ -80,6 +82,9 @@ func (s *requestScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 		return false, nil
 	}
 	keys, key := m.opts.Keys, k.String()
+	// The rows as they are now: keys can come faster than frames, and
+	// the previous key may have opened or closed a call.
+	_, s.rows = s.layout(m, cmp.Or(s.width, 120))
 	sel := s.selectable()
 	switch {
 	case keys.Is(key, ActDown):
@@ -136,16 +141,14 @@ type item struct {
 	entry *domain.LogEntry
 }
 
-func (s *requestScreen) view(m *Model, w, h int) string {
-	s.height = h
+// layout returns the header and the rows of the tree at width w; no rows
+// for an empty tree.
+func (s *requestScreen) layout(m *Model, w int) (string, []treeRow) {
 	t := &m.opts.Theme
 	s.build()
 	tr := &s.tree
 	if len(tr.Inbound)+len(tr.Outbound) == 0 {
-		s.rows = nil
-		msg := t.Dim.Render("no request or reply line with trace_id "+s.traceID+" in the loaded lines") + "\n" +
-			t.Dim.Render("describe the lines of your HTTP filter and clients with exchanges in the format (docs/CONFIG.md)")
-		return centered(msg, w, h)
+		return "", nil
 	}
 	g := newTreeGeometry(w, tr)
 	var rows []treeRow
@@ -194,6 +197,21 @@ func (s *requestScreen) view(m *Model, w, h int) string {
 			rows = append(rows, s.lineRow(m, g, c.entry, prefix))
 		}
 	}
+	return head, rows
+}
+
+func (s *requestScreen) view(m *Model, w, h int) string {
+	s.height, s.width = h, w
+	t := &m.opts.Theme
+	s.build()
+	tr := &s.tree
+	if len(tr.Inbound)+len(tr.Outbound) == 0 {
+		s.rows = nil
+		msg := t.Dim.Render("no request or reply line with trace_id "+s.traceID+" in the loaded lines") + "\n" +
+			t.Dim.Render("describe the lines of your HTTP filter and clients with exchanges in the format (docs/CONFIG.md)")
+		return centered(msg, w, h)
+	}
+	head, rows := s.layout(m, w)
 	s.rows = rows
 	// The cursor: highlighted, and kept in view.
 	sel := s.selectable()

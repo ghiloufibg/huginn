@@ -2,6 +2,7 @@ package domain
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"strings"
 	"testing"
 	"time"
@@ -76,5 +77,70 @@ func TestInsertLate(t *testing.T) {
 	}
 	if seq, ok := renumber(2); !ok || b.At(int(seq-b.FirstSeq())).Message != "5" {
 		t.Error("entry 2 (5) renumbered wrong")
+	}
+}
+
+// TestLogBufferMatchesAModel appends, resets and inserts late entries at
+// random, with capacities around the growth steps, and compares the buffer
+// with a plain slice that keeps the newest entries.
+func TestLogBufferMatchesAModel(t *testing.T) {
+	for _, capacity := range []int{1, 2, 3, 255, 256, 257, 1000} {
+		r := rand.New(rand.NewPCG(uint64(capacity), 7))
+		b := NewLogBuffer(capacity)
+		var model []LogEntry // newest last, at most capacity
+		var dropped uint64
+		next := uint64(1)
+		for step := range 5000 {
+			switch k := r.IntN(100); {
+			case k < 2:
+				b.Reset()
+				model, dropped = nil, 0
+			default:
+				e := LogEntry{Message: fmt.Sprint(step), Time: time.Unix(int64(step), 0)}
+				if seq := b.Append(e); seq != next {
+					t.Fatalf("cap %d step %d: seq %d, want %d", capacity, step, seq, next)
+				}
+				e.Seq = next
+				next++
+				model = append(model, e)
+				if len(model) > capacity {
+					model, dropped = model[1:], dropped+1
+				}
+			}
+			if b.Len() != len(model) || b.Dropped() != dropped || b.Cap() != capacity {
+				t.Fatalf("cap %d step %d: len %d dropped %d cap %d, want %d %d %d", capacity, step, b.Len(), b.Dropped(), b.Cap(), len(model), dropped, capacity)
+			}
+			if cap(b.buf) > capacity {
+				t.Fatalf("cap %d: holds room for %d entries", capacity, cap(b.buf))
+			}
+			if len(model) > 0 {
+				for _, i := range []int{0, len(model) / 2, len(model) - 1} {
+					if got := b.At(i); got.Seq != model[i].Seq || got.Message != model[i].Message {
+						t.Fatalf("cap %d step %d: At(%d) = %d %q, want %d %q", capacity, step, i, got.Seq, got.Message, model[i].Seq, model[i].Message)
+					}
+					if j, ok := b.Index(model[i].Seq); !ok || j != i {
+						t.Fatalf("cap %d step %d: Index(%d) = %d %v", capacity, step, model[i].Seq, j, ok)
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestLogBufferMemoryFollowsItsEntries: a buffer of 50 000 holding 100
+// entries holds room for a few hundred, not 50 000.
+func TestLogBufferMemoryFollowsItsEntries(t *testing.T) {
+	b := NewLogBuffer(50000)
+	for range 100 {
+		b.Append(LogEntry{})
+	}
+	if c := cap(b.buf); c > 256 {
+		t.Fatalf("room for %d entries after 100", c)
+	}
+	for range 60000 {
+		b.Append(LogEntry{})
+	}
+	if c := cap(b.buf); c != 50000 {
+		t.Fatalf("room for %d entries when full, want exactly 50000", c)
 	}
 }
