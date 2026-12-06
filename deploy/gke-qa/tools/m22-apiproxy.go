@@ -11,12 +11,24 @@
 // kubeconfig (server: https://127.0.0.1:PORT). It forwards the client's
 // Authorization header untouched, so the client authenticates as usual.
 //
-// DIR/requests.tsv gets one line per request: epoch_ms, method, verb (get,
-// list, watch, create, ...), path with object names replaced, status, bytes.
+// DIR/requests.tsv gets one line per request, when it ends: epoch_ms (of its
+// start), method, verb (get, list, watch, log, create, ...), path with object
+// names replaced, status, bytes, duration_ms, namespace. The last column was
+// added for M25 (X-3: no pods/log in a namespace out of scope); the first seven
+// are unchanged, so the M22 scripts still read the file.
+//
+// DIR/streams.tsv (M25, N-20, N-21, X-13): one line per second, epoch_ms,
+// open_log (pods/log requests in flight), open_watch, log_started (total since
+// the start), log_max (the highest open_log so far). A cancelled search shows
+// as open_log back to 0 within seconds.
+//
 // Fault flags, read on every request (touch to turn on, remove to turn off):
 //
 //	DIR/cut         drop every connection and refuse new ones (a network cut)
 //	DIR/metrics503  answer 503 to /apis/metrics.k8s.io/ (metrics-server gone)
+//	DIR/throttle    answer 429 with Retry-After: 1 to a share of the requests
+//	                (M25, R-11). The file holds the percentage, 1 to 100; an
+//	                empty or unreadable file means 100. Echo 10 > DIR/throttle
 package main
 
 import (
@@ -31,6 +43,7 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	mrand "math/rand/v2"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -38,8 +51,10 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -65,6 +80,21 @@ func (c *counter) Flush() {
 }
 
 var nameSeg = regexp.MustCompile(`(/namespaces/)[^/]+`)
+var nsOf = regexp.MustCompile(`/namespaces/([^/]+)`)
+
+// throttled reports whether this request gets a 429: the file's percentage of
+// them (an empty or unreadable file: all of them).
+func throttled(path string) bool {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return false // no file: no fault
+	}
+	pct, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	if err != nil || pct < 1 || pct > 100 {
+		pct = 100
+	}
+	return mrand.IntN(100) < pct
+}
 
 // shape keeps the resource path and drops the names: /namespaces/x/pods/y/log
 // becomes /namespaces/*/pods/*/log.
@@ -135,6 +165,9 @@ func selfSigned(dir string) tls.Certificate {
 	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}
 }
 
+// The concurrency series: requests in flight, by kind.
+var openLog, openWatch, logStarted, logMax atomic.Int64
+
 func main() {
 	upstream := flag.String("upstream", "", "API server URL, https://IP")
 	caFile := flag.String("upstream-ca", "", "PEM CA of the API server")
@@ -160,6 +193,16 @@ func main() {
 	rp.Transport = &http.Transport{TLSClientConfig: &tls.Config{RootCAs: pool}, ForceAttemptHTTP2: true}
 	flag1 := func(n string) bool { _, err := os.Stat(filepath.Join(*dir, n)); return err == nil }
 
+	streams, err := os.OpenFile(filepath.Join(*dir, "streams.tsv"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		log.Fatal(err)
+	}
+	go func() { // the concurrency series, one line per second
+		for t := range time.Tick(time.Second) {
+			fmt.Fprintf(streams, "%d\t%d\t%d\t%d\t%d\n", t.UnixMilli(), openLog.Load(), openWatch.Load(), logStarted.Load(), logMax.Load())
+		}
+	}()
+
 	var cmu sync.Mutex
 	conns := map[net.Conn]struct{}{}
 	srv := &http.Server{
@@ -167,16 +210,37 @@ func main() {
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			c := &counter{ResponseWriter: w}
 			start := time.Now()
+			v := verb(r)
+			if v == "log" || v == "watch" {
+				open, started := &openWatch, (*atomic.Int64)(nil)
+				if v == "log" {
+					open, started = &openLog, &logStarted
+				}
+				n := open.Add(1)
+				if started != nil {
+					started.Add(1)
+					for m := logMax.Load(); n > m && !logMax.CompareAndSwap(m, n); m = logMax.Load() {
+					}
+				}
+				defer open.Add(-1) // also on the panic of a cut
+			}
 			switch {
 			case flag1("cut"):
 				panic(http.ErrAbortHandler)
 			case flag1("metrics503") && strings.HasPrefix(r.URL.Path, "/apis/metrics.k8s.io"):
 				http.Error(c, "m22-apiproxy: metrics API unavailable", http.StatusServiceUnavailable)
+			case flag1("throttle") && throttled(filepath.Join(*dir, "throttle")):
+				c.Header().Set("Retry-After", "1")
+				http.Error(c, "m22-apiproxy: too many requests", http.StatusTooManyRequests)
 			default:
 				rp.ServeHTTP(c, r)
 			}
+			ns := ""
+			if m := nsOf.FindStringSubmatch(r.URL.Path); m != nil {
+				ns = m[1]
+			}
 			mu.Lock()
-			fmt.Fprintf(out, "%d\t%s\t%s\t%s\t%d\t%d\t%d\n", start.UnixMilli(), r.Method, verb(r), shape(r.URL.Path), c.status, c.bytes, time.Since(start).Milliseconds())
+			fmt.Fprintf(out, "%d\t%s\t%s\t%s\t%d\t%d\t%d\t%s\n", start.UnixMilli(), r.Method, v, shape(r.URL.Path), c.status, c.bytes, time.Since(start).Milliseconds(), ns)
 			mu.Unlock()
 		}),
 		ConnState: func(c net.Conn, s http.ConnState) {
