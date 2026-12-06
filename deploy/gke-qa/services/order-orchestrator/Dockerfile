@@ -9,7 +9,9 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /src/target/*.jar app.jar
 EXPOSE 8080
-# Small heap on purpose: see OrderBacklog.java. -XX:+ExitOnOutOfMemoryError
-# makes a real JVM heap OOM exit the process immediately (rather than limp
-# along GC-thrashing), for a clean crash to observe next to a kernel OOMKill.
-ENTRYPOINT ["java", "-Xmx160m", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]
+# 1.0: a small heap on purpose, see OrderBacklog.java. -XX:+ExitOnOutOfMemoryError
+# makes a real JVM heap OOM exit the process at once (rather than limp along
+# GC-thrashing), for a clean crash to observe next to a kernel OOMKill.
+# 2.0 (M25 chain): BACKLOG_ENABLED=false and JAVA_OPTS=-Xmx300m (JPA, Kafka, 300 KB bodies).
+ENV JAVA_OPTS="-Xmx160m"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -XX:+ExitOnOutOfMemoryError -jar /app/app.jar"]

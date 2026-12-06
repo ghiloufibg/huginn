@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JSON lines with logstash-logback-encoder rather than Spring Boot's built-in
+  "logstash" format: Logbook's LogstashLogbackSink writes its exchange as a
+  structured argument ("http": {...}), which only this encoder turns into JSON
+  fields. The MDC (traceId, spanId, correlationId) becomes top-level fields.
+-->
+<configuration>
+  <springProperty scope="context" name="appName" source="spring.application.name"/>
+  <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+      <customFields>{"app":"${appName}"}</customFields>
+    </encoder>
+  </appender>
+  <logger name="org.zalando.logbook.Logbook" level="TRACE"/>
+  <root level="INFO">
+    <appender-ref ref="JSON"/>
+  </root>
+</configuration>
