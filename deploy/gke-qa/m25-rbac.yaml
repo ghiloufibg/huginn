@@ -1,0 +1,171 @@
+# M25 QA RBAC (docs/plan/M25-gke-full-qa.md §3): read-only access of huginn-reader, namespace by namespace.
+#
+#   qa-rec, qa-rec2   pods, pods/log, events, workloads, jobs AND metrics.k8s.io: the two namespaces of
+#                     one environment, so the correlation search crosses them.
+#   qa-usage          the same, for the usage fixtures (U group).
+#   qa-prd            the same rights WITHOUT metrics.k8s.io: the usage screen must say "no access".
+#   qa-kafka          pods, pods/log, events, workloads (the broker and Karapace), no metrics.
+#   qa-restricted     pods and workloads are listable, but pods/log only on ONE pod, restricted-ok-0
+#                     (a StatefulSet pod has a fixed name; resourceNames cannot name a Deployment's
+#                     pods). The pod restricted-blocked-0 is listed and its log is Forbidden: the
+#                     correlation search must say so once and go on (X-8).
+#
+# Nothing here grants a write verb. The user is the service account, impersonated keylessly.
+# The rules are written out in each Role: YAML anchors do not cross "---" documents.
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-rec}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-rec2}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-prd}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-usage}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-kafka}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-restricted}
+---
+# ---- with the Metrics API: qa-rec, qa-rec2, qa-usage ----
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: huginn-reader, namespace: qa-rec}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [metrics.k8s.io]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: huginn-reader, namespace: qa-rec2}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [metrics.k8s.io]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: huginn-reader, namespace: qa-usage}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+  - apiGroups: [metrics.k8s.io]
+    resources: [pods]
+    verbs: [get, list]
+---
+# ---- without the Metrics API: qa-prd, qa-kafka ----
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: huginn-reader, namespace: qa-prd}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: huginn-reader, namespace: qa-kafka}
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+---
+# ---- qa-restricted: pods/log on one pod only ----
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: huginn-reader, namespace: qa-restricted}
+rules:
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods/log]
+    resourceNames: [restricted-ok-0]
+    verbs: [get]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list, watch]
+---
+# One binding per namespace, all to the same principal.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: huginn-reader, namespace: qa-rec}
+subjects: [{kind: User, name: huginn-reader@huginn-kube-tui.iam.gserviceaccount.com, apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: Role, name: huginn-reader, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: huginn-reader, namespace: qa-rec2}
+subjects: [{kind: User, name: huginn-reader@huginn-kube-tui.iam.gserviceaccount.com, apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: Role, name: huginn-reader, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: huginn-reader, namespace: qa-usage}
+subjects: [{kind: User, name: huginn-reader@huginn-kube-tui.iam.gserviceaccount.com, apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: Role, name: huginn-reader, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: huginn-reader, namespace: qa-prd}
+subjects: [{kind: User, name: huginn-reader@huginn-kube-tui.iam.gserviceaccount.com, apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: Role, name: huginn-reader, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: huginn-reader, namespace: qa-kafka}
+subjects: [{kind: User, name: huginn-reader@huginn-kube-tui.iam.gserviceaccount.com, apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: Role, name: huginn-reader, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: huginn-reader, namespace: qa-restricted}
+subjects: [{kind: User, name: huginn-reader@huginn-kube-tui.iam.gserviceaccount.com, apiGroup: rbac.authorization.k8s.io}]
+roleRef: {kind: Role, name: huginn-reader, apiGroup: rbac.authorization.k8s.io}
