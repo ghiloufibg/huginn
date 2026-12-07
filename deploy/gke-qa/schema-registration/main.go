@@ -16,16 +16,29 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/hamba/avro/v2"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
-const (
-	registryURL = "http://localhost:8081"
-	kafkaBroker = "localhost:9092"
+// The M14 defaults stay; M25 (docs/plan/M25-gke-full-qa.md §3.2) overrides them to feed its own topics:
+//
+//	REGISTRY_URL KAFKA_BROKER TOPIC_AVRO TOPIC_JSON
+var (
+	registryURL = env("REGISTRY_URL", "http://localhost:8081")
+	kafkaBroker = env("KAFKA_BROKER", "localhost:9092")
+	topicAvro   = env("TOPIC_AVRO", "topic-a")
+	topicJSON   = env("TOPIC_JSON", "topic-c")
 )
+
+func env(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
 
 var orderSchema = `{
   "type": "record",
@@ -82,13 +95,13 @@ func frame(schemaID int, payload []byte) []byte {
 }
 
 func main() {
-	avroID, err := registerSchema("topic-a-value", orderSchema, "")
+	avroID, err := registerSchema(topicAvro+"-value", orderSchema, "")
 	if err != nil {
 		log.Fatalf("register avro schema: %v", err)
 	}
 	fmt.Printf("registered Avro schema, id=%d\n", avroID)
 
-	jsonID, err := registerSchema("topic-c-value", catalogJSONSchema, "JSON")
+	jsonID, err := registerSchema(topicJSON+"-value", catalogJSONSchema, "JSON")
 	if err != nil {
 		log.Fatalf("register json schema: %v", err)
 	}
@@ -123,26 +136,26 @@ func main() {
 		if err != nil {
 			log.Fatalf("avro marshal: %v", err)
 		}
-		produce(ctx, cl, "topic-a", nil, frame(avroID, payload))
+		produce(ctx, cl, topicAvro, nil, frame(avroID, payload))
 	}
 	fmt.Println("produced 3 Avro-framed records on topic-a")
 
 	// 3. A record with a bogus/non-existent schema id -- the "registry
 	// names it but cannot use it" error path (D-067).
-	produce(ctx, cl, "topic-a", nil, frame(999999, []byte("irrelevant")))
+	produce(ctx, cl, topicAvro, nil, frame(999999, []byte("irrelevant")))
 	fmt.Println("produced 1 record with a bogus schema id (999999) on topic-a")
 
 	// 4. A record with a plain big-endian numeric key (no framing) --
 	// confirms the default decode:[value] leaves keys alone (D-068).
 	key := make([]byte, 8)
 	binary.BigEndian.PutUint64(key, 42)
-	produce(ctx, cl, "topic-a", key, []byte(`{"note":"plain numeric key, unframed value"}`))
+	produce(ctx, cl, topicAvro, key, []byte(`{"note":"plain numeric key, unframed value"}`))
 	fmt.Println("produced 1 record with a plain big-endian numeric key on topic-a")
 
 	// 5. JSON-Schema-framed records on topic-c (catalog's "list" topic).
 	for i := 0; i < 2; i++ {
 		payload, _ := json.Marshal(map[string]any{"sku": fmt.Sprintf("SKU-%03d", i+1), "inStock": i%2 == 0})
-		produce(ctx, cl, "topic-c", nil, frame(jsonID, payload))
+		produce(ctx, cl, topicJSON, nil, frame(jsonID, payload))
 	}
 	fmt.Println("produced 2 JSON-Schema-framed records on topic-c")
 

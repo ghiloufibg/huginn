@@ -1,0 +1,222 @@
+# M25 phase 2: the small fixtures (docs/plan/M25-gke-full-qa.md §3.2). busybox only, tiny requests.
+#
+#   qa-rec         edge-lines    one pod, hostile bytes: a 1.1 MB line, invalid UTF-8, escapes, \r, wide, RTL, emoji
+#                  crash-loop    exits 1 after a stack trace: CrashLoopBackOff, ↻ and the previous container's log
+#                  oom           a container that outgrows its 32Mi limit: OOMKilled
+#                  qa-ops-*      a CronJob and a Job that hide_workloads: [qa-ops-*] must hide (S-11)
+#                  report-cron   a CronJob that must NOT be hidden: the control of S-11
+#   qa-restricted  restricted-ok-0, restricted-blocked-0: both log the id eeeeeeee-5555-4555-8555-000000000005;
+#                  the Role of m25-rbac.yaml lets pods/log be read on restricted-ok-0 only (X-8)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-lines
+  namespace: qa-rec
+  labels: {app.kubernetes.io/part-of: edge-lines, m25/fixture: small}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: edge-lines}}
+  template:
+    metadata:
+      labels: {app: edge-lines, app.kubernetes.io/part-of: edge-lines, m25/fixture: small}
+    spec:
+      containers:
+        - name: edge-lines
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              # every 20 s the same set, numbered, so a view opened late still meets them
+              n=0
+              while true; do
+                n=$((n + 1))
+                printf '{"@timestamp":"%s.000Z","level":"INFO","message":"edge %d start"}\n' "$(date -u +%Y-%m-%dT%H:%M:%S)" "$n"
+                # 1.1 MB on ONE line (JSON), bigger than any line cap
+                printf '{"@timestamp":"%s.000Z","level":"INFO","message":"edge %d huge ' "$(date -u +%Y-%m-%dT%H:%M:%S)" "$n"
+                head -c 1100000 /dev/zero | tr '\0' 'x'
+                printf ' end"}\n'
+                # invalid UTF-8 (0xff 0xfe 0xc3 0x28), as plain text and inside a JSON string
+                printf 'edge %d invalid utf8: \377\376\303\050 after\n' "$n"
+                printf '{"level":"WARN","message":"edge %d bad bytes \377\376 in json"}\n' "$n"
+                # terminal escapes: colour, cursor movement, a title (OSC), a clear screen
+                printf 'edge %d escapes: \033[31mred\033[0m \033[2J\033[H \033]0;pwned\007 \033[?1049h end\n' "$n"
+                # carriage returns: a progress bar rewriting itself, then the final text
+                printf 'edge %d progress 10%%\r progress 50%%\r progress 100%%\r\n' "$n"
+                # tabs, wide, combining, RTL, emoji, zero-width
+                printf 'edge %d tab\there | wide: 日本語のログ 全角ＡＢＣ | combining: e\314\201 a\314\210 | rtl: \327\251\327\234\327\225\327\235 \330\247\331\204\330\263\331\204\330\247\331\205 | emoji: \360\237\230\200 \360\237\221\250\342\200\215\360\237\221\251\342\200\215\360\237\221\247 | zwsp:a\342\200\213b\n' "$n"
+                # a line of 2000 characters with no space, to wrap
+                printf 'edge %d long: ' "$n"; head -c 2000 /dev/zero | tr '\0' 'w'; printf '\n'
+                # an empty line and a line of only spaces
+                printf '\n   \n'
+                sleep 20
+              done
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 100m, memory: 128Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crash-loop
+  namespace: qa-rec
+  labels: {app.kubernetes.io/part-of: crash-loop, m25/fixture: small}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: crash-loop}}
+  template:
+    metadata:
+      labels: {app: crash-loop, app.kubernetes.io/part-of: crash-loop, m25/fixture: small}
+    spec:
+      containers:
+        - name: crash-loop
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              printf '{"@timestamp":"%s.000Z","level":"INFO","message":"starting crash-loop"}\n' "$(date -u +%Y-%m-%dT%H:%M:%S)"
+              printf '{"@timestamp":"%s.000Z","level":"ERROR","logger_name":"qa.crash","message":"cannot start","stack_trace":"java.lang.IllegalStateException: no database\\n\\tat qa.Crash.main(Crash.java:10)\\n\\tat qa.Boot.run(Boot.java:4)"}\n' "$(date -u +%Y-%m-%dT%H:%M:%S)"
+              sleep 5
+              exit 1
+          resources: {requests: {cpu: 10m, memory: 16Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oom
+  namespace: qa-rec
+  labels: {app.kubernetes.io/part-of: oom, m25/fixture: small}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: oom}}
+  template:
+    metadata:
+      labels: {app: oom, app.kubernetes.io/part-of: oom, m25/fixture: small}
+    spec:
+      containers:
+        - name: oom
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              printf '{"@timestamp":"%s.000Z","level":"INFO","message":"oom: allocating until the kernel stops me"}\n' "$(date -u +%Y-%m-%dT%H:%M:%S)"
+              sleep 10
+              awk 'BEGIN { s = "x"; while (1) s = s s }'
+          resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {cpu: 100m, memory: 32Mi}}
+---
+# hide_workloads: [qa-ops-*] (config-m25/services.yaml). A Job and a CronJob, both matching.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: qa-ops-sweeper
+  namespace: qa-rec
+  labels: {app.kubernetes.io/part-of: qa-ops-sweeper, m25/fixture: small}
+spec:
+  schedule: "*/2 * * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels: {app: qa-ops-sweeper, app.kubernetes.io/part-of: qa-ops-sweeper, m25/fixture: small}
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: sweeper
+              image: busybox:1.36
+              command: [sh, -c, 'echo "{\"level\":\"INFO\",\"message\":\"qa-ops sweep done\",\"traceId\":\"ffffffff-6666-4666-8666-000000000006\"}"']
+              resources: {requests: {cpu: 10m, memory: 16Mi}}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: qa-ops-migrate
+  namespace: qa-rec
+  labels: {app.kubernetes.io/part-of: qa-ops-migrate, m25/fixture: small}
+spec:
+  template:
+    metadata:
+      labels: {app: qa-ops-migrate, app.kubernetes.io/part-of: qa-ops-migrate, m25/fixture: small}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: busybox:1.36
+          command: [sh, -c, 'echo "{\"level\":\"INFO\",\"message\":\"qa-ops migrate done\",\"traceId\":\"ffffffff-6666-4666-8666-000000000006\"}"']
+          resources: {requests: {cpu: 10m, memory: 16Mi}}
+---
+# The control: a CronJob whose name does not match qa-ops-*, so it stays visible.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report-cron
+  namespace: qa-rec
+  labels: {app.kubernetes.io/part-of: report-cron, m25/fixture: small}
+spec:
+  schedule: "*/2 * * * *"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels: {app: report-cron, app.kubernetes.io/part-of: report-cron, m25/fixture: small}
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: report
+              image: busybox:1.36
+              command: [sh, -c, 'echo "{\"level\":\"INFO\",\"message\":\"report built\"}"']
+              resources: {requests: {cpu: 10m, memory: 16Mi}}
+---
+# qa-restricted: a StatefulSet pod has a fixed name, which resourceNames needs (m25-rbac.yaml).
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: restricted-ok
+  namespace: qa-restricted
+  labels: {app.kubernetes.io/part-of: restricted-ok, m25/fixture: small}
+spec:
+  replicas: 1
+  serviceName: restricted-ok
+  selector: {matchLabels: {app: restricted-ok}}
+  template:
+    metadata:
+      labels: {app: restricted-ok, app.kubernetes.io/part-of: restricted-ok, m25/fixture: small}
+    spec:
+      containers:
+        - name: restricted-ok
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              while true; do
+                printf '{"@timestamp":"%s.000Z","level":"INFO","message":"restricted-ok tick","traceId":"eeeeeeee-5555-4555-8555-000000000005"}\n' "$(date -u +%Y-%m-%dT%H:%M:%S)"
+                sleep 5
+              done
+          resources: {requests: {cpu: 10m, memory: 16Mi}}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: restricted-blocked
+  namespace: qa-restricted
+  labels: {app.kubernetes.io/part-of: restricted-blocked, m25/fixture: small}
+spec:
+  replicas: 1
+  serviceName: restricted-blocked
+  selector: {matchLabels: {app: restricted-blocked}}
+  template:
+    metadata:
+      labels: {app: restricted-blocked, app.kubernetes.io/part-of: restricted-blocked, m25/fixture: small}
+    spec:
+      containers:
+        - name: restricted-blocked
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              while true; do
+                printf '{"@timestamp":"%s.000Z","level":"INFO","message":"restricted-blocked tick","traceId":"eeeeeeee-5555-4555-8555-000000000005"}\n' "$(date -u +%Y-%m-%dT%H:%M:%S)"
+                sleep 5
+              done
+          resources: {requests: {cpu: 10m, memory: 16Mi}}

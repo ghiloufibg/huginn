@@ -28,4 +28,8 @@ connection:
 topics:
   consume: []
   produce: [orders]
-  list: [orders, orders-dlq]
+  list: [orders, orders-dlq, orders-avro, orders-json]
+
+schema_registry:
+  url: http://localhost:8081
+  decode: [value]

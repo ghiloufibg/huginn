@@ -1,0 +1,120 @@
+# M25 phase 2: the Kafka fixture (docs/plan/M25-gke-full-qa.md §3.2), namespace qa-kafka.
+# Single KRaft broker (apache/kafka 3.9.0) with SASL_SSL + SCRAM-SHA-512 for the workstation (through
+# `kubectl port-forward`, never a public address) and an in-cluster PLAINTEXT listener on 9095 for the
+# orchestrator's producer and for Karapace. The secret kafka-qa-tls and the ConfigMap kafka-qa-config
+# are created by kafka-deploy.sh from deploy/gke-qa/kafka-secrets/ (git-ignored): no secret is in this file.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kafka-qa-data
+  namespace: qa-kafka
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-qa
+  namespace: qa-kafka
+  labels: {app.kubernetes.io/part-of: kafka-qa, m25/fixture: kafka}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one ReadWriteOnce volume: never two pods at once
+  selector:
+    matchLabels: {app: kafka-qa}
+  template:
+    metadata:
+      labels: {app: kafka-qa, app.kubernetes.io/part-of: kafka-qa, m25/fixture: kafka}
+    spec:
+      securityContext:
+        fsGroup: 1000   # apache/kafka's appuser; the volume mounts root-owned otherwise
+      containers:
+        - name: kafka-qa
+          image: apache/kafka:3.9.0
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              if [ ! -f /var/lib/kafka/data/logs/meta.properties ]; then
+                /opt/kafka/bin/kafka-storage.sh format -t "$CLUSTER_ID" -c /opt/kafka/config/server.properties \
+                  --add-scram "SCRAM-SHA-512=[name=qa-user,password=$QA_USER_PASSWORD]"
+              fi
+              exec /opt/kafka/bin/kafka-server-start.sh /opt/kafka/config/server.properties
+          env:
+            - {name: CLUSTER_ID, value: "q42DOl0iQhCqdAf8I-ZHwg"}
+            - name: QA_USER_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: kafka-qa-tls, key: qa-user-password}
+            - {name: KAFKA_HEAP_OPTS, value: "-Xmx1G -Xms512M"}
+          ports:
+            - {containerPort: 9092, name: plaintext}
+            - {containerPort: 9093, name: controller}
+            - {containerPort: 9094, name: sasl-ssl}
+            - {containerPort: 9095, name: internal}
+          resources:
+            requests: {cpu: 500m, memory: 1536Mi}
+            limits: {memory: 2Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/kafka/data}
+            - {name: config, mountPath: /opt/kafka/config/server.properties, subPath: server.properties}
+            - {name: tls, mountPath: /etc/kafka/secrets, readOnly: true}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: kafka-qa-data}
+        - name: config
+          configMap: {name: kafka-qa-config}
+        - name: tls
+          secret: {secretName: kafka-qa-tls}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: kafka-qa, namespace: qa-kafka}
+spec:
+  selector: {app: kafka-qa}
+  ports:
+    - {name: plaintext, port: 9092, targetPort: 9092}
+    - {name: sasl-ssl, port: 9094, targetPort: 9094}
+    - {name: internal, port: 9095, targetPort: 9095}
+---
+# Karapace (Apache-2.0, Confluent-compatible Schema Registry). Stores its schemas in the broker above.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karapace
+  namespace: qa-kafka
+  labels: {app.kubernetes.io/part-of: karapace, m25/fixture: kafka}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: karapace}
+  template:
+    metadata:
+      labels: {app: karapace, app.kubernetes.io/part-of: karapace, m25/fixture: kafka}
+    spec:
+      containers:
+        - name: karapace
+          image: ghcr.io/aiven-open/karapace:5.0.1
+          command: ["python3", "-m", "karapace"]
+          env:
+            - {name: KARAPACE_BOOTSTRAP_URI, value: "kafka-qa:9095"}
+            - {name: KARAPACE_PORT, value: "8081"}
+            - {name: KARAPACE_HOST, value: "0.0.0.0"}
+            - {name: KARAPACE_ADVERTISED_HOSTNAME, value: "localhost"}
+            - {name: KARAPACE_REGISTRY_HOST, value: "0.0.0.0"}
+            - {name: KARAPACE_REGISTRY_PORT, value: "8081"}
+          ports:
+            - {containerPort: 8081, name: http}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 384Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: karapace, namespace: qa-kafka}
+spec:
+  selector: {app: karapace}
+  ports:
+    - {port: 8081, targetPort: 8081}
