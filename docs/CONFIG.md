@@ -518,10 +518,34 @@ exchanges:
 |---|---|---|
 | `name` | yes | Name of the rule, unique in the format. |
 | `direction` | yes | `inbound` (the service received the request) or `outbound` (it sent it). |
-| `request`, `response` | yes | Which lines are the requests, which the replies: `when` maps fields to globs (every field present, with a matching value), `pattern` is a regular expression the message must match. Either or both. A line is tried against the rules in order, the request matcher first. |
+| `request`, `response` | yes, unless `line` | Which lines are the requests, which the replies: `when` maps fields to globs (every field present, with a matching value), `pattern` is a regular expression the message must match. Either or both. A line is tried against the rules in order, the request matcher first. |
 | `fields` | | Where the `method`, `target`, `status`, `duration` and `body` are: a field of the line (a JSON path, also of a hidden field, a regex group, a field extracted by a `transform`). A named group of the pattern with the same name wins. An object is kept as JSON. |
-| `pair_by` | yes | Fields whose values are the same on a request and its reply and tell it from the other exchanges in flight: a correlation id written on both, or `thread` for a client that makes one call at a time on its thread. A group of the pattern named like one gives its value. |
+| `line` | | A call written **on one line**, once it ended (an access log): `when` or `pattern`, as for `request`. The request and its reply are the same line, so there is no `response` and no `pair_by`; take `method`, `target`, `status`, `duration` (and `caller`) from named groups or `fields`. The call starts `duration` before the line. A rule has either `line`, or `request`, `response` and `pair_by`. |
+| `caller` (in `fields`) | | Where the caller is: a remote address, a client name. Shown in the journal, never interpreted. |
+| `skip` | | Globs on a target (`/actuator/**`, `/health`; the query string is not part of it): the calls the journal hides, counted in its status bar. The lines stay in the logs and in the request tree. |
+| `query` | | What the journal does with the query string of a target: `dim` (default), `hide` or `show`. The `redact` patterns apply whatever the value. |
+| `extra` (in `fields`) | | Audit fields, at most 4, as `label: field` (`user: userId`, `tenant: tenantId`). Read from the **request and reply lines** of the call, the request first (not from every line of the trace); shown in the call's header and its audit text, and searched by `/` in the journal. A named group of the pattern called like the label wins. |
+| `lines_by` | | `[trace_id]` (default) or `[trace_id, thread]`. With `thread`, a call that has **no trace** gets the lines of its pod and thread between its request and its reply (and the calls made on that thread). It is inferred: marked `≈` in the list, the lines drawn dim, said in the header and the audit text; refused (and said) when the call has no reply, no thread, or another call ran on its thread at the same time. A call with a trace never uses it. |
+| `routes` | | Templates for the endpoints view (`E`): `/v1/users/{name}/orders`, where a segment `{x}` matches any one segment; the first that matches names the endpoint. A target no template matches has its numeric, UUID and hexadecimal (8+ with a digit) segments replaced by `{id}`, `{uuid}` and `{hex}`. |
+| `pair_by` | with `request`/`response` | Fields whose values are the same on a request and its reply and tell it from the other exchanges in flight: a correlation id written on both, or `thread` for a client that makes one call at a time on its thread. A group of the pattern named like one gives its value. |
 | `duration_unit` | | Unit of a duration logged as a bare number: `ns`, `us`, `ms` (default) or `s`. A duration with its unit (`148ms`, `1.2s`) is read as written. |
+
+```yaml
+  # A server that logs a call once, when it ended (an access log):
+  #   completed GET /api/v1/repos for 172.18.0.1:51824, 200 OK in 1076.2ms
+  - name: access
+    direction: inbound
+    line: { pattern: '^completed (?P<method>[A-Z]+) (?P<target>\S+) for (?P<caller>\S+), (?P<status>\d{3}) .* in (?P<duration>[\d.]+ms)' }
+    skip: ["/health"]
+```
+
+### The journal
+
+`J` on a service (the services screen, or its logs) opens its **journal**: the calls it received, one row each, with the verb and the status as badges, its caller and its duration. It uses the `inbound` rules above and reads the lines the logs screen holds, so the window, the pods and the follow are the logs screen's. `enter` opens a call: every line of its `trace_id` in this service in order (nothing is attributed by time), and what the request did (its SQL by verb and table, the calls it made, its errors); `y` copies it as text and `ctrl+s` saves it, both redacted. Lines without a `trace_id` give a call only its own request and reply, and it says so. A trace received more than once is marked `⇄`: its lines are the trace's, not one request's.
+
+Phase 2 views and exports. `E` groups the calls by endpoint (verb and route): the calls, the replies by class, p50 and p95 of the durations logged, and the last failure; `s` sorts them (calls, p95, failures, route) and `enter` shows the calls of one endpoint (`esc` shows them all again). In the journal `Y` copies the raw lines of the call under the cursor, `ctrl+s` saves the rows as shown (the filters, the sort and what is hidden by `skip` are written in its first line), `ctrl+g` follows the call's trace through every service, and a filter starting with `!` keeps what does not contain the text. In a call `Y` copies its raw lines and `ctrl+s` saves its audit text. Everything copied or saved is redacted.
+
+`c` in the journal reopens the logs of the service **calls only**: the session keeps the lines an `inbound` rule recognizes and drops the others before the buffer (they are counted as muted), reading up to four times the buffer's lines of each container, so a longer window fits in the same memory. A call's lines are then read **when you open it**, by the correlation search (the plan, the confirmation in production, the bounds of `correlation`) restricted to the service of the journal and to the call's `trace_id`; leaving the call stops the read. In this mode the `✗ ▲ ↳` counts are not known and the journal says so; a call whose lines could not be read shows its `DID` as unknown. It needs a `trace_id` on the call's lines and the correlation search. Without a trace, a call has only its request and its reply, as everywhere.
 
 The tree shows only what the lines say, and nothing it cannot be sure of:
 

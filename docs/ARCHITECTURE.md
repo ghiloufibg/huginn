@@ -67,6 +67,7 @@ These rules are enforced mechanically: `golangci-lint` `depguard` rules give edi
 | Another log backend (Cloud Logging, Loki, Elastic) | New `LogSource` adapter | One package |
 | Another source of CPU and memory usage (Prometheus, Cloud Monitoring) | New `MetricsSource` adapter | One package |
 | Other sidecars to hide | Edit `containers.yaml` | No |
+| The HTTP calls of a service (request tree `h`, service journal `J`): an access log on one line, a filter logging request and reply apart, a client logging its calls | `exchanges:` in the format (`line`, or `request` + `response` + `pair_by`; `skip`, `query`, `caller`, `extra`, `lines_by`, `routes`) | No |
 | Noisy loggers to hide (pool state, snapshots) | `mute.loggers` in the format of `formats/` | No |
 | Different keys or theme | Edit `ui.yaml` | No |
 | Other GitLab environment or job names, monorepos | `gitlab:` in `environments.yaml`, `repos:` in `releases.yaml` | No |

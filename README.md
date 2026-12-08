@@ -152,6 +152,7 @@ The pod strip shows each pod's state: a container that is not running says `wait
 | `enter` | zoom on the entry (`J`/`K` next/previous, `p` raw JSON, `enter` hidden fields, `tab`/`shift+tab` select a field, then `=` keep or `!` hide the lines whose field has exactly this value) |
 | `O` | open/close, under the line, the JSON or SQL found in its message (or in the body of its exchange, for a line an `exchanges` rule recognized: a Logbook body is a field), pretty printed and colored (a request body, an event, a query an ORM logged; also JSON escaped in a string). The key bar shows `O json` or `O sql` when the line has one. The zoom always shows them |
 | `h` | request tree of the line's request, **in this service only** (the cross-service view is `ctrl+g`): the request it received, the calls it made for it, their status and duration as a waterfall, and its warnings and errors in time order. `enter` on a call shows its request and its reply, when and on which pod each was logged, and their bodies (JSON pretty printed); on a line, zooms on it. Needs `trace_id` and the format's `exchanges` ([docs/CONFIG.md](docs/CONFIG.md#exchanges-the-request-tree)). In zoom too |
+| `J` | journal of the service (on the services list or its logs): the calls it received, one row each with the verb and the status as badges (`e` failures, `w` 4xx and up, `/` filter, `s` sort, `o` newest first); `E` groups them by endpoint (calls, 2xx to 5xx, p50, p95, last failure); `c` keeps only the calls (reloads: a long window fits the buffer, and a call's lines are read from the cluster when you open it); `enter` opens a call with every line of its `trace_id` in order and what it did (SQL, calls made, errors, audit fields), `y` copies it, `Y` its raw lines, `ctrl+s` saves it, `ctrl+g` follows its trace through every service. Needs an `exchanges` rule in the format ([docs/CONFIG.md](docs/CONFIG.md#the-journal)) |
 | `f` | follow on/off |
 | `space` | pause / resume (the screen keeps its lines; new ones wait, up to the buffer size, and the lines dropped beyond are counted) |
 | `P` | previous instance of the restarted containers (why it crashed, OOM, exit); again for the current logs |
@@ -179,6 +180,12 @@ The pod strip shows each pod's state: a container that is not running says `wait
 | `esc` | exit fullscreen, clear the last filter, then back |
 
 Every key can be remapped with `ui.keymap` in the configuration.
+
+## Service journal
+
+`J` on a service (the services list or its logs) opens its **journal**: the calls the service received, one row each, with the verb and the status as badges (reads quiet, writes in the accent colour, `DELETE` apart; 2xx green to 5xx red, `none` for a request never answered), the caller and the duration; under the `none` and `accessible` themes the badges are brackets (`[POST  ]`, `[502 ]`). It reads the lines the logs screen already holds, so the window, the pods and the follow are the logs screen's.
+
+`enter` opens a call: every line of its `trace_id` in this service in order, and what the request did (its SQL by verb and table, the calls it made, its errors, the audit fields of the format), as an audit trail; `y` copies it as text, `Y` its raw lines, `ctrl+s` saves it, `ctrl+g` follows its trace through every service. `E` groups the calls by endpoint (calls, 2xx to 5xx, p50, p95, last failure); `c` keeps only the calls, so a long window fits the buffer, and reads a call's lines from the cluster when you open it. Nothing is guessed: no line is given to a call by time, a trace received twice is marked `⇄`, and lines found by thread (opt-in) are marked `≈` and drawn dim. It needs an `exchanges` rule in the format: [docs/CONFIG.md](docs/CONFIG.md#the-journal).
 
 ## Kafka screens
 
@@ -234,6 +241,8 @@ make test    # go test ./...
 make lint    # golangci-lint run (v2, built with Go 1.26)
 make cross   # CGO-free builds for linux/darwin/windows x amd64/arm64
 make schema  # regenerate docs/schema/*.json after changing internal/config structs
+make bench   # benchmarks of the hot frames and the payload search (compare runs with benchstat)
+make fuzz    # fuzz the filters, the payload finder and the decoders
 ```
 
 Releases: [`docs/RELEASING.md`](docs/RELEASING.md).
