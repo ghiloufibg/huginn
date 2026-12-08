@@ -29,7 +29,7 @@ What "100%" means here is defined in §1. It is not "every statement executes".
 |---|---|---|
 | Actions | `Act…` constants in `internal/adapters/driving/tui/keys.go` | about 85 (counted by the ledger tool at run time) |
 | Screens | types implementing `screen` in `model.go`: services, logs, zoom, trace view, Kafka topics, Kafka records, Kafka zoom, usage, help, pod selector | 10 |
-| Overlays and pickers | environment (`ctrl+e`), find service (`ctrl+p`), window (`T`), range (`b`), level (`l`), pod selector (`S`), error groups (`E`), diagnostics (`d`), bug report (`B`) | 9 |
+| Overlays and pickers | environment (`ctrl+e`), window (`T`), range (`b`), level (`l`), pod selector (`S`) (find service, error groups, diagnostics and bug report were never built: D-093) | 5 |
 | States and chips | every status chip, empty state and error panel the code can print (grep of `errpanel.go`, `keybar.go`, `livestats.go`, empty-state strings) | listed by the ledger tool |
 | CLI | every flag and subcommand in `--help`, exit codes 0/1/2 | README "Usage" |
 | Themes and sizes | `auto light dark accessible classic none` × 80×24, 120×30, 220×50 | 18 |
@@ -79,15 +79,15 @@ Rule for every screen: **walk every row of its README key table and of its in-ap
 
 | ID | P | Case | Expected |
 |---|---|---|---|
-| C-1 | P0 | `huginn`, `huginn prd`, `-e prd`, `HUGINN_ENV` | opens the named environment; an unknown name fails with exit 2 and the list of known ones |
-| C-2 | P0 | `--repo`, `--since 1h/tail:N/head:N`, `--from/--to` (every accepted form incl. `now-90m`, RFC 3339, a zone) | logs open directly on that window; a bad value exits 2 with the reason |
+| C-1 | P0 | `huginn`, `huginn prd`, `-e prd`, `HUGINN_ENV` | opens the named environment; an unknown name fails with **exit 1** (a bad argument; 2 is for a config problem) and the list of known ones |
+| C-2 | P0 | `--repo`, `--since 1h/tail:N/head:N`, `--from/--to` (every accepted form incl. `now-90m`, RFC 3339, a zone) | logs open directly on that window; a bad value exits **1** with the reason |
 | C-3 | P0 | `--containers app|all`, `--theme` ×6, `NO_COLOR`, `HUGINN_THEME` | applied at start; `NO_COLOR` forces `none` |
 | C-4 | P0 | A broken config folder (one error per file kind) | exit 2, every problem printed as `file:line:column`, nothing started |
 | C-5 | P1 | No TTY (`huginn </dev/null`, piped) | exit 2 with a clear message, no escape sequences |
 | C-6 | P1 | `--log-level debug`, `HUGINN_DEBUG=1` | log file in the user cache dir, never on screen; **scanned for tokens, kubeconfig contents, record values** (N-12) |
 | C-7 | P0 | `huginn kafka check/read` with every flag (`--tail --since --from --to -f --committed --raw --no-decode`) | output as documented; `check` exits 1 on an unreadable topic; no consumer group created (E-8) |
 | C-8 | P1 | `--version`, `--help` | correct, exit 0 |
-| C-9 | P1 | Kubeconfig variants: exec plugin (gke-gcloud-auth-plugin), expired token mid-session, wrong context | clear error panel with a fix line, `r` recovers after the token is renewed |
+| C-9 | P1 | Kubeconfig variants: exec plugin (gke-gcloud-auth-plugin), expired token mid-session, wrong context | clear error panel with a fix line, `r` recovers after the token is renewed (**by an exec plugin**: a kubeconfig file swapped under a running session is not re-read) |
 
 ### 4.2 S — Services screen (and shared across screens)
 
@@ -99,7 +99,7 @@ Rule for every screen: **walk every row of its README key table and of its in-ap
 | S-4 | P0 | `p` preview on/off at 80×24, 120×30, 220×50 (side/under/forced) | sections WORKLOADS, PODS, WARNINGS (events after the 300 ms rest), SIDECARS, DEPLOYED present or squeezed as documented |
 | S-5 | P0 | `enter` opens logs; `M` opens Kafka on a `K` row only; `u` opens usage; `esc` back each time | correct screen, correct breadcrumb, cursor restored on return |
 | S-6 | P0 | `ctrl+e` to `qa-prd`, back, from **each** screen | services of the new environment; **no watch of the old one left** (connections via `ss`, N-4); the usage screen restarts on the new environment |
-| S-7 | P1 | `ctrl+p` find service: type, pick, cancel | jumps to the row, also in a long list |
+| S-7 | P1 | ~~`ctrl+p` find service~~ **not built** (removed, D-093) | |
 | S-8 | P0 | `r` resync; forbidden namespace row; stale marker after a network cut (D-056); empty environment | each state shows words, not colour alone |
 | S-9 | P1 | A service with several workloads, a row with an error, the `K` marker, a repo present in two namespaces | as in M5/M14 |
 | S-10 | P0 | `?`/`F1` help, `F2`/`ctrl+k` key bar sizes, `q`, `ctrl+c`, `esc` at the root | help searchable; quit restores the terminal (cursor, mouse mode, alt screen) |
@@ -130,13 +130,13 @@ Walk the whole README logs key table. Cases that need a real source of truth:
 | L-2 | P0 | Absolute range `b`, `] [` paging: the M15 oracle (`range-emitter`) | 0 missing, 0 extra, 0 duplicated across pages |
 | L-3 | P0 | `P` previous instance on the crash loop and the OOM pod; `P` again | the crash reason visible; no `unable to retrieve container logs` leak |
 | L-4 | P0 | Filters: `/` text, `ctrl+r` regex, `!` invert, `ctrl+a` stack, `x` filter/highlight, `X` context 0/1/3/5, `n N` | matches equal `grep` over the same lines; invalid regex shows an error, not a crash |
-| L-5 | P0 | Levels: `l` picker, `e w a`, `> <` next/previous error, `E` error groups, with JSON logs of `formats/20-spring-json.yaml` | counts equal a `jq` oracle over the same lines |
+| L-5 | P0 | Levels: `l` picker, `e w a`, `> <` next/previous error, with JSON logs of `formats/20-spring-json.yaml` | counts equal a `jq` oracle over the same lines |
 | L-6 | P0 | Pods and containers: `tab`, `S` selector (one container across pods / one pod's containers), `A`, `I` pod id, a pod deleted and recreated while followed | strip updates; new pod's lines arrive; no stale "waiting" |
 | L-7 | P0 | Display: `c ctrl+t C z R W F ← → H L M`, `F2` | each toggles as documented; `R` resets display only, not filters or window; **no residue** after toggling (compare `capture-pane` before and after the round trip) |
 | L-8 | P0 | Selection, copy, save: `V`, `m`, `y`, `Y`, `ctrl+s`, `esc` | clipboard content equals the lines **as shown** (`y`) and **raw** (`Y`); the saved file equals the screen's lines byte for byte; `redact` applied on copy and save; file mode private; `copy.max_bytes` honoured |
 | L-9 | P0 | Zoom (`enter`, `J K`, `p`, `tab`, `shift+tab`, `=`, `!`) on a normal entry, a stack trace, and the 1.1 MB line | no hang; filter keep/exclude by field value equals a `jq` oracle |
 | L-10 | P0 | Trace view `v` on a `trace_id` across the trio | all pods' lines of that id, ordered, with time since the first; `esc` restores the previous filters |
-| L-11 | P1 | Diagnostics `d`, bug report `B` | content correct, **no secret** in the bundle (N-12) |
+| L-11 | P1 | ~~Diagnostics `d`, bug report `B`~~ **not built** (removed, D-093): the secrets scan of the debug log (C-6) and of every artefact (N-17) remains | |
 | L-12 | P1 | Mute (`mute.loggers`, `M`): counts `muted N` | equal the oracle |
 | L-13 | P0 | `1.1 MB` line, 50 000-line buffer, binary or invalid UTF-8 lines, ANSI escape sequences inside a log line, `\r`, very long lines | **terminal never corrupted** (`safetext.go`): no escape sequence from log data reaches the terminal; checked on the raw PTY capture |
 | L-14 | P1 | Environment switch from the logs screen while following | previous stream closed, the services screen of the new environment |

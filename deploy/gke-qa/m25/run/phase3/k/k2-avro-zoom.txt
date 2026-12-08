@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › kafka › orders-avro                                     kubernetes · watching · synced 14:10:27
+ TIME         P   OFFSET    KEY                      VALUE
+ 10:37:17.341 p1  #0        ∅                        avro 1 · {"id":"order-1","total":"19.99","placedAt":"2026-12-07T09:37:17.341Z"}
+ 10:37:18.781 p1  #1        ∅                        avro 1 · {"id":"order-2","total":"20.99","placedAt":"2026-12-07T08:37:18.781Z"}
+ 10:37:18.885 p1  #2        ∅                        avro 1 · {"id":"order-3","total":"21.99","placedAt":"2026-12-07T07:37:18.885Z"}
+ 10:37:18.987 p1  #3        ∅                        schema 999999, 15 B · schema 999999: registry answered 404 Schema not found: not found
+ 10:37:19.089 p1  #4        binary 8 B               {"note":"plain numeric key, unframed value"}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ STOPPED   last 100 per partition  ·  5 records  ·  uncommitted  ·  schema registry: schema 999999: registry answered 404 Schema not found: not found
+ enter zoom  / filter  1-7 window  0 tail  b range  f follow  space pause  i isolation  D bytes  y copy  esc back

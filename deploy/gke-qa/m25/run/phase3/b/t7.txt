@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › edge-lines › logs                                                            kubernetes · watching · synced 23:28:22
+ pods  all 1   │  5t24n ✓ Healthy 1.36
+ progress 100%
+ 5t24n 23:27:11.597 edge 1871 tab    here | wide: 日本語のログ 全角ＡＢＣ | combining: é ä | rtl: שלום السلام | emoji: 😀 👨‍👩‍👧 | zwsp:a​b
+ 5t24n 23:27:11.695 edge 1871 long: wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww…
+ 5t24n 23:27:11.695
+ 5t24n 23:27:11.695
+ 5t24n 23:27:31.000  INFO edge 1872 start
+ 5t24n 23:27:31.792 {"@timestamp":"2026-12-07T22:27:31.000Z","level":"INFO","message":"edge 1872 huge xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+ 5t24n 23:27:31.897 edge 1872 invalid utf8: ( after
+▏5t24n 23:27:31.897  WARN edge 1872 bad bytes �� in json
+ 5t24n 23:27:31.897 edge 1872 escapes: red    end
+ progress 100%
+ 5t24n 23:27:31.897 edge 1872 tab    here | wide: 日本語のログ 全角ＡＢＣ | combining: é ä | rtl: שלום السلام | emoji: 😀 👨‍👩‍👧 | zwsp:a​b
+ 5t24n 23:27:31.996 edge 1872 long: wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww…
+ 5t24n 23:27:31.996
+ 5t24n 23:27:31.996
+ 5t24n 23:27:51.000  INFO edge 1873 start
+ 5t24n 23:27:52.092 {"@timestamp":"2026-12-07T22:27:52.000Z","level":"INFO","message":"edge 1873 huge xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+ 5t24n 23:27:52.198 edge 1873 invalid utf8: ( after
+▏5t24n 23:27:52.198  WARN edge 1873 bad bytes �� in json
+ 5t24n 23:27:52.198 edge 1873 escapes: red    end
+ progress 100%
+ 5t24n 23:27:52.198 edge 1873 tab    here | wide: 日本語のログ 全角ＡＢＣ | combining: é ä | rtl: שלום السلام | emoji: 😀 👨‍👩‍👧 | zwsp:a​b
+ 5t24n 23:27:52.295 edge 1873 long: wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww…
+ 5t24n 23:27:52.295
+ 5t24n 23:27:52.295
+ 5t24n 23:28:12.000  INFO edge 1874 start
+ 5t24n 23:28:12.394 {"@timestamp":"2026-12-07T22:28:12.000Z","level":"INFO","message":"edge 1874 huge xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+ 5t24n 23:28:12.498 edge 1874 invalid utf8: ( after
+▏5t24n 23:28:12.498  WARN edge 1874 bad bytes �� in json
+ 5t24n 23:28:12.498 edge 1874 escapes: red    end
+ progress 100%
+ 5t24n 23:28:12.498 edge 1874 tab    here | wide: 日本語のログ 全角ＡＢＣ | combining: é ä | rtl: שלום السلام | emoji: 😀 👨‍👩‍👧 | zwsp:a​b
+ 5t24n 23:28:12.596 edge 1874 long: wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww…
+ 5t24n 23:28:12.596
+ 5t24n 23:28:12.596
+ 5t24n 23:28:32.000  INFO edge 1875 start
+ 5t24n 23:28:32.696 {"@timestamp":"2026-12-07T22:28:32.000Z","level":"INFO","message":"edge 1875 huge xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+ 5t24n 23:28:32.892 edge 1875 invalid utf8: ( after
+▏5t24n 23:28:32.893  WARN edge 1875 bad bytes �� in json
+ 5t24n 23:28:32.893 edge 1875 escapes: red    end
+ progress 100%
+ 5t24n 23:28:32.893 edge 1875 tab    here | wide: 日本語のログ 全角ＡＢＣ | combining: é ä | rtl: שלום السلام | emoji: 😀 👨‍👩‍👧 | zwsp:a​b
+ 5t24n 23:28:32.897 edge 1875 long: wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww…
+ 5t24n 23:28:32.897
+ 5t24n 23:28:32.897
+ › logs of edge-lines-6d86c6d757-5t24n available from Dec 7 23:27 only
+ LIVE 2.0/s   ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁█▁▁▁  5 warnings  ·  15m  ·  all pods  ·  levels all  ·  oldest first  ·  50/50 lines  ·  buffer 0%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

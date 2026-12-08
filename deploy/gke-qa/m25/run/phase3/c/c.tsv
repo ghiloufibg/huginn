@@ -1,0 +1,24 @@
+C-8a	pass	exit 0; huginn m25-37671c7+fixes
+C-8b	pass	exit 0; --help
+C-8c-kafka	pass	exit 0; kafka --help
+C-8c-trace	pass	exit 0; trace --help
+C-8c-completion	pass	exit 0; completion --help
+C-1a	pass	exit 1; unknown env: huginn: unknown environment "nosuchenv" (environments.yaml has: rec, prd, restricted, usage, kafka, scale)  [lists-known]
+C-1b	pass	exit 1; positional unknown env: huginn: unknown environment "nosuchenv" (environments.yaml has: rec, prd, restricted, usage, kafka, 
+C-1c	pass	exit 1; HUGINN_ENV unknown: huginn: unknown environment "nosuchenv" (environments.yaml has: rec, prd, restricted, usage, kafka, 
+C-5a	pass	exit 2; stdin /dev/null: huginn: needs an interactive terminal: run it in a terminal, not through a pipe or a redirection  escapes=0
+C-5b	pass	piped: no escape sequence
+C-2 [--since nonsense]	pass	exit 1 (README: bad argument): huginn: --since: invalid time window "nonsense": want e.g. 15m, 1h, 2d or tail 
+C-2 [--since 0]	pass	exit 1 (README: bad argument): huginn: --since: invalid time window "0": want e.g. 15m, 1h, 2d or tail 
+C-2 [--from notatime]	pass	exit 1 (README: bad argument): huginn: --from/--to: from: "notatime": want 2026-11-01 14:30, 14:30, now-90m or an RFC 3339 time 
+C-2 [--containers bogus]	pass	exit 1 (README: bad argument): huginn: --containers: unknown container mode "bogus" (app or all) 
+C-2 [--theme bogus]	pass	exit 1 (README: bad argument): huginn: unknown theme "bogus" (available: auto, light, dark, accessible, classic, none) 
+C-4 environments.yaml-syntax	pass	exit 2, environments.yaml:3:1
+C-4 environments.yaml-version	pass	exit 2, environments.yaml:13:1
+C-4 huginn.yaml-type	pass	exit 2, huginn.yaml:10:1
+C-4 services.yaml-syntax	pass	exit 2, services.yaml:1:1
+C-4 formats-unknown-decoder	pass	exit 2, formats/99-bad.yaml:2:1
+C-4 ui.yaml-unknown-key	pass	exit 2, ui.yaml:2:1
+C-4 kafka-bad-security	pass	exit 2, kafka/99-bad.yaml:4:1
+C-6 secrets in huginn.log	pass	0 suspicious lines of 100
+C-2 [from after to]	pass	exit 1: huginn: --from/--to: the start must be before the end 

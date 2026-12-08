@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › correlation › 37996f20a5b1…                                                  kubernetes · watching · synced 12:01:38
+ path no line yet
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                    ╭─────────────────────────────────────────────────────────────╮
+                                                                    │ Search id 37996f20a5b1…                                     │
+                                                                    │                                                             │
+                                                                    │ Read 40 containers of 40 pods, 10 services, in 2 namespaces │
+                                                                    │ over 1h of logs?                                            │
+                                                                    │                                                             │
+                                                                    │ enter search  esc cancel                                    │
+                                                                    ╰─────────────────────────────────────────────────────────────╯
+
+                                                                     nothing is read before you answer: enter searches, esc cancels
+
+                                                                                      t longer window  ·  esc back
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ CORRELATION   id 37996f20a5b1…  ·  1h  ·  oldest first  ·  0/0 lines  ·  buffer 0%  ·  dropped 0
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

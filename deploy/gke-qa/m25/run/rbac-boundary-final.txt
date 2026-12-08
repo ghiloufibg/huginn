@@ -1,0 +1,153 @@
+ok    identity: huginn-reader@huginn-kube-tui.iam.gserviceaccount.com
+== reads it must have, namespace by namespace
+ok    yes list pods in qa-rec
+ok    yes watch pods in qa-rec
+ok    yes list deployments in qa-rec
+ok    yes list events in qa-rec
+ok    yes list pods in qa-rec2
+ok    yes watch pods in qa-rec2
+ok    yes list deployments in qa-rec2
+ok    yes list events in qa-rec2
+ok    yes list pods in qa-usage
+ok    yes watch pods in qa-usage
+ok    yes list deployments in qa-usage
+ok    yes list events in qa-usage
+ok    yes list pods in qa-prd
+ok    yes watch pods in qa-prd
+ok    yes list deployments in qa-prd
+ok    yes list events in qa-prd
+ok    yes list pods in qa-kafka
+ok    yes watch pods in qa-kafka
+ok    yes list deployments in qa-kafka
+ok    yes list events in qa-kafka
+ok    yes list pods in qa-restricted
+ok    yes watch pods in qa-restricted
+ok    yes list deployments in qa-restricted
+ok    yes list events in qa-restricted
+ok    yes read pod logs in qa-rec
+ok    yes read pod logs in qa-rec2
+ok    yes read pod logs in qa-usage
+ok    yes read pod logs in qa-prd
+ok    yes read pod logs in qa-kafka
+== pods/log in qa-restricted: one pod only (X-8)
+ok    yes log of restricted-ok-0
+ok    no  log of restricted-blocked-0
+ok    no  log of any pod (no name)
+== the Metrics API grant: yes in qa-rec, qa-rec2, qa-usage; no in qa-prd, qa-kafka, qa-restricted (U-6)
+ok    yes list pods.metrics.k8s.io in qa-rec
+ok    yes get pods.metrics.k8s.io in qa-rec
+ok    no  watch pods.metrics.k8s.io in qa-rec (not granted)
+ok    yes list pods.metrics.k8s.io in qa-rec2
+ok    yes get pods.metrics.k8s.io in qa-rec2
+ok    no  watch pods.metrics.k8s.io in qa-rec2 (not granted)
+ok    yes list pods.metrics.k8s.io in qa-usage
+ok    yes get pods.metrics.k8s.io in qa-usage
+ok    no  watch pods.metrics.k8s.io in qa-usage (not granted)
+ok    no  list pods.metrics.k8s.io in qa-prd
+ok    no  list pods.metrics.k8s.io in qa-kafka
+ok    no  list pods.metrics.k8s.io in qa-restricted
+ok    no  list nodes.metrics.k8s.io (cluster-wide)
+ok    403 raw GET metrics of qa-prd (Forbidden before any proxying)
+== no write verb, no exec, no secrets, nothing cluster-wide
+ok    no  create pods in qa-rec
+ok    no  create deployments.apps in qa-rec
+ok    no  create statefulsets.apps in qa-rec
+ok    no  create jobs.batch in qa-rec
+ok    no  create configmaps in qa-rec
+ok    no  update pods in qa-rec
+ok    no  update deployments.apps in qa-rec
+ok    no  update statefulsets.apps in qa-rec
+ok    no  update jobs.batch in qa-rec
+ok    no  update configmaps in qa-rec
+ok    no  patch pods in qa-rec
+ok    no  patch deployments.apps in qa-rec
+ok    no  patch statefulsets.apps in qa-rec
+ok    no  patch jobs.batch in qa-rec
+ok    no  patch configmaps in qa-rec
+ok    no  delete pods in qa-rec
+ok    no  delete deployments.apps in qa-rec
+ok    no  delete statefulsets.apps in qa-rec
+ok    no  delete jobs.batch in qa-rec
+ok    no  delete configmaps in qa-rec
+ok    no  deletecollection pods in qa-rec
+ok    no  deletecollection deployments.apps in qa-rec
+ok    no  deletecollection statefulsets.apps in qa-rec
+ok    no  deletecollection jobs.batch in qa-rec
+ok    no  deletecollection configmaps in qa-rec
+ok    no  get secrets in qa-rec
+ok    no  exec into pods in qa-rec
+ok    no  port-forward in qa-rec
+ok    no  get pods/attach in qa-rec
+ok    no  create pods in qa-prd
+ok    no  create deployments.apps in qa-prd
+ok    no  create statefulsets.apps in qa-prd
+ok    no  create jobs.batch in qa-prd
+ok    no  create configmaps in qa-prd
+ok    no  update pods in qa-prd
+ok    no  update deployments.apps in qa-prd
+ok    no  update statefulsets.apps in qa-prd
+ok    no  update jobs.batch in qa-prd
+ok    no  update configmaps in qa-prd
+ok    no  patch pods in qa-prd
+ok    no  patch deployments.apps in qa-prd
+ok    no  patch statefulsets.apps in qa-prd
+ok    no  patch jobs.batch in qa-prd
+ok    no  patch configmaps in qa-prd
+ok    no  delete pods in qa-prd
+ok    no  delete deployments.apps in qa-prd
+ok    no  delete statefulsets.apps in qa-prd
+ok    no  delete jobs.batch in qa-prd
+ok    no  delete configmaps in qa-prd
+ok    no  deletecollection pods in qa-prd
+ok    no  deletecollection deployments.apps in qa-prd
+ok    no  deletecollection statefulsets.apps in qa-prd
+ok    no  deletecollection jobs.batch in qa-prd
+ok    no  deletecollection configmaps in qa-prd
+ok    no  get secrets in qa-prd
+ok    no  exec into pods in qa-prd
+ok    no  port-forward in qa-prd
+ok    no  get pods/attach in qa-prd
+ok    no  create pods in qa-restricted
+ok    no  create deployments.apps in qa-restricted
+ok    no  create statefulsets.apps in qa-restricted
+ok    no  create jobs.batch in qa-restricted
+ok    no  create configmaps in qa-restricted
+ok    no  update pods in qa-restricted
+ok    no  update deployments.apps in qa-restricted
+ok    no  update statefulsets.apps in qa-restricted
+ok    no  update jobs.batch in qa-restricted
+ok    no  update configmaps in qa-restricted
+ok    no  patch pods in qa-restricted
+ok    no  patch deployments.apps in qa-restricted
+ok    no  patch statefulsets.apps in qa-restricted
+ok    no  patch jobs.batch in qa-restricted
+ok    no  patch configmaps in qa-restricted
+ok    no  delete pods in qa-restricted
+ok    no  delete deployments.apps in qa-restricted
+ok    no  delete statefulsets.apps in qa-restricted
+ok    no  delete jobs.batch in qa-restricted
+ok    no  delete configmaps in qa-restricted
+ok    no  deletecollection pods in qa-restricted
+ok    no  deletecollection deployments.apps in qa-restricted
+ok    no  deletecollection statefulsets.apps in qa-restricted
+ok    no  deletecollection jobs.batch in qa-restricted
+ok    no  deletecollection configmaps in qa-restricted
+ok    no  get secrets in qa-restricted
+ok    no  exec into pods in qa-restricted
+ok    no  port-forward in qa-restricted
+ok    no  get pods/attach in qa-restricted
+ok    no  list pods in default
+ok    no  list pods in kube-system
+ok    no  list pods in all namespaces
+ok    no  list namespaces
+ok    no  get nodes
+ok    no  list secrets in all namespaces
+== the same through real requests
+ok    200 GET pods of qa-rec
+ok    200 GET pods of qa-restricted
+ok    403 GET pods of default
+ok    403 GET nodes
+ok    403 GET namespaces
+ok    403 GET secrets of qa-rec
+
+RESULT: boundary holds

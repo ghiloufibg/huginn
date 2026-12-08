@@ -1,0 +1,15 @@
+wait synced 60
+sleep 2
+key /
+type payloads
+key enter
+key enter
+wait n/N match 20
+sleep 30
+sleep 5
+mark
+sleep 30
+key esc
+key esc
+key q
+quit 6

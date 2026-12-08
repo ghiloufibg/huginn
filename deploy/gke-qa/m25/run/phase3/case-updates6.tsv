@@ -1,0 +1,5 @@
+item	kind	test_id	evidence	result	reason
+R-10	case	R-10	m25/run/phase3/RESULTS.md	pass (cluster; CLI only)	
+R-11	case	R-11	m25/run/phase3/RESULTS.md	pass (cluster)	
+R-12	case	R-12	m25/run/phase3/RESULTS.md	pass (cluster; no namespace deletion)	
+R-13	case	R-13	m25/run/phase3/RESULTS.md	pass (cluster; 60000 lines)	

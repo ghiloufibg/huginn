@@ -1,0 +1,38 @@
+# T-9a: a paste with a newline in the logs opens the filter on the pasted text alone; esc restores.
+wait synced 60
+key /
+type order-orch
+key enter
+key enter
+wait n/N match 20
+sleep 3
+mark
+paste d75209f806967f1059dd82cf74cdccfb\n
+wait filter d75209f8 5
+sleep 1
+key esc
+sleep 1
+mark
+absent filter d75209f8 2
+# a paste holding q, esc and ctrl-c bytes must be text, never keys: the app is still running after it
+paste qqq\x1b\x03 hello
+sleep 1
+key esc
+sleep 0.5
+key esc
+sleep 0.5
+# T-9c: a paste into a popup WITHOUT a prompt is dropped. The confirmation of a search has none (help has a search prompt).
+key ctrl+x
+sleep 0.5
+type 3877a2a4abd4809cce17e9396d7e1975
+key enter
+wait enter search 5
+mark
+paste dropped-text-xyz
+sleep 1
+absent dropped-text-xyz 1
+key esc
+sleep 0.5
+key esc
+key q
+quit 5

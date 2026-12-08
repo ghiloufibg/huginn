@@ -1,0 +1,20 @@
+wait synced 60
+sleep 1
+key /
+type edge-lines
+key enter
+sleep 0.5
+key enter
+wait logs 20
+sleep 6
+key enter
+sleep 1.5
+key esc
+sleep 1
+key J
+sleep 1
+key esc
+key esc
+sleep 1
+key q
+quit 5

@@ -1,0 +1,9 @@
+T-11	pass	the unicode payload (wide, combining, RTL, emoji) opened with O and in zoom: files with a U+FFFD: 0; lines: 30
+H-10	pass	tree open 60 s at 2 req/s: the first row [ in POST http://order-orchestrator:8080/orders 200 43 ms ███████�] changed in 0 of 60 samples; the screen kept the request (new requests do not enter a tree of one trace)
+N-6 idle services   	info	2355 bytes in 6 writes over 30 s = 78 B/s
+N-6 idle usage      	info	3496 bytes in 14 writes over 30 s = 116 B/s
+N-6 idle logs-quiet 	info	0 bytes in 0 writes over 30 s = 0 B/s
+N-9 new services	info	cpu .96% of a core, rss 53280 KB, threads 18, fds 15
+N-9 new logs	info	cpu 3.55% of a core, rss 76968 KB, threads 18, fds 15
+N-9 m22 services	info	cpu .78% of a core, rss 51364 KB, threads 18, fds 15
+N-9 m22 logs	info	cpu 2.75% of a core, rss 108484 KB, threads 18, fds 15

@@ -1,0 +1,15 @@
+n	step	ok	latency_ms	detail
+1	wait synced 60	ok	1819	
+2	sleep 1	ok		
+3	key /	ok		
+4	type payloads	ok		
+5	key enter	ok		
+6	key enter	ok		
+7	wait n/N match 20	ok	34	
+8	sleep 30	ok		
+9	mark	ok		
+10	sleep 40	ok		
+11	key esc	ok		
+12	key esc	ok		
+13	key q	ok		
+14	quit 6	ok		

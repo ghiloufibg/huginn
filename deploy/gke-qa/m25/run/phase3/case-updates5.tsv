@@ -1,0 +1,5 @@
+item	kind	test_id	evidence	result	reason
+T-2	case	T-2	m25/run/phase3/RESULTS.md	pass (cluster)	
+T-3	case	T-3	m25/run/phase3/RESULTS.md	pass (cluster; shift+click not tested)	
+T-5	case	T-5	m25/run/phase3/RESULTS.md	pass (cluster; after a FAIL fixed in D-093; panic injection not run)	
+T-9	case	T-9	m25/run/phase3/RESULTS.md	pass (cluster; the 4096 cap not seen on screen)	

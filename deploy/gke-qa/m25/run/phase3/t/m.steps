@@ -1,0 +1,4 @@
+wait synced 60
+sleep 1
+key q
+quit 5

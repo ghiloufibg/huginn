@@ -1,0 +1,57 @@
+t_ms	dir	bytes	note
+484	out	18	
+488	out	854	
+586	out	76	
+686	out	76	
+786	out	76	
+887	out	76	
+986	out	76	
+1086	out	76	
+1186	out	76	
+1286	out	76	
+1386	out	76	
+1489	out	4095	
+1490	out	230	
+1586	out	3046	
+1986	out	146	
+2086	out	35	
+2185	out	35	
+2285	out	35	
+2386	out	35	
+2486	out	35	
+2586	out	35	
+2686	out	35	
+2786	out	35	
+2886	out	35	
+2985	out	35	
+3085	out	35	
+3185	out	198	
+3490	in	1	key b'/'
+3519	out	186	
+3521	in	8	type
+3521	in	1	key b'\r'
+3552	in	1	key b'\r'
+3555	out	1352	
+3586	out	1056	
+3686	out	41	
+3786	out	35	
+3885	out	35	
+3985	out	35	
+4086	out	35	
+4185	out	35	
+4286	out	35	
+4386	out	35	
+4486	out	35	
+4586	out	35	
+4686	out	35	
+4786	out	35	
+4819	out	121	
+4885	out	41	
+4987	out	3664	
+31686	out	323	
+68588	in	1	key b'\x1b'
+68656	out	3079	
+68789	in	1	key b'\x1b'
+68852	out	3145	
+68989	in	1	key b'q'
+68995	out	63	

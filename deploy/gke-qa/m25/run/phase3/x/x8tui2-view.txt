@@ -1,0 +1,50 @@
+ huginn  RX  gke_huginn-kube-tui_us-east1_huginn-qa / qa-restricted   services › correlation › eeeeeeee-555…                                                     kubernetes · partial · synced 12:58:39
+ path qa-restricted/restricted-ok
+     +0 ms qa-restricted/restricted-ok restricted-ok-0 11:58:48.000  INFO restricted-ok tick
+    +5.0 s qa-restricted/restricted-ok restricted-ok-0 11:58:53.000  INFO restricted-ok tick
+   +10.0 s qa-restricted/restricted-ok restricted-ok-0 11:58:58.000  INFO restricted-ok tick
+   +15.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:03.000  INFO restricted-ok tick
+   +20.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:08.000  INFO restricted-ok tick
+   +25.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:13.000  INFO restricted-ok tick
+   +30.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:18.000  INFO restricted-ok tick
+   +35.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:23.000  INFO restricted-ok tick
+   +40.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:28.000  INFO restricted-ok tick
+   +45.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:33.000  INFO restricted-ok tick
+   +50.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:38.000  INFO restricted-ok tick
+   +55.0 s qa-restricted/restricted-ok restricted-ok-0 11:59:43.000  INFO restricted-ok tick
+ +1 m 00 s qa-restricted/restricted-ok restricted-ok-0 11:59:48.000  INFO restricted-ok tick
+ +1 m 05 s qa-restricted/restricted-ok restricted-ok-0 11:59:53.000  INFO restricted-ok tick
+ +1 m 10 s qa-restricted/restricted-ok restricted-ok-0 11:59:58.000  INFO restricted-ok tick
+ +1 m 15 s qa-restricted/restricted-ok restricted-ok-0 12:00:03.000  INFO restricted-ok tick
+ +1 m 20 s qa-restricted/restricted-ok restricted-ok-0 12:00:08.000  INFO restricted-ok tick
+ +1 m 25 s qa-restricted/restricted-ok restricted-ok-0 12:00:13.000  INFO restricted-ok tick
+ +1 m 30 s qa-restricted/restricted-ok restricted-ok-0 12:00:18.000  INFO restricted-ok tick
+ +1 m 35 s qa-restricted/restricted-ok restricted-ok-0 12:00:23.000  INFO restricted-ok tick
+ +1 m 40 s qa-restricted/restricted-ok restricted-ok-0 12:00:28.000  INFO restricted-ok tick
+ +1 m 45 s qa-restricted/restricted-ok restricted-ok-0 12:00:33.000  INFO restricted-ok tick
+ +1 m 50 s qa-restricted/restricted-ok restricted-ok-0 12:00:38.000  INFO restricted-ok tick
+ +1 m 55 s qa-restricted/restricted-ok restricted-ok-0 12:00:43.000  INFO restricted-ok tick
+ +2 m 00 s qa-restricted/restricted-ok restricted-ok-0 12:00:48.000  INFO restricted-ok tick
+ +2 m 05 s qa-restricted/restricted-ok restricted-ok-0 12:00:53.000  INFO restricted-ok tick
+ +2 m 10 s qa-restricted/restricted-ok restricted-ok-0 12:00:58.000  INFO restricted-ok tick
+ +2 m 15 s qa-restricted/restricted-ok restricted-ok-0 12:01:03.000  INFO restricted-ok tick
+ +2 m 20 s qa-restricted/restricted-ok restricted-ok-0 12:01:08.000  INFO restricted-ok tick
+ +2 m 25 s qa-restricted/restricted-ok restricted-ok-0 12:01:13.000  INFO restricted-ok tick
+ +2 m 30 s qa-restricted/restricted-ok restricted-ok-0 12:01:18.000  INFO restricted-ok tick
+ +2 m 35 s qa-restricted/restricted-ok restricted-ok-0 12:01:23.000  INFO restricted-ok tick
+ +2 m 40 s qa-restricted/restricted-ok restricted-ok-0 12:01:28.000  INFO restricted-ok tick
+ +2 m 45 s qa-restricted/restricted-ok restricted-ok-0 12:01:33.000  INFO restricted-ok tick
+ +2 m 50 s qa-restricted/restricted-ok restricted-ok-0 12:01:38.000  INFO restricted-ok tick
+ +2 m 55 s qa-restricted/restricted-ok restricted-ok-0 12:01:43.000  INFO restricted-ok tick
+ +3 m 00 s qa-restricted/restricted-ok restricted-ok-0 12:01:48.000  INFO restricted-ok tick
+ +3 m 05 s qa-restricted/restricted-ok restricted-ok-0 12:01:53.000  INFO restricted-ok tick
+ +3 m 10 s qa-restricted/restricted-ok restricted-ok-0 12:01:58.000  INFO restricted-ok tick
+ +3 m 15 s qa-restricted/restricted-ok restricted-ok-0 12:02:03.000  INFO restricted-ok tick
+ +3 m 20 s qa-restricted/restricted-ok restricted-ok-0 12:02:08.000  INFO restricted-ok tick
+ +3 m 25 s qa-restricted/restricted-ok restricted-ok-0 12:02:13.000  INFO restricted-ok tick
+ +3 m 30 s qa-restricted/restricted-ok restricted-ok-0 12:02:18.000  INFO restricted-ok tick
+ +3 m 35 s qa-restricted/restricted-ok restricted-ok-0 12:02:23.000  INFO restricted-ok tick
+ +3 m 40 s qa-restricted/restricted-ok restricted-ok-0 12:02:28.000  INFO restricted-ok tick
+ +3 m 45 s qa-restricted/restricted-ok restricted-ok-0 12:02:33.000  INFO restricted-ok tick
+ CORRELATION   id eeeeeeee-555…  ·  719 lines · 1 services · 1 namespaces · 1 pods · +59 m 53 s  ·  1 notice: qa-restricted/restricted-blocked-0/restricted-blocked not read: logs of restricted-block…
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

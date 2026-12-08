@@ -1,0 +1,19 @@
+N-17	pass	scanned 365 files (PTY captures, debug logs, saved files, tmux captures, proxy log) for the Kafka password, the truststore password, access tokens (ya29., JWT), private keys: 0 files with a hit
+N-18	info	saved file mode 600 in a 700 directory; debug log mode 600 in a 700 directory
+R-8	pass	SIGKILL: the pane was left as the process left it [ huginn REC gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,| REPO WL PODS STATUS▾ RST LAST VERSION AGE WHY │ crash-l|] (reset needed, as documented); a new run syncs (1); objects seen before/after: 0 / 0; Huginn creates none (N-26: 0 non-GET requests)
+R-6 services	pass	2000 keys + 4 pastes: status exit 0 alt_screen_left yes mouse_off yes cursor_shown yes 
+R-6 usage	pass	2000 keys + 4 pastes: status exit 0 alt_screen_left yes mouse_off yes cursor_shown yes 
+R-6 kafka	pass	2000 keys + 4 pastes: status exit 0 alt_screen_left yes mouse_off yes cursor_shown yes 
+R-6 request-tree	pass	2000 keys + 4 pastes: status exit 0 alt_screen_left yes mouse_off yes cursor_shown yes 
+R-16a	info	search with the credential bad from +8 s to +20 s: exit 1, 0 of 12 lines, 0 notices; first: 
+R-16b	CHECK	a new search after the credential is renewed: 0 of 12 lines
+T-4	pass	y on 3 selected lines: message [ y copy Y copy raw ctrl+s save V range m mark j/k move esc clear ? help]; Windows clipboard now: [8qtkp 23:38:40.400 PAYLOAD-P13 raw bytes �� in a plain line {"a":1,"b":[{"c":2}]} end||]
+H-11	info	h from zoom: [services › order-orchestrator › logs › request b0b452e4a798…  ]; h on a line without a trace: [ this line has no trace_id: map fields.trace_id in its format LIVE 6 warnings · 15m · all pods · levels all]
+N-13 enter to the logs screen ready (ms), 3 runs: 38 36 37 N-15	info	kafka read --tail 100 (3 partitions, CLI incl. start): 4111 ms; follow rate seen in the TUI: 1.0/s
+U-15a	pass	usage.refresh 5s: 12 metrics lists in 60 s (about 12 expected; 15 s default gave 9 earlier in 60 s... see below)
+U-15c	pass	warn >= crit: [huginn: the config folder /home/ghiloufi/m25/cfg-u15b has 1 error (see docs/CONFIG.md):   ui.yaml:19:16  usage.thresholds.warn: must be below crit (80) ]
+U-15d	pass	usage.enabled false: u does nothing; key bar mentions usage: 0
+U-20 80x16	pass	usage at 80x16: widest line 80 characters; columns shown:  NAMESPACE / SERVICE PODS CPU %LIM MEMORY %LIM NOTE
+U-20 100x24	pass	usage at 100x24: widest line 100 characters; columns shown:  NAMESPACE / SERVICE STATE PODS CPU of limit MEMORY of limit
+P-4a	info	remap sort to S: S -> [sort name]; old s -> [sort name]
+P-4b	info	an unknown action: [huginn: the config folder /home/ghiloufi/m25/cfg-p4 has 1 error (see docs/CONFIG.md):   ui.yaml:6:1  keymap: unknown action "folow" (actions: see docs/CONFIG.md, ui.yaml) ]

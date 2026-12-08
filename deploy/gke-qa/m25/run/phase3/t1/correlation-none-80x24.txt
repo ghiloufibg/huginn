@@ -1,0 +1,24 @@
+ huginn  REC  services › correlation › aaaaaaaa-111…        watching · 00:18:05
+ path no line yet
+
+
+
+
+
+
+
+
+                 no line with this id in 43 containers over 1h
+         check fields.trace_id in the formats of the services involved
+
+                          t longer window  ·  esc back
+
+
+
+
+
+
+
+
+ CORRELATION   id aaaaaaaa-111…  ·  no line found  ·  1h  ·  cols pod time lev…
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

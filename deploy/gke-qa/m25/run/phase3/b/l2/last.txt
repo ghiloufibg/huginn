@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › range-emitter › logs                                                         kubernetes · watching · synced 00:38:04
+ pods  all 2   │  emitter-0 ✓ Healthy 1.36  │  emitter-1 ✓ Healthy 1.36
+ range-emitter-0 00:35:37.144  INFO qa.range.steady                : pod=range-emitter-0 seq=002049 mode=steady
+ range-emitter-1 00:35:37.162  INFO qa.range.noisy                 : pod=range-emitter-1 seq=001990 mode=steady
+ range-emitter-0 00:35:37.169  INFO qa.range.noisy                 : pod=range-emitter-0 seq=002050 mode=steady
+ range-emitter-1 00:35:37.187  INFO qa.range.steady                : pod=range-emitter-1 seq=001991 mode=steady
+ range-emitter-0 00:35:37.194  INFO qa.range.steady                : pod=range-emitter-0 seq=002051 mode=steady
+ range-emitter-1 00:35:37.212  INFO qa.range.steady                : pod=range-emitter-1 seq=001992 mode=steady
+ range-emitter-0 00:35:37.219  INFO qa.range.steady                : pod=range-emitter-0 seq=002052 mode=steady
+ range-emitter-1 00:35:37.237  INFO qa.range.steady                : pod=range-emitter-1 seq=001993 mode=steady
+ range-emitter-0 00:35:37.244  INFO qa.range.steady                : pod=range-emitter-0 seq=002053 mode=steady
+ range-emitter-1 00:35:37.262  INFO qa.range.steady                : pod=range-emitter-1 seq=001994 mode=steady
+ range-emitter-0 00:35:37.270  INFO qa.range.steady                : pod=range-emitter-0 seq=002054 mode=steady
+ range-emitter-1 00:35:37.288  INFO qa.range.noisy                 : pod=range-emitter-1 seq=001995 mode=steady
+ range-emitter-0 00:35:37.295  INFO qa.range.noisy                 : pod=range-emitter-0 seq=002055 mode=steady
+ range-emitter-1 00:35:37.313  INFO qa.range.steady                : pod=range-emitter-1 seq=001996 mode=steady
+ range-emitter-0 00:35:37.320  INFO qa.range.steady                : pod=range-emitter-0 seq=002056 mode=steady
+ range-emitter-1 00:35:37.338  INFO qa.range.steady                : pod=range-emitter-1 seq=001997 mode=steady
+ range-emitter-0 00:35:37.345  INFO qa.range.steady                : pod=range-emitter-0 seq=002057 mode=steady
+ range-emitter-1 00:35:37.363  INFO qa.range.steady                : pod=range-emitter-1 seq=001998 mode=steady
+ range-emitter-0 00:35:37.371  INFO qa.range.steady                : pod=range-emitter-0 seq=002058 mode=steady
+ range-emitter-1 00:35:37.388  INFO qa.range.steady                : pod=range-emitter-1 seq=001999 mode=steady
+ range-emitter-0 00:35:37.396  INFO qa.range.steady                : pod=range-emitter-0 seq=002059 mode=steady
+ range-emitter-1 00:35:37.414  INFO qa.range.noisy                 : pod=range-emitter-1 seq=002000 mode=steady
+ range-emitter-0 00:35:37.421  INFO qa.range.noisy                 : pod=range-emitter-0 seq=002060 mode=steady
+ range-emitter-1 00:35:37.439  INFO qa.range.steady                : pod=range-emitter-1 seq=002001 mode=steady
+ range-emitter-0 00:35:37.446  INFO qa.range.steady                : pod=range-emitter-0 seq=002061 mode=steady
+ range-emitter-1 00:35:37.464  INFO qa.range.steady                : pod=range-emitter-1 seq=002002 mode=steady
+ range-emitter-0 00:35:37.471  INFO qa.range.steady                : pod=range-emitter-0 seq=002062 mode=steady
+ range-emitter-1 00:35:37.489  INFO qa.range.steady                : pod=range-emitter-1 seq=002003 mode=steady
+ range-emitter-0 00:35:37.497  INFO qa.range.steady                : pod=range-emitter-0 seq=002063 mode=steady
+ range-emitter-1 00:35:37.514  INFO qa.range.steady                : pod=range-emitter-1 seq=002004 mode=steady
+ range-emitter-0 00:35:37.522  INFO qa.range.steady                : pod=range-emitter-0 seq=002064 mode=steady
+ range-emitter-1 00:35:37.539  INFO qa.range.noisy                 : pod=range-emitter-1 seq=002005 mode=steady
+ range-emitter-0 00:35:37.547  INFO qa.range.noisy                 : pod=range-emitter-0 seq=002065 mode=steady
+ range-emitter-1 00:35:37.565  INFO qa.range.steady                : pod=range-emitter-1 seq=002006 mode=steady
+ range-emitter-0 00:35:37.572  INFO qa.range.steady                : pod=range-emitter-0 seq=002066 mode=steady
+ range-emitter-1 00:35:37.590  INFO qa.range.steady                : pod=range-emitter-1 seq=002007 mode=steady
+ range-emitter-0 00:35:37.598  INFO qa.range.steady                : pod=range-emitter-0 seq=002067 mode=steady
+ range-emitter-1 00:35:37.615  INFO qa.range.steady                : pod=range-emitter-1 seq=002008 mode=steady
+ range-emitter-0 00:35:37.623  INFO qa.range.steady                : pod=range-emitter-0 seq=002068 mode=steady
+ range-emitter-1 00:35:37.640  INFO qa.range.steady                : pod=range-emitter-1 seq=002009 mode=steady
+ range-emitter-0 00:35:37.648  INFO qa.range.steady                : pod=range-emitter-0 seq=002069 mode=steady
+ range-emitter-1 00:35:37.665  INFO qa.range.noisy                 : pod=range-emitter-1 seq=002010 mode=steady
+ range-emitter-0 00:35:37.673  INFO qa.range.noisy                 : pod=range-emitter-0 seq=002070 mode=steady
+ range-emitter-1 00:35:37.691  INFO qa.range.steady                : pod=range-emitter-1 seq=002011 mode=steady
+ range-emitter-0 00:35:37.698  INFO qa.range.steady                : pod=range-emitter-0 seq=002071 mode=steady
+ range-emitter-1 00:35:37.716  INFO qa.range.steady                : pod=range-emitter-1 seq=002012 mode=steady
+ RANGE   Dec 8 00:34:46 → 00:35:46  ·  page 5 (last)  ·  all pods  ·  levels all  ·  oldest first  ·  696/696 lines  ·  buffer 69%  ·  dropped 0
+ [/] page  / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

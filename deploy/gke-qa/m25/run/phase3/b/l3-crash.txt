@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › crash-loop › logs › previous instance                                        kubernetes · watching · synced 23:21:29
+ pods  all 1   │  s7qmz ✗ CrashLoopBackOff 168 restarts 1.36
+ s7qmz 23:17:17.000  INFO starting crash-loop
+▌s7qmz 23:17:17.000 ERROR qa.crash                       : cannot start
+▌  ↳ java.lang.IllegalStateException: no database   [+2 lines, enter to open]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ PREVIOUS INSTANCE   1 error  ·  whole instance  ·  all pods  ·  levels all  ·  oldest first  ·  2/2 lines  ·  buffer 0%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

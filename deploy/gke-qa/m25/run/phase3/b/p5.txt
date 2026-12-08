@@ -1,0 +1,24 @@
+ huginn  RESTRICTED  services › correlation › eeeeeeee-555…  partial · 00:21:44
+ path no line yet
+
+
+
+        ╭─────────────────────────────────────────────────────────────╮
+        │ Search id eeeeeeee-555…                                     │
+        │                                                             │
+        │ Read 45 containers of 45 pods, 15 services, in 3 namespaces │
+        │ over 1h of logs?                                            │
+        │                                                             │
+        │ enter search  esc cancel                                    │
+        ╰─────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+ CORRELATION   id eeeeeeee-555…  ·  1h  ·  cols pod time level msg  ·  oldest …
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs                                                    kubernetes · watching · synced 11:58:33
+ pods  all 1   │  7np7c ✓ Healthy m25
+
+
+
+
+
+
+
+
+
+
+
+                                                                  ╭─────────────────────────────────────────────────────────────────╮
+                                                                  │ Correlation id  every line of the id, in every namespace of rec │
+                                                                  │                                                                 │
+                                                                  │ id  37996f20a5b14afd7d8a5aff4e64f4f8_                           │
+                                                                  │                                                                 │
+                                                                  │ type or paste a UUID, or any id of 8 characters or more         │
+                                                                  │                                                                 │
+                                                                  │ enter search  ctrl+u clear  esc cancel                          │
+                                                                  ╰─────────────────────────────────────────────────────────────────╯
+
+                                                                                      no log line in the last 15m
+
+                                                                             t longer window  ·  0 last lines  ·  esc back
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ LIVE   15m  ·  all pods  ·  levels all  ·  oldest first  ·  0/0 lines  ·  buffer 0%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

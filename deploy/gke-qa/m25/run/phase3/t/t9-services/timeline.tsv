@@ -1,0 +1,31 @@
+t_ms	dir	bytes	note
+687	out	18	
+690	out	854	
+790	out	76	
+889	out	76	
+991	out	76	
+1088	out	76	
+1188	out	76	
+1288	out	76	
+1389	out	76	
+1489	out	76	
+1589	out	76	
+1689	out	76	
+1788	out	76	
+1890	out	3824	
+1990	out	1670	
+2389	out	41	
+2422	out	179	
+2891	in	49	paste 37 bytes
+2923	out	1152	
+3924	in	1	key b'\x1b'
+3988	out	772	
+4189	out	160	
+4626	in	4212	paste 4200 bytes
+4656	out	1598	
+6128	in	1	key b'\x1b'
+6190	out	1556	
+6830	in	1	key b'\x1b'
+6992	out	43	
+7031	in	1	key b'q'
+7043	out	67	

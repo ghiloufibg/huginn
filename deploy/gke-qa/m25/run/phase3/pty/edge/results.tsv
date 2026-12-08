@@ -1,0 +1,21 @@
+n	step	ok	latency_ms	detail
+1	wait synced 60	ok	1669	
+2	sleep 1	ok		
+3	key /	ok		
+4	type edge-lines	ok		
+5	key enter	ok		
+6	sleep 0.5	ok		
+7	key enter	ok		
+8	wait logs 20	ok	30	
+9	sleep 6	ok		
+10	key enter	ok		
+11	sleep 1.5	ok		
+12	key esc	ok		
+13	sleep 1	ok		
+14	key J	ok		
+15	sleep 1	ok		
+16	key esc	ok		
+17	key esc	ok		
+18	sleep 1	ok		
+19	key q	ok		
+20	quit 5	ok		

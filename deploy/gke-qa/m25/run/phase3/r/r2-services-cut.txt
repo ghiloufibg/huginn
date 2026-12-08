@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services                                                                             kubernetes · error: unreachable · retrying
+ REPO                  WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                               │ crash-loop ───────────────────────────────────────────────────────────────────
+ FAILING 1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────│ WORKLOADS
+ oom                    1    0/1  ✗ OOMKilled         134    5m  1.36            11h  stale · oom: OOMKilled exit 137, …│   Deployment crash-loop  0/1 ready  1/1 updated  1.36
+ DEGRADED/PENDING 2 ────────────────────────────────────────────────────────────────────────────────────────────────────│ DEPLOYED
+ crash-loop             1    0/1  ▲ Degraded          140    7m  1.36            11h  stale · 1 of 1 pods not ready · l…│   crash-loop  Dec 7 08:55  11h ago
+ loadgen                1    0/0  ○ scaled to 0         0     -                  12h  stale · scaled to 0               │ PODS
+ HEALTHY 8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────│   s7qmz  Degraded  0/1 ready  140 restarts  last: Error exit 1, 7m ago  gk3-hu
+ dense                  1    1/1  ✓ Healthy             0     -  1.36             4h  stale                             │ WARNINGS
+ edge-lines             1    1/1  ✓ Healthy             0     -  1.36            11h  stale                             │   2m  BackOff (x603)
+ ledger-stub            1    1/1  ✓ Healthy             0     -  m25             12h  stale                             │     Back-off restarting failed container crash-loop in pod crash-loop-
+ order-orchestrator K   1    1/1  ✓ Healthy             0     -  m25             12h  stale                             │     58b96bb674-s7qmz_qa-rec(2da36018-f67d-41fc-bed5-69ecdde4a9bf)
+ payloads               1    1/1  ✓ Healthy             0     -  1.36             7h  stale                             │
+ payment-service        1    1/1  ✓ Healthy             0     -  m25             12h  stale                             │
+ report-cron            1    0/0  ✓ Healthy             0     -  1.36            11h  stale                             │
+ volume                 2  30/30  ✓ Healthy             0     -  1.36            12h  stale                             │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+ SERVICES   stale since 20:52 (1m)  ·  1 failing · 2 degraded/pending · 8 healthy · 11 repos  ·  sort status  ·  namespace qa-rec2: unreachable, qa-rec: unreachable
+ enter logs  u usage  / filter  s sort  p preview  r resync  ctrl+e env  f2 keys  q quit  ? help

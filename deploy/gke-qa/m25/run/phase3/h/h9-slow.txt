@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs › request 419e8c1294b2…                            kubernetes · watching · synced 12:27:30
+ REQUEST / CALL                                                                                                                       STATUS      TOOK  0                                          61 ms
+ in POST http://order-orchestrator:8080/orders                                                                                           200     61 ms  ███████████████████████████████████████████████
+  ├─ out GET http://audit-stream/untracked/20                                                                                       no reply                      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  │     → request  12:12:58.506  pod 7np7c  ·  http out
+  │         no body logged
+  │     ← reply: not in the loaded lines
+  └─ out POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments                                                             200     25 ms              ███████████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 419e8c1294b28be6ff4ff4f736836962  ·  1 request received  ·  2 calls  ·  1 without reply
+ j/k move  enter bodies / zoom  esc back  ? help

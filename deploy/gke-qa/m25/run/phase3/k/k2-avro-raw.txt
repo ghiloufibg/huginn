@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › kafka › orders-avro                                     kubernetes · watching · synced 14:10:27
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                             ⠇ reading orders-avro, last 100 per partition
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ records as bytes, not decoded   LOADING   last 100 per partition  ·  0 records  ·  uncommitted  ·  not decoded
+ enter zoom  / filter  1-7 window  0 tail  b range  f follow  space pause  i isolation  D decode  y copy  esc back

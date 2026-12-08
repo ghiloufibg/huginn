@@ -1,0 +1,4 @@
+24 qa-rec/order-orchestrator
+6 qa-rec2/ledger-stub
+20 qa-rec2/payment-service
+50 TOTAL

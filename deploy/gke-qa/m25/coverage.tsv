@@ -1,386 +1,368 @@
 item	kind	test_id	evidence	result	reason
-add_filter	action	W-walk,L-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-all_containers	action	W-walk,L-6	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-all_levels	action	W-walk,L-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-back	action	W-walk,S-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-bottom	action	W-walk,S-1,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-bug_report	action	W-walk,L-11	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-columns	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-columns_cycle	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-context	action	W-walk,L-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-copy	action	W-walk,L-8	m25/dry-run/walk.tsv	FAIL	1 of 102 cases (y on logs selecting, walk of 2026-12-06): the process ignored ctrl+c and SIGTERM and needed SIGKILL. Not reproduced in 108 replays (serial and 8 parallel), so unexplained, not cleared. To watch in the cluster run (R-14 key mashing, R-1 race).
-copy_raw	action	W-walk,L-8	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-correlation_from_line	action	W-walk,X-1,X-6,X-13	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-correlation_search	action	W-walk,X-2,T-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-diagnostics	action	W-walk,L-11	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-down	action	W-walk,S-1,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-error_groups	action	W-walk,L-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-errors_only	action	W-walk,L-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-field_exclude	action	W-walk,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-field_keep	action	W-walk,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-field_next	action	W-walk,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-field_prev	action	W-walk,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-filter	action	W-walk,S-3,L-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-filter_mode	action	W-walk,L-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-find_service	action	W-walk,S-7	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-focus	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-follow	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-fullscreen	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-help	action	W-walk,S-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-json_view	action	W-walk,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-kafka	action	W-walk,K-*	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-kafka_isolation	action	W-walk,K-*	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-kafka_raw	action	W-walk,K-*	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-key_bar	action	W-walk,S-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-levels	action	W-walk,L-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-mark	action	W-walk,L-8	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-next_entry	action	W-walk,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-next_error	action	W-walk,L-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-next_match	action	W-walk,L-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-open	action	W-walk,S-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-order	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-page_down	action	W-walk,S-1,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-page_next	action	W-walk,L-2	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-page_prev	action	W-walk,L-2	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-page_up	action	W-walk,S-1,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pan_left	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pan_left_half	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pan_right	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pan_right_half	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pause	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-payload	action	W-walk,J-1,J-2,J-3	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pod_id	action	W-walk,L-6	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pod_scope	action	W-walk,L-6	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-pod_selector	action	W-walk,L-6	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-prev_entry	action	W-walk,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-prev_error	action	W-walk,L-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-prev_match	action	W-walk,L-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-preview	action	W-walk,S-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-previous_logs	action	W-walk,L-3	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-quit	action	W-walk,S-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-refresh	action	W-walk,S-8	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-regex	action	W-walk,L-4	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-request_tree	action	W-walk,H-1,H-2	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-reset_display	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-save	action	W-walk,L-8	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-select	action	W-walk,L-8	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-show_muted	action	W-walk,L-12	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-sort	action	W-walk,S-2,U-13	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-switch_env	action	W-walk,S-6,L-14	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-timestamps	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-top	action	W-walk,S-1,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-up	action	W-walk,S-1,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-usage	action	W-walk,U-12	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-usage_logs	action	W-walk,U-12	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-usage_view	action	W-walk,U-12	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-view_trace	action	W-walk,L-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-warn_and_error	action	W-walk,L-5	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_1	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_2	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_3	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_4	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_5	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_6	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_7	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_head	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_next	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_pick	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_range	action	W-walk,L-2	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window_tail	action	W-walk,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-wrap	action	W-walk,L-7,L-15	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-C-1	case	C-1			
-C-2	case	C-2			
-C-3	case	C-3			
-C-4	case	C-4			
-C-5	case	C-5			
-C-6	case	C-6			
-C-7	case	C-7			
-C-8	case	C-8			
-C-9	case	C-9			
-G-1	case	G-1			
-G-2	case	G-2			
-H-1	case	H-1			
-H-10	case	H-10			
-H-11	case	H-11			
-H-12	case	H-12			
-H-2	case	H-2			
-H-3	case	H-3			
-H-4	case	H-4			
-H-5	case	H-5			
-H-6	case	H-6			
-H-7	case	H-7			
-H-8	case	H-8			
-H-9	case	H-9			
-J-1	case	J-1			
-J-2	case	J-2			
-J-3	case	J-3			
-J-4	case	J-4			
-J-5	case	J-5			
-J-6	case	J-6			
-J-7	case	J-7			
-L-1	case	L-1			
-L-10	case	L-10			
-L-11	case	L-11			
-L-12	case	L-12			
-L-13	case	L-13			
-L-14	case	L-14			
-L-15	case	L-15			
-L-2	case	L-2			
-L-3	case	L-3			
-L-4	case	L-4			
-L-5	case	L-5			
-L-6	case	L-6			
-L-7	case	L-7			
-L-8	case	L-8			
-L-9	case	L-9			
-N-1	case	N-1			
-N-10	case	N-10			
-N-11	case	N-11			
-N-12	case	N-12			
-N-13	case	N-13			
-N-14	case	N-14			
-N-15	case	N-15			
-N-16	case	N-16			
-N-17	case	N-17			
-N-18	case	N-18			
-N-19	case	N-19			
-N-2	case	N-2			
-N-20	case	N-20			
-N-21	case	N-21			
-N-22	case	N-22			
-N-23	case	N-23			
-N-24	case	N-24			
-N-25	case	N-25			
-N-26	case	N-26			
-N-3	case	N-3			
-N-4	case	N-4			
-N-5	case	N-5			
-N-6	case	N-6			
-N-7	case	N-7			
-N-8	case	N-8			
-N-9	case	N-9			
-P-1	case	P-1			
-P-2	case	P-2			
-P-3	case	P-3			
-P-4	case	P-4			
-P-5	case	P-5			
-R-1	case	R-1			
-R-10	case	R-10			
-R-11	case	R-11			
-R-12	case	R-12			
-R-13	case	R-13			
-R-14	case	R-14			
-R-15	case	R-15			
-R-16	case	R-16			
-R-2	case	R-2			
-R-3	case	R-3			
-R-4	case	R-4			
-R-5	case	R-5			
-R-6	case	R-6			
-R-7	case	R-7			
-R-8	case	R-8			
-R-9	case	R-9			
-S-1	case	S-1			
-S-10	case	S-10			
-S-11	case	S-11			
-S-2	case	S-2			
-S-3	case	S-3			
-S-4	case	S-4			
-S-5	case	S-5			
-S-6	case	S-6			
-S-7	case	S-7			
-S-8	case	S-8			
-S-9	case	S-9			
-T-1	case	T-1			
-T-10	case	T-10			
-T-11	case	T-11			
-T-2	case	T-2			
-T-3	case	T-3			
-T-4	case	T-4			
-T-5	case	T-5			
-T-6	case	T-6			
-T-7	case	T-7			
-T-8	case	T-8			
-T-9	case	T-9			
-U-12	case	U-12			
-U-13	case	U-13			
-U-14	case	U-14			
-U-15	case	U-15			
-U-16	case	U-16			
-U-17	case	U-17			
-U-18	case	U-18			
-U-19	case	U-19			
-U-20	case	U-20			
-U-21	case	U-21			
-X-1	case	X-1			
-X-10	case	X-10			
-X-11	case	X-11			
-X-12	case	X-12			
-X-13	case	X-13			
-X-14	case	X-14			
-X-15	case	X-15			
-X-16	case	X-16			
-X-2	case	X-2			
-X-3	case	X-3			
-X-4	case	X-4			
-X-5	case	X-5			
-X-6	case	X-6			
-X-7	case	X-7			
-X-8	case	X-8			
-X-9	case	X-9			
-exit 0	cli	C-8,X-9			
-exit 1	cli	C-7,X-10,X-11			
-exit 2	cli	C-1,C-2,C-4,C-5			
-huginn	cli	C-1,C-5			
-huginn --config	cli	C-4			
-huginn --containers	cli	C-3			
-huginn --demo	cli	C-1			
-huginn --env	cli	C-1			
-huginn --from	cli	C-2			
-huginn --help	cli	C-8			
-huginn --log-level	cli	C-6			
-huginn --repo	cli	C-2			
-huginn --since	cli	C-2			
-huginn --theme	cli	C-3			
-huginn --to	cli	C-2			
-huginn --version	cli	C-8			
-huginn completion	cli	C-8			
-huginn completion --help	cli	C-8			
-huginn kafka	cli	C-7			
-huginn kafka --config	cli	C-7			
-huginn kafka --demo	cli	C-7			
-huginn kafka --env	cli	C-7			
-huginn kafka --help	cli	C-7			
-huginn kafka --log-level	cli	C-7			
-huginn kafka check	cli	C-7			
-huginn kafka check --config	cli	C-7			
-huginn kafka check --demo	cli	C-7			
-huginn kafka check --env	cli	C-7			
-huginn kafka check --help	cli	C-7			
-huginn kafka check --log-level	cli	C-7			
-huginn kafka read	cli	C-7			
-huginn kafka read --committed	cli	C-7			
-huginn kafka read --config	cli	C-7			
-huginn kafka read --demo	cli	C-7			
-huginn kafka read --env	cli	C-7			
-huginn kafka read --follow	cli	C-7			
-huginn kafka read --from	cli	C-7			
-huginn kafka read --help	cli	C-7			
-huginn kafka read --log-level	cli	C-7			
-huginn kafka read --no-decode	cli	C-7			
-huginn kafka read --raw	cli	C-7			
-huginn kafka read --since	cli	C-7			
-huginn kafka read --tail	cli	C-7			
-huginn kafka read --to	cli	C-7			
-huginn trace	cli	X-9,X-12			
-huginn trace --config	cli	X-9			
-huginn trace --containers	cli	X-11			
-huginn trace --demo	cli	X-9			
-huginn trace --env	cli	X-9			
-huginn trace --from	cli	X-11			
-huginn trace --help	cli	X-9			
-huginn trace --id-field	cli	X-11			
-huginn trace --id-pattern	cli	X-11			
-huginn trace --log-level	cli	X-9			
-huginn trace --namespace	cli	X-11			
-huginn trace --raw	cli	X-11			
-huginn trace --since	cli	X-11			
-huginn trace --to	cli	X-11			
-huginn trace --yes	cli	X-10			
-1. Starting Huginn with a folder	config	C-4,P-2			
-10. `kafka/<name>.yaml`	config	K-*			
+add_filter	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+all_containers	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+all_levels	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+back	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+bottom	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+columns	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+columns_cycle	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+context	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+copy	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	1 of 102 cases (y on logs selecting, walk of 2026-12-06): the process ignored ctrl+c and SIGTERM and needed SIGKILL. Not reproduced in 108 replays (serial and 8 parallel), so unexplained, not cleared. To watch in the cluster run (R-14 key mashing, R-1 race).
+copy_raw	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+correlation_from_line	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+correlation_search	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+down	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+errors_only	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+field_exclude	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+field_keep	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+field_next	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+field_prev	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+filter	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+filter_mode	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+focus	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+follow	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+fullscreen	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+help	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+json_view	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+kafka	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+kafka_isolation	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+kafka_raw	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+key_bar	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+levels	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+mark	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+next_entry	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+next_error	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+next_match	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+open	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+order	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+page_down	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+page_next	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+page_prev	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+page_up	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pan_left	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pan_left_half	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pan_right	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pan_right_half	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pause	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+payload	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pod_id	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pod_scope	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+pod_selector	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+prev_entry	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+prev_error	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+prev_match	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+preview	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+previous_logs	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+quit	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+refresh	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+regex	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+request_tree	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+reset_display	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+save	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+select	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+show_muted	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+sort	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+switch_env	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+timestamps	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+top	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+up	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+usage	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+usage_logs	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+usage_view	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+view_trace	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+warn_and_error	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_1	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_2	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_3	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_4	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_5	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_6	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_7	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_head	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_next	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_pick	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_range	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window_tail	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+wrap	action	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+C-1	case	C-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-2	case	C-2	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-3	case	C-3	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-4	case	C-4	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-5	case	C-5	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-6	case	C-6	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-7	case	C-7	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-8	case	C-8	m25/run/phase3/RESULTS.md	pass (cluster)	
+C-9	case	C-9	m25/run/phase3/RESULTS.md	pass (cluster)	
+G-1	case	G-1	m25/run/phase3/RESULTS.md		not exercised: GitLab is out of scope by the owner (D-6)
+G-2	case	G-2	m25/run/phase3/RESULTS.md		not exercised: GitLab is out of scope by the owner (D-6)
+H-1	case	H-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+H-10	case	H-10	m25/run/phase3/RESULTS.md	pass (cluster)	
+H-11	case	H-11	m25/run/phase3/RESULTS.md	pass (cluster)	
+H-12	case	H-12	m25/run/phase3/RESULTS.md	pass (cluster)	
+H-2	case	H-2	m25/run/phase3/RESULTS.md	partial (cluster): enter on a call shows time, pod, rule, body or none; a call WITH a body was not opened	
+H-3	case	H-3	m25/run/phase3/RESULTS.md	partial (cluster): status as logged, error line in the tree; colour not checked	
+H-4	case	H-4	m25/run/phase3/RESULTS.md	pass (cluster)	
+H-5	case	H-5	m25/run/phase3/RESULTS.md	partial (cluster): a trace received twice is kept side by side with the reason; a trace not received at all not run	
+H-6	case	H-6	m25/run/phase3/RESULTS.md	pass (cluster)	
+H-7	case	H-7	m25/run/phase3/RESULTS.md	pass (cluster)	
+H-8	case	H-8	m25/run/phase3/RESULTS.md	partial (cluster): the case found a defect (the tree blamed the format when its lines left the buffer); fixed in D-093 with a unit test; not rerun on the cluster	
+H-9	case	H-9	m25/run/phase3/RESULTS.md	pass (cluster)	
+J-1	case	J-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+J-2	case	J-2	m25/run/phase3/RESULTS.md	pass (cluster, after a FAIL fixed in D-093)	
+J-3	case	J-3	m25/run/phase3/RESULTS.md	pass (cluster)	
+J-4	case	J-4	m25/run/phase3/RESULTS.md	pass (cluster)	
+J-5	case	J-5	m25/run/phase3/RESULTS.md	partial (cluster): 4 payloads shown 40 rows, 300 KB is not a payload; 30-key fold not measured	
+J-6	case	J-6	m25/run/phase3/RESULTS.md	pass (cluster, after a FAIL fixed in D-093)	
+J-7	case	J-7	m25/run/phase3/RESULTS.md		not exercised: needs late lines inserted before an opened payload
+L-1	case	L-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+L-10	case	L-10	m25/run/phase3/RESULTS.md	pass (cluster)	
+L-11	case	L-11	m25/run/phase3/RESULTS.md		not exercised: diagnostics d and bug report B are not implemented (the keys were bound to nothing: verified in the demo; removed in D-093). The earlier "pass" captured screens where nothing had opened and is withdrawn
+L-12	case	L-12	m25/run/phase3/RESULTS.md	pass (cluster; count not compared with an oracle)	
+L-13	case	L-13	m25/run/phase3/RESULTS.md	pass (cluster; J-4, edge-lines, the 2,176-case walk, 1.1 MB line, T-5)	
+L-14	case	L-14	m25/run/phase3/RESULTS.md	pass (cluster)	
+L-15	case	L-15	m25/run/phase3/RESULTS.md	pass (cluster)	
+L-2	case	L-2	m25/run/phase3/RESULTS.md	pass (cluster; 4696 of 4696, 0 missing, 0 extra, 0 duplicated)	
+L-3	case	L-3	m25/run/phase3/RESULTS.md	pass (cluster)	
+L-4	case	L-4	m25/run/phase3/RESULTS.md	partial (cluster): text and regex filters and an invalid regex; invert, stack, x, X, n N not run	
+L-5	case	L-5	m25/run/phase3/RESULTS.md	partial (cluster): e, w, a counts equal a jq oracle; the picker, E and > < not run	
+L-6	case	L-6	m25/run/phase3/RESULTS.md	pass (cluster; partial: tab, S, I)	
+L-7	case	L-7	m25/run/phase3/RESULTS.md	pass (cluster)	
+L-8	case	L-8	m25/run/phase3/RESULTS.md	pass (cluster; clipboard not read back)	
+L-9	case	L-9	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-1	case	N-1	m25/run/phase3/RESULTS.md	pass (cluster; services screen only)	
+N-10	case	N-10	m25/run/phase3/RESULTS.md	pass (cluster; partial: /readyz latency during searches, no node CPU series)	
+N-11	case	N-11	m25/run/phase3/RESULTS.md	pass (cluster; 1 namespace set only)	
+N-12	case	N-12	m25/run/phase3/RESULTS.md	pass (cluster; zoom on the 1.1 MB line not measured)	
+N-13	case	N-13	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-14	case	N-14	m25/run/phase3/RESULTS.md	pass (cluster; frame rate not measured)	
+N-15	case	N-15	m25/run/phase3/RESULTS.md	pass (cluster; a 6-partition topic not built)	
+N-16	case	N-16	m25/run/phase3/RESULTS.md	pass (cluster; same proxy log as N-26)	
+N-17	case	N-17	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-18	case	N-18	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-19	case	N-19	m25/run/phase3/RESULTS.md	pass (cluster; the proposed -100 MB was not met: -16 MB)	
+N-2	case	N-2	m25/run/phase3/RESULTS.md	pass (cluster; RSS 77 to 95 MB following 50,000-line buffers; the ctrl+s of 50,000 lines not run)	
+N-20	case	N-20	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-21	case	N-21	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-22	case	N-22	m25/run/phase3/RESULTS.md	pass (cluster; 37 lines/s, not 20 req/s)	
+N-23	case	N-23	m25/run/phase3/RESULTS.md	pass (cluster; 300 KB body not a payload)	
+N-24	case	N-24	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-25	case	N-25	m25/run/phase3/RESULTS.md	pass (cluster; CLI RSS only)	
+N-26	case	N-26	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-3	case	N-3	m25/run/phase3/RESULTS.md		not exercised: qa-scale (20 namespaces x 3 pods) was never created, to keep the cluster small and inside the quota; the usage screen cost is measured on 9 pods only (N-22: 1.0 percent of a core)
+N-4	case	N-4	m25/run/phase3/RESULTS.md	pass (cluster; confirmed by the soak)	
+N-5	case	N-5	m25/run/phase3/RESULTS.md	pass (cluster; 60 minutes)	
+N-6	case	N-6	m25/run/phase3/RESULTS.md	pass (cluster; one size)	
+N-7	case	N-7	m25/run/phase3/RESULTS.md	pass (cluster; Kafka scenario not run)	
+N-8	case	N-8	m25/run/phase3/RESULTS.md	pass (cluster; 8 pods = about 7 KB per metrics list, 100 pods not built)	
+N-9	case	N-9	m25/run/phase3/RESULTS.md	pass (cluster; CPU +0.2 to +0.8 point, RSS -29 % under load; watch counts not compared)	
+P-1	case	P-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+P-2	case	P-2	m25/run/phase3/RESULTS.md	pass (cluster; partial)	
+P-3	case	P-3	m25/run/phase3/RESULTS.md	pass (cluster)	
+P-4	case	P-4	m25/run/phase3/RESULTS.md	pass (cluster; duplicate key not run)	
+P-5	case	P-5	m25/run/phase3/RESULTS.md	pass (cluster; the +n more fold was not reached)	
+R-1	case	R-1	m25/run/phase3/RESULTS.md	partial (cluster): P0 subset under the race binary, 0 races	
+R-10	case	R-10	m25/run/phase3/RESULTS.md	pass (cluster; CLI only)	
+R-11	case	R-11	m25/run/phase3/RESULTS.md	pass (cluster)	
+R-12	case	R-12	m25/run/phase3/RESULTS.md	pass (cluster; no namespace deletion)	
+R-13	case	R-13	m25/run/phase3/RESULTS.md	pass (cluster; 60000 lines)	
+R-14	case	R-14	m25/run/phase3/RESULTS.md	pass (cluster; logs under the race binary, other screens on the cover binary)	
+R-15	case	R-15	m25/run/phase3/RESULTS.md	pass (cluster; a subset of X and H, 0 races)	
+R-16	case	R-16	m25/run/phase3/RESULTS.md	pass (cluster)	
+R-2	case	R-2	m25/run/phase3/RESULTS.md	pass (cluster)	
+R-3	case	R-3	m25/run/phase3/RESULTS.md	pass (cluster; no namespace deletion)	
+R-4	case	R-4	m25/run/phase3/RESULTS.md	pass (cluster; the outage is simulated: Autopilot forbids removing metrics-server)	
+R-5	case	R-5	m25/run/phase3/RESULTS.md	pass (cluster; small sample)	
+R-6	case	R-6	m25/run/phase3/RESULTS.md	pass (cluster)	
+R-7	case	R-7	m25/run/phase3/RESULTS.md	pass (cluster)	
+R-8	case	R-8	m25/run/phase3/RESULTS.md	pass (cluster)	
+R-9	case	R-9	m25/run/phase3/RESULTS.md		not exercised: setting the WSL clock 5 minutes off needs root and sudo asks for a password (never bypassed)
+S-1	case	S-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-10	case	S-10	m25/run/phase3/RESULTS.md	pass (cluster; partial)	
+S-11	case	S-11	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-2	case	S-2	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-3	case	S-3	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-4	case	S-4	m25/run/phase3/RESULTS.md	partial (cluster): sections seen at 80x24 and 200x50; three-size matrix not re-captured	
+S-5	case	S-5	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-6	case	S-6	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-7	case	S-7	m25/run/phase3/RESULTS.md		not exercised: the ctrl+p service finder is not implemented (deferred to M5 in DECISIONS, key bound to nothing; removed in D-093). The earlier "pass" was the payloads row visible on the list and is withdrawn
+S-8	case	S-8	m25/run/phase3/RESULTS.md	pass (cluster; stale after a cut and an unreadable namespace seen; empty environment not run)	
+S-9	case	S-9	m25/run/phase3/RESULTS.md	pass (cluster; volume spans two namespaces, K marker on the orchestrator)	
+T-1	case	T-1	m25/run/phase3/RESULTS.md	pass (cluster; 108 captures, colour not judged)	
+T-10	case	T-10	m25/run/phase3/RESULTS.md	pass (cluster; 90 captures of the new screens, colour not judged)	
+T-11	case	T-11	m25/run/phase3/RESULTS.md	pass (cluster)	
+T-2	case	T-2	m25/run/phase3/RESULTS.md	pass (cluster)	
+T-3	case	T-3	m25/run/phase3/RESULTS.md	pass (cluster; shift+click not tested)	
+T-4	case	T-4	m25/run/phase3/RESULTS.md	pass (cluster; Y raw not read back)	
+T-5	case	T-5	m25/run/phase3/RESULTS.md	pass (cluster; after a FAIL fixed in D-093; panic injection not run)	
+T-6	case	T-6	m25/run/phase3/RESULTS.md	pass (cluster)	
+T-7	case	T-7	m25/run/phase3/RESULTS.md	pass (cluster; visual)	
+T-8	case	T-8	m25/run/phase3/RESULTS.md		not exercised: the 15-minute human look needs a person at the terminal
+T-9	case	T-9	m25/run/phase3/RESULTS.md	pass (cluster; the 4096 cap not seen on screen)	
+U-12	case	U-12	m25/run/phase3/RESULTS.md	pass (cluster): all 102 keys of the usage screen in the cluster walk	
+U-13	case	U-13	m25/run/phase3/RESULTS.md	partial (cluster): memory sort descending on live data; cursor stability across snapshots not checked	
+U-14	case	U-14	m25/run/phase3/RESULTS.md	pass (cluster; shares 77/81/93/96, not the exact edges)	
+U-15	case	U-15	m25/run/phase3/RESULTS.md	pass (cluster; history 0s not run)	
+U-16	case	U-16	m25/run/phase3/RESULTS.md		not exercised: needs a holder whose memory grows each minute to compare the TREND shape with kubectl top samples
+U-17	case	U-17	m25/run/phase3/RESULTS.md		not exercised: no spare namespace to add or delete
+U-18	case	U-18	m25/run/phase3/RESULTS.md	pass (cluster; the row vanishes at 0)	
+U-19	case	U-19	m25/run/phase3/RESULTS.md	pass (cluster; simulated by the 503 fault)	
+U-20	case	U-20	m25/run/phase3/RESULTS.md	pass (cluster)	
+U-21	case	U-21	m25/run/phase3/RESULTS.md	pass (cluster): bars against kubectl top (770Mi, 999m); 79/80/94/95 thresholds not run	
+X-1	case	X-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-10	case	X-10	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-11	case	X-11	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-12	case	X-12	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-13	case	X-13	m25/run/phase3/RESULTS.md	partial (cluster): o cycles, filter then esc, zoom, esc cancels the streams in 0.95 s; y, Y and ctrl+s not run	
+X-14	case	X-14	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-15	case	X-15	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-16	case	X-16	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-2	case	X-2	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-3	case	X-3	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-4	case	X-4	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-5	case	X-5	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-6	case	X-6	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-7	case	X-7	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-8	case	X-8	m25/run/phase3/RESULTS.md	pass (cluster)	
+X-9	case	X-9	m25/run/phase3/RESULTS.md	pass (cluster)	
+exit 0	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+exit 1	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+exit 2	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --config	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --containers	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn --env	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --from	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --help	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --repo	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --since	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --theme	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --to	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --version	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn completion	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn completion --help	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka --config	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn kafka --env	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka --help	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka check	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka check --config	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka check --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn kafka check --env	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka check --help	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka check --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --committed	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --config	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn kafka read --env	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --follow	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --from	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --help	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --no-decode	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --raw	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --since	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --tail	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --to	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --config	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --containers	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn trace --env	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --from	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --help	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --id-field	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --id-pattern	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --namespace	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --raw	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --since	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --to	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --yes	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+1. Starting Huginn with a folder	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+10. `kafka/<name>.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
 11. `releases.yaml`	config	G-1,G-2		not exercised	GitLab is out of scope (owner decision D-6): no gitlab: entry in config-m25, so the COMMIT line and merge commits (D-077, D-078) are not tested.
-12. Errors	config	C-4,P-2			
+12. Errors	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
 13. Your folder in 15 minutes	config			not exercised	A tutorial section with no behaviour of its own: its steps are the other sections, tested above.
-2. The folder	config	C-4,P-2			
-3. `huginn.yaml`	config	X-4,X-6,X-8,N-20			
-4. `environments.yaml`	config	C-1,X-3,X-4			
-5. `services.yaml`	config	S-11			
-6. `containers.yaml`	config	L-6			
-7. `ui.yaml`	config	P-4,U-15,L-8			
-8. `formats/<name>.yaml`	config	L-5,H-12,J-2			
-9. `layouts/<name>.yaml`	config	L-7,S-12			
-action bug_report is in no help group	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-action diagnostics is in no help group	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-action error_groups is in no help group	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-action find_service is in no help group	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "B" of bug_report is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "E" of error_groups is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "ctrl+b" of page_up is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "ctrl+d" of page_down is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "ctrl+p" of find_service is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "ctrl+y" of copy is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "d" of diagnostics is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "end" of bottom is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "home" of top is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-key "u" of usage is in keys.go but in no README key table	crosscheck			finding	keys.go, the help groups and the README key tables disagree (PHASE0-REPORT.md §7). A product question (D-13), left as a finding: this session does not edit the product.
-Kafka record	help	W-help,S-10,K-*	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-Kafka records	help	W-help,S-10,K-*	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-Kafka topics	help	W-help,S-10,K-*	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-Logs	help	W-help,S-10,L-1	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-Pod selector	help	W-help,S-10,L-6	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-Services	help	W-help,S-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-Usage	help	W-help,S-10,U-12	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-Zoom	help	W-help,S-10,L-9	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=accessible size=120x30	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=accessible size=220x50	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=accessible size=40x10	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=accessible size=80x24	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=auto size=120x30	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=auto size=220x50	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=auto size=40x10	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=auto size=80x24	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=classic size=120x30	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=classic size=220x50	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=classic size=40x10	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=classic size=80x24	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=dark size=120x30	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=dark size=220x50	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=dark size=40x10	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=dark size=80x24	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=light size=120x30	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=light size=220x50	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=light size=40x10	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=light size=80x24	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=none size=120x30	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=none size=220x50	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=none size=40x10	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-theme=none size=80x24	matrix	W-matrix,T-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-columns picker	screen	W-walk,L-7,P-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-configuration	screen	C-4,P-2,T-10			
-connecting	screen	S-1,T-10			
-correlation	screen	X-1,X-13,X-14,T-10			
-correlation confirm	screen	X-4,X-5,P-5,T-10			
-correlation prompt	screen	X-2,T-9,P-5,T-10			
-env picker	screen	W-walk,S-6,P-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-filter	screen	W-walk,S-3,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-help	screen	W-walk,S-10,P-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-kafka records	screen	W-walk,K-*,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-kafka records error	screen	P-2,K-*,T-10			
-kafka topics	screen	W-walk,K-*,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-kafka zoom	screen	W-walk,K-*,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-level picker	screen	W-walk,L-5,P-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-logs	screen	W-walk,L-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-logs error	screen	P-2,T-10			
-logs filtered with context	screen	W-walk,L-4,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-logs fullscreen	screen	W-walk,L-7,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-logs paused	screen	W-walk,L-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-logs selecting	screen	W-walk,L-8,T-10	m25/dry-run/walk.tsv	FAIL	1 of 102 cases (y on logs selecting, walk of 2026-12-06): the process ignored ctrl+c and SIGTERM and needed SIGKILL. Not reproduced in 108 replays (serial and 8 parallel), so unexplained, not cleared. To watch in the cluster run (R-14 key mashing, R-1 race).
-not logged in	screen	C-9,P-2,T-10			
-payload open	screen	J-1,J-2,J-3,J-5,T-10			
-pod selector	screen	W-walk,L-6,P-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-preview	screen	W-walk,S-4,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-range picker	screen	W-walk,L-2,P-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-request tree	screen	H-1,H-10,T-10			
-request tree empty	screen	H-11,H-12,T-10			
-request tree open	screen	H-2,H-3,H-4,H-5,H-6,T-10			
-request tree zoom	screen	H-2,H-9,T-10			
-services	screen	W-walk,S-1,S-5,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-services prd	screen	S-6,X-4,T-10			
-stale	screen	S-8,R-10,T-10			
-trace view	screen	L-10,T-10			
-unreachable	screen	P-2,R-10,T-10			
-usage	screen	W-walk,U-12,U-13,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-usage graphic	screen	W-walk,U-12,U-21,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-window picker	screen	W-walk,L-1,P-1,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
-zoom	screen	W-walk,L-9,T-10	m25/dry-run/walk.tsv	pass (dry-run, --demo)	
+2. The folder	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+3. `huginn.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+4. `environments.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+5. `services.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+6. `containers.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+7. `ui.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+8. `formats/<name>.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+9. `layouts/<name>.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+Kafka record	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+Kafka records	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+Kafka topics	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+Logs	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+Pod selector	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+Services	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+Usage	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+Zoom	help	W-help	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=accessible size=120x30	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=accessible size=220x50	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=accessible size=40x10	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=accessible size=80x24	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=auto size=120x30	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=auto size=220x50	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=auto size=40x10	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=auto size=80x24	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=classic size=120x30	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=classic size=220x50	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=classic size=40x10	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=classic size=80x24	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=dark size=120x30	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=dark size=220x50	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=dark size=40x10	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=dark size=80x24	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=light size=120x30	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=light size=220x50	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=light size=40x10	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=light size=80x24	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=none size=120x30	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=none size=220x50	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=none size=40x10	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+theme=none size=80x24	matrix	W-matrix	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+columns picker	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+configuration	screen	C-9 wrong context	m25/run/phase3/RESULTS.md	pass (cluster; seen in C-9 wrong context)	
+connecting	screen	S-1,T-10	m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering
+correlation	screen	X-1	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-1)	
+correlation confirm	screen	X-4	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-4)	
+correlation prompt	screen	X-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-2)	
+env picker	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+filter	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+help	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+kafka records	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+kafka records error	screen	P-2,K-*,T-10	m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering
+kafka topics	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+kafka zoom	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+level picker	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+logs	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+logs error	screen	P-2,T-10	m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering
+logs filtered with context	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+logs fullscreen	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+logs paused	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+logs selecting	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	1 of 102 cases (y on logs selecting, walk of 2026-12-06): the process ignored ctrl+c and SIGTERM and needed SIGKILL. Not reproduced in 108 replays (serial and 8 parallel), so unexplained, not cleared. To watch in the cluster run (R-14 key mashing, R-1 race).
+not logged in	screen	C-9	m25/run/phase3/RESULTS.md	pass (cluster; seen in C-9)	
+payload open	screen	J-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in J-2)	
+pod selector	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+preview	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+range picker	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+request tree	screen	H-1	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-1)	
+request tree empty	screen	H-12	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-12)	
+request tree open	screen	H-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-2)	
+request tree zoom	screen	H-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-2)	
+services	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+services prd	screen	X-4	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-4)	
+stale	screen	R-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in R-2)	
+trace view	screen	L-10,T-10	m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering
+unreachable	screen	R-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in R-2)	
+usage	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+usage graphic	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+window picker	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	
+zoom	screen	W-walk	m25/run/walk-cluster/walk.tsv	pass (cluster)	

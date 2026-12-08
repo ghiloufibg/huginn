@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs                                                    kubernetes · watching · synced 12:24:11
+ pods  all 1   │  7np7c ✓ Healthy m25
+ 7np7c 12:12:50.890 DEBUG [io-8080-exec-10] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders
+ 7np7c 12:12:50.893 DEBUG [io-8080-exec-10] org.hibernate.SQL              :
+    insert
+    into
+        orders
+        (amount, customer, status, id)
+    values
+        (?, ?, ?, ?)
+ 7np7c 12:12:50.894 DEBUG [io-8080-exec-10] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+ 7np7c 12:12:50.895 DEBUG [io-8080-exec-10] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+ 7np7c 12:12:50.897 DEBUG [io-8080-exec-10] org.hibernate.SQL              :
+    select
+        distinct oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        l1_0.order_id,
+        l1_0.id,
+    …
+ 7np7c 12:12:50.899 DEBUG [io-8080-exec-10] org.hibernate.SQL              :
+    select
+        oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        oe1_0.status
+    from
+        orders oe1_0
+ …
+ 7np7c 12:12:50.902 DEBUG [io-8080-exec-10] org.hibernate.SQL              :
+    with recent as (select
+        id, amount
+    from
+        orders
+    order by
+        id desc
+ LIVE   15m  ·  all pods  ·  levels all  ·  filter d75209f806967f1059dd82cf74cdccfb  ·  oldest first  ·  12/469 lines  ·  buffer 0%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

@@ -1,0 +1,2 @@
+item	kind	test_id	evidence	result	reason
+R-15	case	R-15	m25/run/phase3/RESULTS.md	pass (cluster; a subset of X and H, 0 races)	

@@ -1,0 +1,33 @@
+== N-7 services idle (60 s)
+   total 0 requests, bytes 0 KB
+== N-7 usage open (60 s)
+      9 GET list /apis/metrics.k8s.io/v1beta1/namespaces/*/pods
+   total 9 requests, bytes 62 KB
+== N-7 logs following a quiet pod (60 s)
+      5 GET list /api/v1/namespaces/*/pods
+      4 GET list /apis/batch/v1/namespaces/*/cronjobs
+      4 GET list /apis/apps/v1/namespaces/*/statefulsets
+      4 GET list /apis/apps/v1/namespaces/*/deployments
+      4 GET list /apis/apps/v1/namespaces/*/daemonsets
+      1 GET log /api/v1/namespaces/*/pods/*/log
+      1 GET list /api/v1/namespaces/*/events
+   total 23 requests, bytes 3433 KB
+== N-7 logs following the chain (60 s)
+      5 GET list /api/v1/namespaces/*/pods
+      4 GET list /apis/batch/v1/namespaces/*/cronjobs
+      4 GET list /apis/apps/v1/namespaces/*/statefulsets
+      4 GET list /apis/apps/v1/namespaces/*/deployments
+      4 GET list /apis/apps/v1/namespaces/*/daemonsets
+      1 GET log /api/v1/namespaces/*/pods/*/log
+      1 GET list /api/v1/namespaces/*/events
+   total 23 requests, bytes 266 KB
+== N-7 kafka records (60 s)
+      1 GET list /api/v1/namespaces/*/events
+   total 1 requests, bytes 0 KB
+== N-7 after leaving logs (idle on services) (60 s)
+      2 GET list /apis/batch/v1/namespaces/*/cronjobs
+      2 GET list /apis/apps/v1/namespaces/*/statefulsets
+      2 GET list /apis/apps/v1/namespaces/*/deployments
+      2 GET list /apis/apps/v1/namespaces/*/daemonsets
+      1 GET list /api/v1/namespaces/*/events
+   total 9 requests, bytes 18 KB

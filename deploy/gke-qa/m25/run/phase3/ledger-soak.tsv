@@ -1,0 +1,3 @@
+item	kind	test_id	evidence	result	reason
+N-5	case	N-5	m25/run/phase3/RESULTS.md	pass (cluster; 60 minutes)	
+N-4	case	N-4	m25/run/phase3/RESULTS.md	pass (cluster; confirmed by the soak)	

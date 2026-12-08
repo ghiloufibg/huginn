@@ -1,0 +1,8 @@
+wait synced 60
+sleep 1
+key /
+type order-orch
+key enter
+key enter
+sleep 4
+quit 1

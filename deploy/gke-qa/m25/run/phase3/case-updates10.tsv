@@ -1,0 +1,8 @@
+item	kind	test_id	evidence	result	reason
+R-3	case	R-3	m25/run/phase3/RESULTS.md	pass (cluster; no namespace deletion)	
+R-4	case	R-4	m25/run/phase3/RESULTS.md	pass (cluster; the outage is simulated: Autopilot forbids removing metrics-server)	
+R-5	case	R-5	m25/run/phase3/RESULTS.md	pass (cluster; small sample)	
+U-17	case	U-17	m25/run/phase3/RESULTS.md		not exercised: no spare namespace to add or delete
+U-18	case	U-18	m25/run/phase3/RESULTS.md	pass (cluster; the row vanishes at 0)	
+U-19	case	U-19	m25/run/phase3/RESULTS.md	pass (cluster; simulated by the 503 fault)	
+R-2	case	R-2	m25/run/phase3/RESULTS.md	pass (cluster)	

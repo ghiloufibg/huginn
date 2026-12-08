@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › correlation › 37996f20a5b1…                                                  kubernetes · watching · synced 11:56:05
+ path qa-rec2/payment-service → qa-rec2/ledger-stub
+     +0 ms qa-rec2/payment-service h68t9 11:08:14.807 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+     +2 ms qa-rec2/payment-service h68t9 11:08:14.809 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    /* insert for
+        com.huginnqa.payment.PaymentEntity */insert
+    into
+        pay…
+     +3 ms qa-rec2/payment-service h68t9 11:08:14.810 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    /* insert for
+        com.huginnqa.payment.PaymentEntity$Event */insert
+    into
+     …
+     +4 ms qa-rec2/payment-service h68t9 11:08:14.811 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    /* select
+        distinct p
+    from
+        PaymentEntity p
+    join
+
+    fetc…
+     +6 ms qa-rec2/payment-service h68t9 11:08:14.813 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    /* select
+        count(p)
+    from
+        PaymentEntity p
+    where
+        p.amount …
+     +7 ms qa-rec2/payment-service h68t9 11:08:14.814  INFO [nio-8080-exec-9] c.h.payment.ChargeController   : payment 80 for order 58 stored: 43 payments above the average
+     +8 ms qa-rec2/payment-service h68t9 11:08:14.815 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : POST http://ledger-stub:8080/entries
+    +11 ms qa-rec2/ledger-stub     5bt75 11:08:14.819 DEBUG [nio-8080-exec-3] org.zalando.logbook.Logbook    : POST http://ledger-stub:8080/entries
+    +13 ms qa-rec2/ledger-stub     5bt75 11:08:14.820  INFO [nio-8080-exec-3] c.h.ledger.LedgerController    : ledger entry c6a86973-74e3-4ab8-abb6-c12c920f6ace written for 9f5649c8-4d8f-4c71-8c8e-e0…
+    +14 ms qa-rec2/ledger-stub     5bt75 11:08:14.821 DEBUG [nio-8080-exec-3] org.zalando.logbook.Logbook    : 200 OK POST http://ledger-stub:8080/entries
+    +16 ms qa-rec2/payment-service h68t9 11:08:14.823 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : 200 OK POST http://ledger-stub:8080/entries
+    +18 ms qa-rec2/payment-service h68t9 11:08:14.825 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    /* update
+        PaymentEntity p
+    set
+        p.status = :status
+    where
+        …
+    +20 ms qa-rec2/payment-service h68t9 11:08:14.827 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+
+
+
+
+
+
+ CORRELATION   id 37996f20a5b1…  ·  13 lines · 2 services · 1 namespaces · 2 pods · +20 ms  ·  1h  ·  oldest first  ·  13/13 lines  ·  buffer 0%  ·  dropped 0
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

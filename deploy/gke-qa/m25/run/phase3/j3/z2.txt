@@ -1,0 +1,70 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › payloads › logs › entry 2                                                    kubernetes · watching · synced 13:50:05
+ entry 2 of 13   pod payloads-6959dcf7d8-m9w8b   container payloads
+
+ 2026-12-07T13:00:00.000+01:00  INFO --- qa.payloads                              : PAYLOAD-P2 batch [{"a":1,"b":[{"c":2}]},{"a":3,"b":[]}]
+
+ FIELDS   tab field · = keep · ! exclude
+   trace_id        99999999999999999999999999999999
+
+ JSON   pretty printed from the message
+   [
+     {
+       "a": 1,
+       "b": [
+         {
+           "c": 2
+         }
+       ]
+     },
+     {
+       "a": 3,
+       "b": []
+     }
+   ]
+
+ CONTEXT   same pod, 3 entries before and after
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P1 order created {"id":42,"items":[{"sku":"A1","qty":2},{"sku":"B2","qty":1}],"total":12.50,"big":12345678901234567890}
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P2 batch [{"a":1,"b":[{"c":2}]},{"a":3,"b":[]}]   <- this entry
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P3 got "{\"id\":42,\"tags\":[{\"k\":\"a\"}]}" from the queue
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P4 select o.id, o.total from orders o join customers c on c.id = o.customer_id where o.total > ? and c.active = true order by o.id limi
+t 10
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P5 /* select for PaymentEntity */ select p.id from payments p -- trailing note
+ where p.amount > ?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ZOOM   structured view  ·  wrap on
+ J/K next/prev entry  j/k scroll  p raw json  tab field  v trace  h request tree  ctrl+g all namespaces  enter hidden fields  esc back  ? help

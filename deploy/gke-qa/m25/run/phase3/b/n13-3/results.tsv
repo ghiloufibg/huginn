@@ -1,0 +1,10 @@
+n	step	ok	latency_ms	detail
+1	wait synced 60	ok	1720	
+2	key /	ok		
+3	type order-orch	ok		
+4	key enter	ok		
+5	mark	ok		
+6	key enter	ok		
+7	wait n/N match 20	ok	37	
+8	key q	ok		
+9	quit 5	ok		

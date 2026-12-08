@@ -1,0 +1,6 @@
+item	kind	test_id	evidence	result	reason
+S-1	case	S-1	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-2	case	S-2	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-3	case	S-3	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-5	case	S-5	m25/run/phase3/RESULTS.md	pass (cluster)	
+S-10	case	S-10	m25/run/phase3/RESULTS.md	pass (cluster; partial)	

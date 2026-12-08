@@ -1,0 +1,9 @@
+S-1	pass	rows: TUI 11 repos = oracle 11 (labels part-of/name/app, qa-ops-* hidden)
+S-2a	pass	sort name is alphabetical
+S-3	pass	filter 'pay': 2 repos, 4 rows; typing 'bu?x' in the prompt fires no action (prompt shows:  no service matches "bu?x"; services still shown: 1)
+S-4 80x24	info	sections: PODS 
+S-4 120x30	info	sections: PODS 
+S-4 220x50	info	sections: PODS 
+S-5	info	enter: [services › order-orchestrator › logs kubernetes · watch]; M on the K row: [services › order-orchestrator › kafka kubernetes · watc]; u: [services › usage kubernetes · watching · synced 16:07:02]; back: [ SERVICES 1 healthy · 1 repo · sort status · filter order-orch]
+S-5b	info	M on a row without K: services kubernetes · watching · synce | flash:  / payment-service| SERVICES 1 healthy · 1 repo · sort status · filter payment-service| enter logs u usage / filter s sort p preview r resync ctrl+e env f2 keys q quit ? help|
+S-10a	info	help shows groups (2 lines match); F2 cycles the key bar without error

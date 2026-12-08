@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services                                                                                                    kubernetes · watching · synced 00:04:52
+ REPO                  WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                                           │ order-orchestrator ───────────────────────────────────────────────────────────────────
+ HEALTHY 1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────│ WORKLOADS
+ order-orchestrator K   1    1/1  ✓ Healthy             0     -  m25             15h                                                │   Deployment order-orchestrator  1/1 ready  1/1 updated  m25
+                                                                                                                                    │ DEPLOYED
+                                                                                                                                    │   order-orchestrator  Dec 7 10:32  13h ago
+                                                                                                                                    │ PODS
+                                                                                                                                    │   pbrm5  Healthy  1/1 ready  0 restarts  gk3-huginn-qa-nap-yivzme5s-30d2ebdb-zlz5  2h
+                                                                                                                                    │ WARNINGS
+                                                                                                                                    │   none for pbrm5
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+ /  order-orch
+ SERVICES   1 healthy · 1 repo  ·  sort status  ·  filter order-orch
+ enter logs  M kafka  u usage  / filter  s sort  p preview  r resync  ctrl+e env  f2 keys  q quit  ? help

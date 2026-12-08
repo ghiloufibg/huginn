@@ -1,0 +1,30 @@
+ huginn  REC  gke_huginn-kube-tui_u…   services › correlation › aaaaaaaa-111…   kubernetes · watching · synced 00:08:19
+ path no line yet
+
+
+
+
+
+
+
+
+
+
+
+                                     no line with this id in 43 containers over 1h
+                             check fields.trace_id in the formats of the services involved
+
+                                              t longer window  ·  esc back
+
+
+
+
+
+
+
+
+
+
+
+ CORRELATION   id aaaaaaaa-111…  ·  no line found  ·  1h  ·  cols pod time level class msg  ·  oldest first  ·  0/0 li…
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

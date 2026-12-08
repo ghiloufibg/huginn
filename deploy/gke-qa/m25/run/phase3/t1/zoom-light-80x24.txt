@@ -1,0 +1,24 @@
+ huginn  REC  services › order-orchestrator › logs          watching · 00:02:49
+ pods  all 0
+
+
+
+
+
+
+
+
+
+                      ⠴ loading 15m of order-orchestrator
+
+
+
+
+
+
+
+
+
+
+ LIVE   15m  ·  all pods  ·  levels all  ·  cols pod time level msg  ·  oldest…
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  ? help

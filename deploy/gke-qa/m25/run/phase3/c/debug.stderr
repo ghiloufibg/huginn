@@ -1,0 +1,2 @@
+huginn: notice: qa-rec/report-cron-29944134-nx9vk/report not read: logs of report-cron-29944134-nx9vk/report: Get "https://10.142.15.207:10250/containerLogs/qa-rec/report-cron-29944134-nx9vk/report?sinceSeconds=3600&tailLines=200000&timestamps=true": dial tcp 10.142.15.207:10250: i/o timeout
+huginn: no line carries the id 00000000-0000-4000-8000-000000000000 in the last 1h (see the notices above; the id must be mapped by trace_id in the log format, or be in a field of correlation.id_fields)

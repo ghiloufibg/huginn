@@ -1,0 +1,3 @@
+item	kind	test_id	evidence	result	reason
+L-11	case	L-11	m25/run/phase3/RESULTS.md		not exercised: diagnostics d and bug report B are not implemented (the keys were bound to nothing: verified in the demo; removed in D-093). The earlier "pass" captured screens where nothing had opened and is withdrawn
+S-7	case	S-7	m25/run/phase3/RESULTS.md		not exercised: the ctrl+p service finder is not implemented (deferred to M5 in DECISIONS, key bound to nothing; removed in D-093). The earlier "pass" was the payloads row visible on the list and is withdrawn

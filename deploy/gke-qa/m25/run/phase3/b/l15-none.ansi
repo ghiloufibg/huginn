@@ -1,0 +1,50 @@
+[1;7m huginn [0m [1mREC[0m [7m gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › [1mlogs[0;7m                                                    kubernetes · watching · synced 00:21:26
+[0;2m pods [0m [1mall 1[0m [2m  │  [0;1mpbrm5[0m ✓ Healthy[2m m25[0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:00.681 [1;7mERROR[0m [nio-8080-exec-9] c.h.o.OrderController          [2m: [0;1morder 7663 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:02.747 [1;7mERROR[0m [nio-8080-exec-5] c.h.o.OrderController          [2m: [0;1morder 7668 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:02.858 [1;7mERROR[0m [nio-8080-exec-8] c.h.o.OrderController          [2m: [0;1morder 7669 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7669[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:04.934 [1;7mERROR[0m [nio-8080-exec-6] c.h.o.OrderController          [2m: [0;1morder 7674 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7674[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:11.174 [1;7mERROR[0m [io-8080-exec-10] c.h.o.OrderController          [2m: [0;1morder 7685 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:13.373 [1;7mERROR[0m [nio-8080-exec-4] c.h.o.OrderController          [2m: [0;1morder 7689 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7689[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:32.724 [1;7mERROR[0m [nio-8080-exec-5] c.h.o.OrderController          [2m: [0;1morder 7705 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:58:34.900 [1;7mERROR[0m [nio-8080-exec-4] c.h.o.OrderController          [2m: [0;1morder 7707 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7707[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:59:06.792 [1;7mERROR[0m [nio-8080-exec-3] c.h.o.OrderController          [2m: [0;1morder 7711 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:59:08.969 [1;7mERROR[0m [nio-8080-exec-8] c.h.o.OrderController          [2m: [0;1morder 7713 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7713[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:59:57.689 [1;7mERROR[0m [nio-8080-exec-5] c.h.o.OrderController          [2m: [0;1morder 7717 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 2026-12-07 23:59:59.868 [1;7mERROR[0m [nio-8080-exec-4] c.h.o.OrderController          [2m: [0;1morder 7719 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7719[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 00:01:26.595 [1;7mERROR[0m [nio-8080-exec-1] c.h.o.OrderController          [2m: [0;1morder 7723 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 00:01:28.778 [1;7mERROR[0m [io-8080-exec-10] c.h.o.OrderController          [2m: [0;1morder 7725 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7725[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 00:04:16.590 [1;7mERROR[0m [nio-8080-exec-2] c.h.o.OrderController          [2m: [0;1morder 7729 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 00:04:18.768 [1;7mERROR[0m [nio-8080-exec-5] c.h.o.OrderController          [2m: [0;1morder 7731 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7731[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 00:09:26.663 [1;7mERROR[0m [nio-8080-exec-1] c.h.o.OrderController          [2m: [0;1morder 7735 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 00:09:28.873 [1;7mERROR[0m [io-8080-exec-10] c.h.o.OrderController          [2m: [0;1morder 7737 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7737[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 00:14:40.646 [1;7mERROR[0m [nio-8080-exec-4] c.h.o.OrderController          [2m: [0;1morder 7741 [0;4;7mfailed[0;1m: payment answered 502[0m
+[1;4m▌[0;1mpbrm5[0m 00:14:42.867 [1;7mERROR[0m [nio-8080-exec-1] c.h.o.OrderController          [2m: [0;1morder 7743 [0;4;7mfailed[0;1m while reserving stock[0m
+[1;4m▌[0m  [2m↳ [0mjava.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7743[2m   [+65 lines, enter to open][0m
+[1;4m▌[0;1mpbrm5[0m 00:20:17.955 [1;7mERROR[0m [nio-8080-exec-4] c.h.o.OrderController          [2m: [0;1morder 7747 [0;4;7mfailed[0;1m: payment answered 502[0m
+[7m▌pbrm5 00:20:20.226 ERROR [nio-8080-exec-9] c.h.o.OrderController          : order 7749 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7749   [+65 lines, enter to open]
+
+
+
+
+
+
+
+
+
+
+
+
+
+[0m [1mLIVE[0m [7m  [1;4m22[0;4m [1;7merrors[0;7m  ·  30m  ·  all pods  ·  levels all  ·  filter failed  ·  oldest first  ·  22/2948 lines  ·  buffer 5%  ·  dropped 0
+[0m [1m/[0m [2mfilter[0m  [1ml[0m [2mlevels[0m  [1mx[0m [2mmode[0m  [1mn/N[0m [2mmatch[0m  [1mf[0m [2mfollow[0m  [1mspace[0m [2mpause[0m  [1mt[0m [2mwindow[0m  [1mtab[0m [2mpods[0m  [1mc[0m [2mcols[0m  [1mC[0m [2mcolumns[0m  [1mz[0m [2mfocus[0m  [1menter[0m [2mzoom[0m  [1m?[0m [2mhelp[0m

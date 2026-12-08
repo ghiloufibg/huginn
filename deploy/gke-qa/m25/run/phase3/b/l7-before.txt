@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs                                                    kubernetes · watching · synced 23:22:28
+ pods  all 1   │  pbrm5 ✓ Healthy m25
+ pbrm5 23:22:29.242 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+ pbrm5 23:22:29.243 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+ pbrm5 23:22:29.243 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    select
+        distinct oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        l1_0.order_id,
+        l1_0.id,
+    …
+ pbrm5 23:22:29.244 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    select
+        oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        oe1_0.status
+    from
+        orders oe1_0
+ …
+ pbrm5 23:22:29.252 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    with recent as (select
+        id, amount
+    from
+        orders
+    order by
+        id desc
+    limit
+        5) select
+…
+ pbrm5 23:22:29.252  INFO [nio-8080-exec-9] c.h.o.OrderController          : order 5746 stored: 2840 orders above the average, 174.47 in the last five
+ pbrm5 23:22:29.252 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+ pbrm5 23:22:29.278 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+ pbrm5 23:22:29.279 DEBUG [nio-8080-exec-9] org.hibernate.SQL              :
+    update
+ LIVE 9.6/s   ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁████  15m  ·  all pods  ·  levels all  ·  oldest first  ·  8983/8983 lines  ·  buffer 17%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

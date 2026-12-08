@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › ledger-stub › logs › request b8c5779797b2…                                   kubernetes · watching · synced 12:26:41
+ REQUEST / CALL                                                                                                                       STATUS      TOOK  0                                          15 ms
+ trace b8c5779797b2…   the service received this trace 2 times: calls are not attributed to one
+  ├─ in POST http://ledger-stub:8080/entries                                                                                             500      2 ms  ██████
+  ├─ ERROR ledger could not write the entry for a65574c1-e1f7-45a5-a273-de76bef57995: storage busy                                               +1 ms     ◆
+  └─ in POST http://ledger-stub:8080/entries                                                                                             200      2 ms                                          ██████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace b8c5779797b2c89dddc709c7750b9d0a  ·  2 requests received  ·  0 calls
+ j/k move  enter bodies / zoom  esc back  ? help

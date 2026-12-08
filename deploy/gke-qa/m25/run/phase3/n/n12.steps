@@ -1,0 +1,34 @@
+wait synced 60
+sleep 1
+mark
+key s
+wait sort 5
+sleep 0.5
+mark
+key p
+wait WORKLOADS 5
+sleep 0.5
+mark
+key p
+sleep 0.5
+mark
+key /
+wait filter 5
+sleep 0.3
+key esc
+sleep 0.5
+mark
+key u
+wait USAGE 15
+sleep 0.5
+mark
+key esc
+wait SERVICES 5
+sleep 0.5
+mark
+key ?
+wait esc close 5
+key esc
+sleep 0.5
+key q
+quit 5

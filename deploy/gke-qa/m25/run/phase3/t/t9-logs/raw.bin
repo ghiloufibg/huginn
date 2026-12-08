@@ -1,0 +1,394 @@
+[?2026$p[?2027$p[>4m[?1049h[?25l[?5W[?2004h[?1002h[?1006h]2;huginn · rec[>4;2m[>1u[?u[H[2J[38;5;25;48;5;254;1m huginn [39;48;5;25;22m [38;5;231;1mREC[39;22m [38;5;235;48;5;254m [38;5;241mgke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2[38;5;235m   [1mservices[22m[54X[1;135Hkubernetes · ⠋ connecting[K[m[22;71H[38;5;25;1m⠋[38;5;241;22m connecting to rec[m[44d[48;5;238m [38;5;231;1mSERVICES[39;22m [38;5;235;48;5;254m  loading[K[m
+ [38;5;25;1menter[m [38;5;241mlogs[m  [38;5;25;1mu[m [38;5;241musage[m  [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ms[m [38;5;241msort[m  [38;5;25;1mp[m [38;5;241mpreview[m  [38;5;25;1mr[m [38;5;241mresync[m  [38;5;25;1mctrl+e[m [38;5;241menv[m  [38;5;25;1mf2[m [38;5;241mkeys[m  [38;5;25;1mq[m [38;5;241mquit[m  [38;5;25;1m?[m [38;5;241mhelp[m[1;148H[38;5;235;48;5;254m⠙ [m[22;71H[38;5;25;1m⠙[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠹ [m[22;71H[38;5;25;1m⠹[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠸ [m[22;71H[38;5;25;1m⠸[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠼ [m[22;71H[38;5;25;1m⠼[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠴ [m[22;71H[38;5;25;1m⠴[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠦ [m[22;71H[38;5;25;1m⠦[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠧ [m[22;71H[38;5;25;1m⠧[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠇ [m[22;71H[38;5;25;1m⠇[38;5;241;22m [m[1;148H[38;5;235;48;5;254m⠏ [m[22;71H[38;5;25;1m⠏[38;5;241;22m [m[1;121H[38;5;235;48;5;254mkubernetes · watching · synced 15:50:42[m
+ [38;5;241;1mREPO[16X[2;22H[m  [38;5;241;1mWL[m  [38;5;241;1m PODS[m  [38;5;25;1mSTATUS▾           [m  [38;5;241;1mRST[m  [38;5;241;1mLAST[m  [38;5;241;1mVERSION      [m  [38;5;241;1m AGE[m  [38;5;241;1mWHY[K[m
+ [38;5;94;1mDEGRADED/PENDING 3[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+[38;5;16;48;5;153m crash-loop[13X[4;25H1    0/1  ▲ Degraded            0     -[19X[4;83H6h  0 of 1 replicas available[K[m
+ [1mloadgen[13X[5;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;94;1m▲ Degraded        [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[5;81H[38;5;241m  7h[m  0 of 1 replicas available
+ [1moom[17X[6;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;94;1m▲ Degraded        [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[6;81H[38;5;241m  6h[m  0 of 1 replicas available
+ [38;5;22;1mHEALTHY 7[m [38;5;250m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ edge-lines            [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[8;81H[38;5;241m  6h[C[m [38;5;241m[K[m
+ ledger-stub           [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[9;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ order-orchestrator[38;5;25m K[m  [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[10;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ payloads[14X[11;24H[38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[11;81H[38;5;241m  2h[C[m [38;5;241m[K[m
+ payment-service       [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[12;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ report-cron           [38;5;241m 1[m    0/0  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[13;81H[38;5;241m  6h[C[m [38;5;241m[K[m
+ volume[16X[14;24H[38;5;241m 2[m  30/30  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[14;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ [1mcrash-loop[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ [38;5;241;1mWORKLOADS  [mDeployment [1mcrash-loop[m  0/1 ready  1/1 updated
+ [38;5;241;1mDEPLOYED   [mcrash-loop  Dec 7 08:55  6h ago
+ [38;5;241;1mPODS       [22mno pod[m[4B[K[44;13H[38;5;94;48;5;254;1m3 degraded/pending[38;5;235;22m · [38;5;22m7 healthy[38;5;235m · 10 repos  ·  sort status[mM[48;5;238m [38;5;231;1m/[39;22m [38;5;235;48;5;254;1m _[22m[K[m
+
+[8G[38;5;241mkeep[m  [38;5;25;1mesc[m [38;5;241mclear[m  [38;5;25;1mctrl+u[m [38;5;241merase[m[K[1;73H[38;5;241;48;5;254mservices › order-orchestrator › [38;5;235;1mlogs[m
+[38;5;241m pods [39;48;5;238m [38;5;231;1mall 0[39;22m [m[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[23;63H[38;5;25;1m⠋[38;5;241;22m loading 15m of order-orchestrator[m[43d[K
+[48;5;22m [38;5;231;1mLIVE[39;22m [38;5;235;48;5;254m  15m  ·  all pods  ·  levels all  ·  oldest first  ·  0/0 lines  ·  buffer 0%  ·  dropped 0[m
+ [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ml[m [38;5;241mlevels[m  [38;5;25;1mx[m [38;5;241mmode[m  [38;5;25;1mn/N[m [38;5;241mmatch[m  [38;5;25;1mf[m [38;5;241mfollow[m  [38;5;25;1mspace[m [38;5;241mpause[m  [38;5;25;1mt[m [38;5;241mwindow[m  [38;5;25;1mtab[m [38;5;241mpods[m  [38;5;25;1mc[m [38;5;241mcols[m  [38;5;25;1mC[m [38;5;241mcolumns[m  [38;5;25;1mz[m [38;5;241mfocus[m  [38;5;25;1menter[m [38;5;241mzoom[m  [38;5;25;1m?[m [38;5;241mhelp[m[23;63H[38;5;25;1m⠙[38;5;241;22m [m[38;5;25;1m⠹[38;5;241;22m [m[38;5;25;1m⠸[38;5;241;22m [m[38;5;25;1m⠼[38;5;241;22m [m[38;5;25;1m⠴[38;5;241;22m [m[38;5;25;1m⠦[38;5;241;22m [m[38;5;25;1m⠧[38;5;241;22m [m[38;5;25;1m⠇[38;5;241;22m [m[38;5;25;1m⠏[38;5;241;22m [m[38;5;25;1m⠋[38;5;241;22m [m[38;5;25;1m⠙[38;5;241;22m [m[38;5;25;1m⠹[38;5;241;22m [m[2;12H[38;5;231;48;5;238;1m1[39;22m [38;5;250;49m  │  [38;5;25;1m7np7c[m [38;5;22m✓ Healthy[38;5;241m m25[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:03.588 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:03.672 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:03.673 DEBUG [nio-8080-exec-9] org.hibernate.SQL[14X[5;76H:[K[m
+[38;5;241m    update[K[m
+[38;5;241m[1K orders oe1_0[K[m
+[38;5;241m    set[K[m
+[38;5;241m[1K status=?[K[m
+[38;5;241m    where[K[m
+[38;5;241m[1K oe1_0.id=?[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:03.675 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : 200 OK POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.779 DEBUG [nio-8080-exec-7] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.780 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[14;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K orders[K[m
+[8G[38;5;241m[1K (amount, customer, status, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m…[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:04.780 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[21;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty, sku, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m …[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:04.780 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[28;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty, sku, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m …[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:04.781 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[35;76H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K distinct oe1_0.id,[K[m
+[8G[38;5;241m[1K oe1_0.amount,[K[m
+[8G[38;5;241m[1K oe1_0.customer,[K[m
+[38;5;241m  …[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.781 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[41;76H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K oe1_0.id,[K[m
+[38;5;241;48;5;22m [38;5;231;1mLIVE[39;22m [38;5;235;48;5;254m  15m  ·  all pods  ·  levels all  ·  oldest first  ·  289/289 lines  ·  buffer 0%  ·  dropped 0[m[3;43r[43;1H
+[1;45r[43;1H[38;5;241;48;5;238m [38;5;231;1m/[39;22m [38;5;235;48;5;254;1m d75209f806967f1059dd82cf74cdccfb_[22m   [39;48;5;238m [38;5;231;1mFILTER[39;22m [38;5;235;48;5;254m [38;5;241m regex [38;5;235m   0 matching lines[K[m
+[48;5;22m [44;41H[38;5;235;48;5;254m ·  filter d75209f806967f1059dd82cf74cdccfb  ·  oldest first  ·  289/289 lines  ·  buffer 0%  ·  dropped 0[m
+ [38;5;25;1menter[m [38;5;241mkeep[m  [38;5;25;1mesc[m [38;5;241mcancel[m  [38;5;25;1mctrl+r[m [38;5;241mregex[m  [38;5;25;1mctrl+x[m [38;5;241mfilter/highlight[m  [38;5;25;1m![m [38;5;241minvert (first char)[m  [38;5;25;1mctrl+a[m [38;5;241madd filter (AND)[m  [38;5;25;1mctrl+u[m [38;5;241merase[m[K[3d[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[21;61H[1K [38;5;241mno line out of 289 matches the filters[m[K
+[K[23;59H[1K [38;5;25;1mesc[m [38;5;241mclear the last filter  ·  [38;5;25;1ma[m [38;5;241mall levels[m[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+ [38;5;25m›[m [38;5;241mlogs of order-orchestrator-846d4b9cd4-7np7c available from Dec 7 15:44 only[m[K
+[48;5;238m [38;5;231;1m/[m[44;106H[38;5;235;48;5;254m0/[2P[m[3;2H[38;5;25;1m7np7c[m [38;5;241m15:48:03.588 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:03.672 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:03.673 DEBUG [nio-8080-exec-9] org.hibernate.SQL[14X[5;76H:[K[m
+[38;5;241m    update[K[m
+[38;5;241m[1K orders oe1_0[K[m
+[38;5;241m    set[K[m
+[38;5;241m[1K status=?[K[m
+[38;5;241m    where[K[m
+[38;5;241m[1K oe1_0.id=?[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:03.675 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : 200 OK POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.779 DEBUG [nio-8080-exec-7] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.780 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[14;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K orders[K[m
+[8G[38;5;241m[1K (amount, customer, status, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m…[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:04.780 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[21;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty, sku, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m …[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:04.780 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[28;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty, sku, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m …[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:04.781 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[35;76H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K distinct oe1_0.id,[K[m
+[8G[38;5;241m[1K oe1_0.amount,[K[m
+[8G[38;5;241m[1K oe1_0.customer,[K[m
+[38;5;241m  …[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.781 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[41;76H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K oe1_0.id,[K[m
+[38;5;241;48;5;22m [38;5;231;1mLIVE[39;22m [38;5;235;48;5;254m  15m  ·  all pods  ·  levels all  ·  oldest first  ·  289/289 lines  ·  buffer 0%  ·  dropped 0[K[m
+ [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ml[m [38;5;241mlevels[m  [38;5;25;1mx[m [38;5;241mmode[m  [38;5;25;1mn/N[m [38;5;241mmatch[m  [38;5;25;1mf[m [38;5;241mfollow[m  [38;5;25;1mspace[m [38;5;241mpause[m  [38;5;25;1mt[m [38;5;241mwindow[m  [38;5;25;1mtab[m [38;5;241mpods[m  [38;5;25;1mc[m [38;5;241mcols[m  [38;5;25;1mC[m [38;5;241mcolumns[m  [38;5;25;1mz[m [38;5;241mfocus[m  [38;5;25;1menter[m [38;5;241mzoom[m  [38;5;25;1m?[m [38;5;241mhelp[m[1;159H[38;5;235;48;5;254m9[m[3;15H[38;5;241m4.781 DEBUG [nio-8080-exec-7] org.hibernate.SQL          [5C[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K oe1_0.id,[K[m
+[5G[38;5;241m    oe1_0.amount,[m[7;10H[38;5;241me1_0.customer,[m
+[5G[38;5;241m    oe1…[m[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.783 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[9;76H:[m
+[6G[38;5;241mith recent as (select[m[11;9H[38;5;241mid, amount[K[m
+[38;5;241m    from[K[m
+[38;5;241m[1K orders[K[m
+[38;5;241m    order by[K[m
+[3G[38;5;241m…[m[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.784[m [38;5;22m INFO[m [38;5;241m[nio-8080-exec-7][m [38;5;23mc.h.o.OrderController         [m [38;5;246m: [morder 1378 stored: 702 orders above the average, 193.24 in the last five[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.784 DEBUG [nio-8080-exec-7] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.801 DEBUG [nio-8080-exec-7] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.802 DEBUG [nio-8080-exec-7] org.hibernate.SQL[14X[19;76H:[m
+[38;5;241m    update[K[m
+[38;5;241m[1K orders oe1_0[K[m
+[5G[38;5;241mset[K[m
+[38;5;241m    status=?[m
+[5G[38;5;241mwhere[K[m
+[38;5;241moe1_0.id=?[m[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:04.803 DEBUG [nio-8080-exec-7] org.zalando.logbook.Logbook    : 200 OK POST http://order-orchestrator:8080/orders[m[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:05.877 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders[m[28;15H[38;5;241m5.878 DEBUG [nio-8080-exec-4[m[31;14H[38;5;241ms[K[m
+[5D[38;5;241mamount, customer, status, id)[m
+
+[38;5;241m…[m[K[35;15H[38;5;241m5.878 DEBUG [nio-8080-exec-4[m
+[5G[38;5;241minser[m
+[5G[38;5;241minto[K[m
+[C[38;5;241mrder_lines[K[m[39;9H[38;5;241m(order_id, qty, sku, id)[m
+[3G[38;5;241m  values[K[m
+[38;5;241m …[m[K
+ [38;5;25;1m7np7c[m [38;5;241m15:48:05.879 DEBUG [nio-8080-exec-4] org.hibernate.SQL[14X[42;76H:[m
+[5G[38;5;241minsert[K[m
+[6G[38;5;231;48;5;22;1m 1.8/s[39;22m [38;5;235;48;5;254m  [38;5;241m▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁[38;5;25m█[38;5;235m  15m  ·  all pods  ·  levels all  ·  oldest first  ·  298/298 lines  ·  buffer 0%  ·  dropped 0[m[3;43r[43;1H[13S[1;45r[31;1H[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty, sku, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m …[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:05.879 DEBUG [nio-8080-exec-4] org.hibernate.SQL[14X[36;76H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K distinct oe1_0.id,[K[m
+[8G[38;5;241m[1K oe1_0.amount,[K[m
+[8G[38;5;241m[1K oe1_0.customer,[K[m
+[38;5;241m  …[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:05.880 DEBUG [nio-8080-exec-4] org.hibernate.SQL[14X[42;76H:[K[m
+[38;5;241m    select[K[m
+[7G[38;5;231;48;5;22;1m2.2/s[39;22m [38;5;235;48;5;254m  [38;5;241m▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁[38;5;25m█[38;5;235m  15m  ·  all pods  ·  levels all  ·  oldest first  ·  300/300[m[3;43r[43;1H
+[1;45r[43;8H[38;5;241m[1K oe1_0.id,[K[m[44;9H[38;5;231;48;5;22;1m4/s[39;22m [38;5;235;48;5;254m  [38;5;241m▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁[38;5;25m█[38;5;235m  15m  ·  all pods  ·  levels all  ·  oldest first  ·  301/301[m[44;33H[38;5;25;48;5;254m█[38;5;241m▁[38;5;235m [m[3;43r[43;1H
+[1;45r[43;1H[38;5;241;48;5;238m [38;5;231;1m/[39;22m [38;5;235;48;5;254;1m qqq hello_[22m   [39;48;5;238m [38;5;231;1mFILTER[39;22m [38;5;235;48;5;254m [38;5;241m regex [38;5;235m   0 matching lines[K[m
+[48;5;22m [44;69H[38;5;235;48;5;254m ·  filter qqq hello  ·  oldest first  ·  301/301 lines  ·  buffer 0%  ·  dropped 0[m
+ [38;5;25;1menter[m [38;5;241mkeep[m  [38;5;25;1mesc[m [38;5;241mcancel[m  [38;5;25;1mctrl+r[m [38;5;241mregex[m  [38;5;25;1mctrl+x[m [38;5;241mfilter/highlight[m  [38;5;25;1m![m [38;5;241minvert (first char)[m  [38;5;25;1mctrl+a[m [38;5;241madd filter (AND)[m  [38;5;25;1mctrl+u[m [38;5;241merase[m[K[3d[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[21;61H[1K [38;5;241mno line out of 301 matches the filters[m[K
+[K[23;59H[1K [38;5;25;1mesc[m [38;5;241mclear the last filter  ·  [38;5;25;1ma[m [38;5;241mall levels[m[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+ [38;5;25m›[m [38;5;241mlogs of order-orchestrator-846d4b9cd4-7np7c available from Dec 7 15:44 only[m[K
+[48;5;238m [38;5;231;1m/[m[44;111H[38;5;235;48;5;254m0/[2P[m[21;78H[38;5;241m10 [m[44;7H[38;5;231;48;5;22;1m4.2/s[39;22m [38;5;235;48;5;254m  [38;5;241m▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁[38;5;25m█▆[38;5;241m▁[38;5;235m  15m  ·  all pods  ·  levels all  ·  filter qqq hello  ·  oldest first  ·  0/310[m[21;79H[38;5;241m3 [m[44;9H[38;5;231;48;5;22;1m8/s[39;22m [38;5;235;48;5;254m  [38;5;241m▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁[38;5;25m██[38;5;241m▁[38;5;235m  15m  ·  all pods  ·  levels all  ·  filter qqq hello  ·  oldest first  ·  0/313[m[3;2H[38;5;25;1m7np7c[m [38;5;241m15:48:05.883 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:05.902 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:05.903 DEBUG [nio-8080-exec-4] org.hibernate.SQL[14X[5;76H:[K[m
+[38;5;241m    update[K[m
+[38;5;241m[1K orders oe1_0[K[m
+[38;5;241m    set[K[m
+[38;5;241m[1K status=?[K[m
+[38;5;241m    where[K[m
+[38;5;241m[1K oe1_0.id=?[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:05.905 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : 200 OK POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:06.974 DEBUG [nio-8080-exec-6] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:06.975 DEBUG [nio-8080-exec-6] org.hibernate.SQL[14X[14;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K orders[K[m
+[8G[38;5;241m[1K (amount, customer, status, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m…[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:06.975 DEBUG [nio-8080-exec-6] org.hibernate.SQL[14X[21;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty, sku, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m …[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:06.975 DEBUG [nio-8080-exec-6] org.hibernate.SQL[14X[28;76H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty, sku, id)[K[m
+[38;5;241m    values[K[m
+[38;5;241m …[m
+[38;5;25;1m7np7c[m [38;5;241m15:48:06.976 DEBUG [nio-8080-exec-6] org.hibernate.SQL[14X[35;76H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K distinct oe1_0.id,[K[m
+[8G[38;5;241m[1K oe1_0.amount,[K[m
+[8G[38;5;241m[1K oe1_0.customer,[K[m
+[38;5;241m  …[m
+ [38;5;25;1m7np7c[m [38;5;241m15:48:06.977 DEBUG [nio-8080-exec-6] org.hibernate.SQL[14X[41;76H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K oe1_0.id,[K[m
+[38;5;241;48;5;22m [38;5;231;1mLIVE 4.8/s[39;22m [38;5;235;48;5;254m  [38;5;241m▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁[38;5;25m██[38;5;241m▁[38;5;235m  15m  ·  all pods  ·  levels all  ·  oldest first  ·  313/[19P[m
+ [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ml[m [38;5;241mlevels[m  [38;5;25;1mx[m [38;5;241mmode[m  [38;5;25;1mn/N[m [38;5;241mmatch[m  [38;5;25;1mf[m [38;5;241mfollow[m  [38;5;25;1mspace[m [38;5;241mpause[m  [38;5;25;1mt[m [38;5;241mwindow[m  [38;5;25;1mtab[m [38;5;241mpods[m  [38;5;25;1mc[m [38;5;241mcols[m  [38;5;25;1mC[m [38;5;241mcolumns[m  [38;5;25;1mz[m [38;5;241mfocus[m  [38;5;25;1menter[m [38;5;241mzoom[m  [38;5;25;1m?[m [38;5;241mhelp[m[1;73H[38;5;235;48;5;254;1mservices[22m[28X[m
+ [38;5;241;1mREPO[16X[2;22H[m  [38;5;241;1mWL[m  [38;5;241;1m PODS[m  [38;5;25;1mSTATUS▾           [m  [38;5;241;1mRST[m  [38;5;241;1mLAST[m  [38;5;241;1mVERSION      [m  [38;5;241;1m AGE[m  [38;5;241;1mWHY[K[m
+ [38;5;22;1mHEALTHY 1[m [38;5;250m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+[38;5;16;48;5;153m order-orchestrator K   1    1/1  ✓ Healthy[13X[4;57H0     -  m25[14X[4;83H7h[K[m
+ [1morder-orchestrator[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ [38;5;241;1mWORKLOADS  [mDeployment [1morder-orchestrator[m  1/1 ready  1/1 updated  m25[K
+ [38;5;241;1mDEPLOYED   [morder-orchestrator  Dec 7 10:32  5h ago[K
+ [38;5;241;1mPODS       [m7np7c  [38;5;22mHealthy[m  1/1 ready  0 restarts  [38;5;241mgk3-huginn-qa-nap-yivzme5s-30d2ebdb-zlz5  4h[m[K
+ [38;5;241;1mWARNINGS   [22mnone for 7np7c[m[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[48;5;238m [38;5;231;1m/[39;22m [38;5;235;48;5;254;1m order-orch[22m[K[m
+[48;5;238m [38;5;231;1mSERVICES[39;22m [38;5;235;48;5;254m  [38;5;22m1 healthy[38;5;235m · 1 repo  ·  sort status  ·  filter order-orch[K[m
+ [38;5;25;1menter[m [38;5;241mlogs[m  [38;5;25;1mM[m [38;5;241mkafka[m  [38;5;25;1mu[m [38;5;241musage[m  [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ms[m [38;5;241msort[m  [38;5;25;1mp[m [38;5;241mpreview[m  [38;5;25;1mr[m [38;5;241mresync[m  [38;5;25;1mctrl+e[m [38;5;241menv[m  [38;5;25;1mf2[m [38;5;241mkeys[m  [38;5;25;1mq[m [38;5;241mquit[m  [38;5;25;1m?[m [38;5;241mhelp[m[K[12;47H[38;5;25m╭─────────────────────────────────────────────────────────────────╮[m[13;47H[38;5;25m│[m [38;5;25;1mCorrelation id[38;5;241;22m  every line of the id, in every namespace of rec[m [38;5;25m│[m[14;47H[38;5;25m│[m[65X[14;113H[38;5;25m│[m[15;47H[38;5;25m│[m [38;5;25;1mid[m  [1m_[m[59X[15;113H[38;5;25m│[m[16;47H[38;5;25m│[m[65X[16;113H[38;5;25m│[m[17;47H[38;5;25m│[m [38;5;241mtype or paste a UUID, or any id of 8 characters or more[m         [38;5;25m│[m[18;47H[38;5;25m│[m[65X[18;113H[38;5;25m│[m[19;47H[38;5;25m│[m [38;5;25;1menter[38;5;241;22m search  [38;5;25;1mctrl+u[38;5;241;22m clear  [38;5;25;1mesc[38;5;241;22m cancel[m[26X[19;113H[38;5;25m│[m[20;47H[38;5;25m╰─────────────────────────────────────────────────────────────────╯[m[15;53H[1m3877a2a4abd4809cce17e9396d7e197_[m[1;73H[38;5;241;48;5;254mservices › correlation › [38;5;235;1m3877a2a4abd4…[m
+[38;5;241m path no line yet[m[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+
+
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[22;69H[38;5;25;1m⠼[38;5;241;22m reading what to search[m[24;67H[38;5;25;1mt[m [38;5;241mlonger window  ·  [38;5;25;1mesc[m [38;5;241mback[m[43d[K
+[C[38;5;231;48;5;238;1mCORRELATION[39;22m [38;5;235;48;5;254m  id 3877a2a4abd4…  ·  1h  ·  oldest first  ·  0/0 lines  ·  buffer 0%  ·  dropped 0[m
+[3G[38;5;25;1msc[m [38;5;241mback[m  [38;5;25;1menter[m [38;5;241mzoom[m  [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1m>/<[m [38;5;241merror[m  [38;5;25;1mt[m [38;5;241mwindow[m  [38;5;25;1mo[m [38;5;241morder[C[m [38;5;25;1m?[m [38;5;241mhelp[m[K[22;69H[38;5;25;1m⠴[38;5;241;22m [m[38;5;25;1m⠦[38;5;241;22m [m[38;5;25;1m⠧[38;5;241;22m [m[38;5;25;1m⠇[38;5;241;22m [m[38;5;25;1m⠏[38;5;241;22m [m[38;5;25;1m⠋[38;5;241;22m [m[38;5;25;1m⠙[38;5;241;22m [m[38;5;25;1m⠹[38;5;241;22m [m[38;5;25;1m⠸[38;5;241;22m [m[38;5;25;1m⠼[38;5;241;22m [m[38;5;25;1m⠴[38;5;241;22m [m[13;49H[38;5;25m╭─────────────────────────────────────────────────────────────╮[m[14;49H[38;5;25m│[m [38;5;25;1mSearch id 3877a2a4abd4…[m[37X[14;111H[38;5;25m│[m[15;49H[38;5;25m│[m[61X[15;111H[38;5;25m│[m[16;49H[38;5;25m│[m Read 42 containers of 42 pods, 12 services, in 2 namespaces [38;5;25m│[m[17;49H[38;5;25m│[m over 1h of logs?[44X[17;111H[38;5;25m│[m[18;49H[38;5;25m│[m[61X[18;111H[38;5;25m│[m[19;49H[38;5;25m│[m [38;5;25;1menter[38;5;241;22m search  [38;5;25;1mesc[38;5;241;22m cancel[m[36X[19;111H[38;5;25m│[m[20;49H[38;5;25m╰─────────────────────────────────────────────────────────────╯[m[22;50H[38;5;241mnothing is read before you answer: [38;5;25;1menter[38;5;241;22m searches, [38;5;25;1mesc[38;5;241;22m cancels[m[1;158H[38;5;235;48;5;254m55[m[1;73H[38;5;235;48;5;254;1mservices[22m[30X[m
+ [38;5;241;1mREPO[16X[2;22H[m  [38;5;241;1mWL[m  [38;5;241;1m PODS[m  [38;5;25;1mSTATUS▾           [m  [38;5;241;1mRST[m  [38;5;241;1mLAST[m  [38;5;241;1mVERSION      [m  [38;5;241;1m AGE[m  [38;5;241;1mWHY[K[m
+ [38;5;22;1mHEALTHY 1[m [38;5;250m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+[38;5;16;48;5;153m order-orchestrator K   1    1/1  ✓ Healthy[13X[4;57H0     -  m25[14X[4;83H7h[K[m
+ [1morder-orchestrator[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ [38;5;241;1mWORKLOADS  [mDeployment [1morder-orchestrator[m  1/1 ready  1/1 updated  m25
+ [38;5;241;1mDEPLOYED   [morder-orchestrator  Dec 7 10:32  5h ago
+ [38;5;241;1mPODS       [m7np7c  [38;5;22mHealthy[m  1/1 ready  0 restarts  [38;5;241mgk3-huginn-qa-nap-yivzme5s-30d2ebdb-zlz5  4h[m
+ [38;5;241;1mWARNINGS   [22mnone for 7np7c[m[4B[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K
+
+[K
+
+[K[43d[48;5;238m [38;5;231;1m/[39;22m [38;5;235;48;5;254;1m order-orch[22m[K[m
+[2G[38;5;231;48;5;238;1mSERVICES[39;22m [38;5;235;48;5;254m  [38;5;22m1 healthy[38;5;235m · 1 repo  ·  sort status  ·  filter order-orch[K[m
+[3G[38;5;25;1mnter[m [38;5;241mlogs[m  [38;5;25;1mM[m [38;5;241mkafka[m  [38;5;25;1mu[m [38;5;241musage[m  [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ms[m [38;5;241msort[m  [38;5;25;1mp[m [38;5;241mpreview[m  [38;5;25;1mr[C[38;5;241;22mresync[m  [38;5;25;1mctrl+e[m [38;5;241menv[m  [38;5;25;1mf2[m [38;5;241mkeys[m  [38;5;25;1mq[m [38;5;241mquit[m  [38;5;25;1m?[m [38;5;241mhelp[m[4;43r[4;1H[11T[1;45r[3;2H[38;5;160;1mFAILING 2[m
+ [1mcrash-loop          [m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;160;1m✗ CrashLoopBackOff[m  [38;5;160;1m 82[m    3m  1.36           [38;5;241m  6h[m  crash-loop: exit 1 (Error) 3m ago · 82 restarts · back-off 5m0s restartin…
+ [1moom[17X[5;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;160;1m✗ OOMKilled       [m  [38;5;160;1m 79[m    6m  1.36           [38;5;241m  6h[m  oom: OOMKilled exit 137, 6m ago · limit 52Mi · 79 restarts
+ [38;5;94;1mDEGRADED/PENDING 1[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ [1mloadgen[13X[7;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;94;1;7m▲ Degraded        [m  [38;5;160;1m  6[m    2m  1.36           [38;5;241m  7h[m  1 of 1 pods not ready · last exit 0 (Completed) 2m ago
+ [38;5;22;1mHEALTHY 7[m [38;5;250m─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ edge-lines            [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m  1.36           [38;5;241m  6h[C[m [38;5;241m[K[m
+ ledger-stub           [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m  m25            [38;5;241m  7h[C[m [38;5;241m[K[m
+[38;5;16;48;5;153m order-orchestrator K   1    1/1  ✓ Healthy             0     -  m25[14X[11;83H7h[K[m
+ payloads[14X[12;24H[38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m  1.36           [38;5;241m  2h[C[m [38;5;241m[K[m
+ payment-service       [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m  m25            [38;5;241m  7h[C[m [38;5;241m[K[m
+ report-cron           [38;5;241m 1[m    0/0  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m  1.36           [38;5;241m  6h[C[m [38;5;241m[K[m
+ volume[16X[15;24H[38;5;241m 2[m  30/30  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m  1.36           [38;5;241m  7h[m  [38;5;241m[K[m[44;13H[38;5;160;48;5;254;1m2 failing[38;5;235;22m · [38;5;94;1m1 degraded/pending[38;5;235;22m · [38;5;22m7 healthy[38;5;235m · 10 repos  ·  sort status[m[>4m[<1u
+[?1049l[?25h[?2004l[?1002l[?1003l[?1006l]2;

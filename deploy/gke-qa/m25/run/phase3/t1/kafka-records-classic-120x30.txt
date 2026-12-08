@@ -1,0 +1,30 @@
+ huginn  REC  gke_huginn-ku…   services › order-orchestrator › kafka › orders   kubernetes · watching · synced 00:16:05
+ TIME               P   OFFSET    KEY                      VALUE
+ 12-07 23:58:36.026 p0  #4082     ORD-7708                 {"orderId":7708,"status":"CONFIRMED"}
+ 12-07 23:58:37.190 p2  #4068     ORD-7709                 {"orderId":7709,"status":"CONFIRMED"}
+ 12-07 23:59:05.646 p1  #4071     ORD-7710                 {"orderId":7710,"status":"CONFIRMED"}
+ 12-07 23:59:07.846 p1  #4072     ORD-7712                 {"orderId":7712,"status":"CONFIRMED"}
+ 12-07 23:59:10.094 p0  #4083     ORD-7714                 {"orderId":7714,"status":"CONFIRMED"}
+ 12-07 23:59:11.193 p0  #4084     ORD-7715                 {"orderId":7715,"status":"CONFIRMED"}
+ 12-07 23:59:56.542 p1  #4073     ORD-7716                 {"orderId":7716,"status":"CONFIRMED"}
+ 12-07 23:59:58.792 p1  #4074     ORD-7718                 {"orderId":7718,"status":"CONFIRMED"}
+ 12-08 00:00:01.002 p1  #4075     ORD-7720                 {"orderId":7720,"status":"CONFIRMED"}
+ 12-08 00:00:02.257 p0  #4085     ORD-7721                 {"orderId":7721,"status":"CONFIRMED"}
+ 12-08 00:01:25.468 p1  #4076     ORD-7722                 {"orderId":7722,"status":"CONFIRMED"}
+ 12-08 00:01:27.704 p0  #4086     ORD-7724                 {"orderId":7724,"status":"CONFIRMED"}
+ 12-08 00:01:29.833 p1  #4077     ORD-7726                 {"orderId":7726,"status":"CONFIRMED"}
+ 12-08 00:01:30.992 p0  #4087     ORD-7727                 {"orderId":7727,"status":"CONFIRMED"}
+ 12-08 00:04:15.462 p0  #4088     ORD-7728                 {"orderId":7728,"status":"CONFIRMED"}
+ 12-08 00:04:17.741 p2  #4069     ORD-7730                 {"orderId":7730,"status":"CONFIRMED"}
+ 12-08 00:04:19.843 p1  #4078     ORD-7732                 {"orderId":7732,"status":"CONFIRMED"}
+ 12-08 00:04:21.030 p1  #4079     ORD-7733                 {"orderId":7733,"status":"CONFIRMED"}
+ 12-08 00:09:25.515 p0  #4089     ORD-7734                 {"orderId":7734,"status":"CONFIRMED"}
+ 12-08 00:09:27.795 p0  #4090     ORD-7736                 {"orderId":7736,"status":"CONFIRMED"}
+ 12-08 00:09:29.999 p1  #4080     ORD-7738                 {"orderId":7738,"status":"CONFIRMED"}
+ 12-08 00:09:31.060 p0  #4091     ORD-7739                 {"orderId":7739,"status":"CONFIRMED"}
+ 12-08 00:14:39.520 p2  #4070     ORD-7740                 {"orderId":7740,"status":"CONFIRMED"}
+ 12-08 00:14:41.754 p0  #4092     ORD-7742                 {"orderId":7742,"status":"CONFIRMED"}
+ 12-08 00:14:43.962 p1  #4081     ORD-7744                 {"orderId":7744,"status":"CONFIRMED"}
+ 12-08 00:14:45.095 p0  #4093     ORD-7745                 {"orderId":7745,"status":"CONFIRMED"}
+ STOPPED   last 100 per partition  ·  300 records  ·  uncommitted
+ enter zoom  / filter  1-7 window  0 tail  b range  f follow  space pause  i isolation  D bytes  y copy  esc back

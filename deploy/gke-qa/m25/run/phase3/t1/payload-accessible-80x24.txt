@@ -1,0 +1,24 @@
+ huginn  REC  gke_huginn-…   services   kubernetes · watching · synced 00:10:04
+ REPO              WL   PODS  STATUS▾             RST  LAST  VERSION         AGE
+ HEALTHY 1 ─────────────────────────────────────────────────────────────────────
+ order-orchestra…   1    1/1  ✓ Healthy             0     -  m25             15h
+ order-orchestrator ────────────────────────────────────────────────────────────
+ WORKLOADS
+   Deployment order-orchestrator  1/1 ready  1/1 updated  m25
+ DEPLOYED
+   order-orchestrator  Dec 7 10:32  13h ago
+ PODS
+   pbrm5  Healthy  1/1 ready  0 restarts  gk3-huginn-qa-nap-yivzme5s-30d2ebdb-zl
+ WARNINGS
+   none for pbrm5
+
+
+
+
+
+
+
+
+ /  order-orch
+ SERVICES   1 healthy · 1 repo  ·  sort status  ·  filter order-orch
+ enter logs  M kafka  u usage  / filter  s sort  p preview  r resync  ? help

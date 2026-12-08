@@ -1,0 +1,30 @@
+ huginn  REC  services › order-orchestrator › logs › request 8038fd0fa48f…      kubernetes · watching · synced 00:15:13
+ REQUEST / CALL                                                         STATUS      TOOK  0                       105 ms
+ in POST http://order-orchestrator:8080/orders                             200    105 ms  █████████████████████████████
+  └─ out POST http://payment-service.qa-rec2.svc.cluster.local:8080…       200     87 ms      █████████████████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 8038fd0fa48f80eb3c69c160c66f9cfa  ·  1 request received  ·  1 call
+ j/k move  enter bodies / zoom  esc back  ? help

@@ -1,0 +1,30 @@
+ CORRELATION id aaaaaaaa-111… · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 3/40 containers · 67 lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 7/40 containers · 909 lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 8/40 containers · 910 lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 8/40 containers · 910 lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 8/40 containers · 910 lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 8/40 containers · 910 lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 8/40 containers · 910 lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · scanning 9/40 containers · 126.4k lines read · 1h · oldest first · 0/0 lines · buffer 0% · dropped 0
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 12/40 containers · 165.0k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 12/40 containers · 178.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 12/40 containers · 178.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 12/40 containers · 178.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 12/40 containers · 178.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 12/40 containers · 178.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 13/40 containers · 271.3k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 13/40 containers · 271.3k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 14/40 containers · 328.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 16/40 containers · 355.6k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 16/40 containers · 396.5k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 16/40 containers · 396.5k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 16/40 containers · 396.5k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 4 lines · 1 services · 1 namespaces · 2 pods · +7 m 15 s · scanning 18/40 containers · 484.5k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 6 lines · 1 services · 1 namespaces · 3 pods · +7 m 23 s · scanning 19/40 containers · 499.2k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 6 lines · 1 services · 1 namespaces · 3 pods · +7 m 23 s · scanning 21/40 containers · 525.2k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 6 lines · 1 services · 1 namespaces · 3 pods · +7 m 23 s · scanning 22/40 containers · 563.9k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 6 lines · 1 services · 1 namespaces · 3 pods · +7 m 23 s · scanning 22/40 containers · 563.9k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 6 lines · 1 services · 1 namespaces · 3 pods · +7 m 23 s · scanning 23/40 containers · 601.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 6 lines · 1 services · 1 namespaces · 3 pods · +7 m 23 s · scanning 23/40 containers · 601.8k lines read · 1h · oldest fir
+ CORRELATION id aaaaaaaa-111… · 6 lines · 1 services · 1 namespaces · 3 pods · +7 m 23 s · scanning 24/40 containers · 640.2k lines read · 1h · oldest fir

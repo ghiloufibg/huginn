@@ -1,0 +1,13 @@
+item	kind	test_id	evidence	result	reason
+huginn completion	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka check --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn kafka read --no-decode	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --containers	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --log-level	cli	C-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn kafka --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn kafka check --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn kafka read --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)
+huginn trace --demo	cli	C-*	m25/run/phase3/RESULTS.md		not exercised on the cluster: --demo selects the synthetic cluster; covered by the phase 0 dry run (m25/dry-run/walk.tsv)

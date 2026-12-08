@@ -1,0 +1,70 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › payloads › logs › entry 6                                                    kubernetes · watching · synced 13:50:05
+ entry 6 of 13   pod payloads-6959dcf7d8-m9w8b   container payloads
+
+ 2026-12-07T13:00:00.000+01:00  INFO --- qa.payloads                              : PAYLOAD-P6 cannot select node from pool, please retry
+
+ FIELDS   tab field · = keep · ! exclude
+   trace_id        99999999999999999999999999999999
+
+ CONTEXT   same pod, 3 entries before and after
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P3 got "{\"id\":42,\"tags\":[{\"k\":\"a\"}]}" from the queue
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P4 select o.id, o.total from orders o join customers c on c.id = o.customer_id where o.total > ? and c.active = true order by o.id limi
+t 10
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P5 /* select for PaymentEntity */ select p.id from payments p -- trailing note
+ where p.amount > ?
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P6 cannot select node from pool, please retry   <- this entry
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P7 select the best option from the menu and update the settings
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P8 a {"x":1,"y":[{"z":1}]} b {"u":2,"v":[{"w":2}]} c select a from t where b = 1; d select c from d where e = 2;
+   13:00:00.000  INFO qa.payloads                    : PAYLOAD-P9 wide document {"key00":{"v":0,"w":[0]},"key01":{"v":1,"w":[1]},"key02":{"v":2,"w":[2]},"key03":{"v":3,"w":[3]},"key04":{"v":4,"w":[4
+]},"key05":{"v":5,"w":[5]},"key06":{"v":6,"w":[6]},"key07":{"v":7,"w":[7]},"key08":{"v":8,"w":[8]},"key09":{"v":9,"w":[9]},"key10":{"v":10,"w":[10]},"key11":{"v":11,"w":[11]},"key12":{"v":12,"w":[12
+]},"key13":{"v":13,"w":[13]},"key14":{"v":14,"w":[14]},"key15":{"v":15,"w":[15]},"key16":{"v":16,"w":[16]},"key17":{"v":17,"w":[17]},"key18":{"v":18,"w":[18]},"key19":{"v":19,"w":[19]},"key20":{"v":
+20,"w":[20]},"key21":{"v":21,"w":[21]},"key22":{"v":22,"w":[22]},"key23":{"v":23,"w":[23]},"key24":{"v":24,"w":[24]},"key25":{"v":25,"w":[25]},"key26":{"v":26,"w":[26]},"key27":{"v":27,"w":[27]},"ke
+y28":{"v":28,"w":[28]},"key29":{"v":29,"w":[29]}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ZOOM   structured view  ·  wrap on
+ J/K next/prev entry  j/k scroll  p raw json  tab field  v trace  h request tree  ctrl+g all namespaces  enter hidden fields  esc back  ? help

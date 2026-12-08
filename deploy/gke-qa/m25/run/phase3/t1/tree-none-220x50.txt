@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs › request d829b88ebe0f…                                                kubernetes · watching · synced 00:20:03
+ REQUEST / CALL                                                                                                                                           STATUS      TOOK  0                                         153 ms
+ in POST http://order-orchestrator:8080/orders                                                                                                               200    153 ms  ███████████████████████████████████████████████
+  └─ out POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments                                                                                 200     88 ms                     ███████████████████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace d829b88ebe0f7e569821b998eb978557  ·  1 request received  ·  1 call
+ j/k move  enter bodies / zoom  esc back  ? help

@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs › request 139762acbb86…                                                kubernetes · watching · synced 00:08:37
+ REQUEST / CALL                                                                                                                                           STATUS      TOOK  0                                          47 ms
+ in http in  (request before the loaded lines)                                                                                                               200     47 ms  ████████████████████████████████████████████████
+    → request: not in the loaded lines
+    ← reply  23:55:07.637  pod pbrm5  ·  200  ·  47 ms logged
+        {
+          "order": 7507,
+          "status": "CONFIRMED",
+          "payment": 200
+        }
+  └─ out POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments                                                                                 200     28 ms                 █████████████████████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 139762acbb86ce30094bca6155bafcde  ·  1 request received  ·  1 call
+ j/k move  enter bodies / zoom  esc back  ? help

@@ -1,0 +1,26 @@
+binary	phase	rss_kb	threads
+new	start	48876	17
+new	after-20-logs-closed	50868	19
+new	settled-20s	50868	19
+new	after-10-trace-views	50932	19
+new	settled-20s	51720	19
+new	after-5-searches	49584	19
+new	settled-30s	58000	19
+new	settled-90s	60972	19
+baseline	start		
+baseline	start		
+baseline	after-20-logs-closed		
+baseline	settled-20s		
+baseline	after-10-trace-views		
+baseline	settled-20s		
+baseline	after-5-searches		
+baseline	settled-30s		
+baseline	settled-90s		
+baseline	start	46172	16
+baseline	after-20-logs-closed	67572	19
+baseline	settled-20s	67832	19
+baseline	after-10-trace-views	67460	19
+baseline	settled-20s	67720	19
+baseline	after-5-searches	52120	19
+baseline	settled-30s	52120	19
+baseline	settled-90s	56628	19

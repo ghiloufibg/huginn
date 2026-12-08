@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › usage                                                                        kubernetes · watching · synced 12:01:38
+ qa-rec  19 pods:  ✓ 17 healthy   ↻ 0 starting   ✗ 2 failing
+ CPU    ▍░░░░░░░░│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     1%  35m used · 1.05 requested · 4.35 limit
+ MEMORY ███▉░░░░░░░░░░░░░░░░░░░│░░░░░░░░░░░░░░░░    10%  251Mi used · 1.5Gi requested · 2.5Gi limit
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ NAMESPACE / SERVICE     STATE                PODS     CPU  of limit          MEMORY  of limit         TREND       NOTE
+ ▾ qa-rec2                                   17/17     35m  ░│░░░░░░     1%    496Mi  █▍░░│░░░    17%
+   ▸ payment-service     ✓ Healthy             1/1      2m  ░░░│░░░░     0%    325Mi  █████▏░│    64%
+   ▸ ledger-stub         ✓ Healthy             1/1      3m  ░░░│░░░░     1%    164Mi  ██▋░░░░│    32%
+   ▸ volume              ✓ Healthy           15/15     30m  ▏│░░░░░░     1%      6Mi  ░░░│░░░░     0%              over-provisioned
+ ▾ qa-rec                                    17/19     35m  ▏│░░░░░░     1%    251Mi  ▊░░░│░░░    10%              over-provisioned · 2 pods not reporting
+   ▸ order-orchestrator  ✓ Healthy             1/1      3m  ░░░│░░░░     1%    240Mi  ███▊░░░│    47%
+   ▸ volume              ✓ Healthy           15/15     30m  ▏│░░░░░░     1%      9Mi  ░░░│░░░░     1%              over-provisioned
+   ▸ edge-lines          ✓ Healthy             1/1      2m  ▏░░│░░╭─────────────────────────────────────────────────────────────────╮
+   ▸ crash-loop          ✗ CrashLoopBackOff    0/1       —  ░░░░░░│ Correlation id  every line of the id, in every namespace of rec │g
+   ▸ oom                 ✗ OOMKilled           0/1       —  ░░░░░░│                                                                 │g
+     report-cron         ✓ Healthy             0/0       —  ░░░░░░│ id  37996f20a5b14afd7d8a5aff4e64f4f8_                           │
+                                                                  │                                                                 │
+                                                                  │ type or paste a UUID, or any id of 8 characters or more         │
+                                                                  │                                                                 │
+                                                                  │ enter search  ctrl+u clear  esc cancel                          │
+                                                                  ╰─────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bar = use ÷ limit  │ = request  ▸ = no limit  ·  yellow from 80%, red from 95% of the limit  ·  averages, not peaks
+ USAGE   sampled 48s ago · 41s window  ·  containers all (sidecars included)  ·  sort memory  ·  view graphic
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? what do these mean

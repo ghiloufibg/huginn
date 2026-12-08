@@ -1,0 +1,24 @@
+  REC  services › order-orchestrator › logs › request 1d8cf1e495ad…  watching …
+ REQUEST / CALL                           STATUS      TOOK  0              83 ms
+ in POST http://order-orchestrator:80…       200     83 ms  ███████████████████
+  └─ out POST http://payment-service.…       200     66 ms     ████████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 1d8cf1e495ad998b9c8520f1f04e26d2  ·  1 request received  ·  1…
+ j/k move  enter bodies / zoom  esc back  ? help

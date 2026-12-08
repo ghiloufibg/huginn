@@ -1,0 +1,40 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs            kubernetes · watching · synced 15:52:36
+ pods  all 1   │  7np7c ✓ Healthy m25
+ 7np7c 15:50:50.746 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders
+ 7np7c 15:50:50.747 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        orders
+        (amount, customer, status, id)
+    values
+…
+ 7np7c 15:50:50.747 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+ …
+ 7np7c 15:50:50.747 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+ …
+ 7np7c 15:50:50.748 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    select
+        distinct oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+  …
+ 7np7c 15:50:50.748 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    select
+        oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        oe1…
+ 7np7c 15:50:50.751 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    with recent as (select
+ LIVE +23 below   14 errors  ·  30m  ·  all pods  ·  levels all  ·  oldest first  ·  1012/1012 lines  ·  buffer 2%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

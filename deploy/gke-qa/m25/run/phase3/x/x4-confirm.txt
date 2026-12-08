@@ -1,0 +1,50 @@
+ huginn  PRD  gke_huginn-kube-tui_us-east1_huginn-qa / qa-prd   services › correlation › 493ecd4f-11f…                                                          kubernetes · watching · synced 12:51:02
+ path no line yet
+
+
+
+
+
+
+
+
+
+
+
+                                                                     ╭────────────────────────────────────────────────────────────╮
+                                                                     │ Search id 493ecd4f-11f…                                    │
+                                                                     │                                                            │
+                                                                     │ Read 3 containers of 3 pods, 3 services, in 1 namespace    │
+                                                                     │ over 1h of logs?                                           │
+                                                                     │                                                            │
+                                                                     │ PRODUCTION: this reads the logs of every container of prd. │
+                                                                     │                                                            │
+                                                                     │ enter search  esc cancel                                   │
+                                                                     ╰────────────────────────────────────────────────────────────╯
+                                                                     nothing is read before you answer: enter searches, esc cancels
+
+                                                                                      t longer window  ·  esc back
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ PRODUCTION   CORRELATION   id 493ecd4f-11f…  ·  1h  ·  oldest first  ·  0/0 lines  ·  buffer 0%  ·  dropped 0
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

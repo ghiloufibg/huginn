@@ -1,0 +1,50 @@
+ huginn  USAGE  gke_huginn-kube-tui_us-east1_huginn-qa / qa-usage   services › usage                                                                            kubernetes · watching · synced 23:55:57
+ qa-usage  12 pods:  ✓ 12 healthy   ↻ 0 starting   ✗ 0 failing
+ CPU    █████████████▊                         ▸ no lim  1.00 used · 2.85 requested · no limit
+ MEMORY ███████▍                               ▸ no lim  1.3Gi used · 7.0Gi requested · no limit
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ NAMESPACE / SERVICE  STATE                PODS     CPU  of limit          MEMORY  of limit         TREND       NOTE
+ ▾ qa-usage                               12/12    1.00  ██▌    ▸ no lim    1.3Gi  █▍     ▸ no lim  ██          pod xg8vm at 96% of its memory limit
+   ▸ usage-mem        ✓ Healthy             3/3      0m  ░░░░░░░│     0%    770Mi  ████░░░│    50%  ██
+   ▸ usage-sidecar    ✓ Healthy             2/2      2m  ░░░░░░░│     0%    129Mi  ██░░░░░│    25%  ██
+   ▸ u14-h95          ✓ Healthy             1/1      0m  ░░░│░░░░     0%    122Mi  ███████│    96%  ██          MEM 96% of limit
+   ▸ u14-h94          ✓ Healthy             1/1      0m  ░░░│░░░░     0%    118Mi  ███████│    93%  ██          MEM 93% of limit
+   ▸ u14-h80          ✓ Healthy             1/1      0m  ░░░│░░░░     0%    103Mi  ██████▌│    81%  ██          MEM 81% of limit
+   ▸ u14-h79          ✓ Healthy             1/1      0m  ░░░│░░░░     0%     98Mi  ██████▏│    77%  ██
+   ▸ usage-nolimit    ✓ Healthy             2/2      1m         ▸ no lim    832Ki         ▸ no lim  ██          no limit · over-provisioned
+   ▸ usage-cpu        ✓ Healthy             1/1    999m  ███│████   100%    356Ki  ░░░░░░░│     0%  ██          CPU 100% of limit
+     usage-done       ✓ Healthy             0/0       —  ░░░░░░░░      —        —  ░░░░░░░░      —              1 pod completed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bar = use ÷ limit  │ = request  ▸ = no limit  ·  yellow from 80%, red from 95% of the limit  ·  averages, not peaks
+ USAGE   sampled 49s ago · 39s window  ·  containers all (sidecars included)  ·  sort memory  ·  view graphic
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? what do these mean

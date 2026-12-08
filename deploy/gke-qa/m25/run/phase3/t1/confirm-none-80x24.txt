@@ -1,0 +1,24 @@
+ huginn  REC  services › correlation › aaaaaaaa-111…        watching · 00:17:23
+ path no line yet
+
+
+
+        ╭─────────────────────────────────────────────────────────────╮
+        │ Search id aaaaaaaa-111…                                     │
+        │                                                             │
+        │ Read 43 containers of 43 pods, 13 services, in 2 namespaces │
+        │ over 1h of logs?                                            │
+        │                                                             │
+        │ enter search  esc cancel                                    │
+        ╰─────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+ CORRELATION   id aaaaaaaa-111…  ·  1h  ·  cols pod time level msg  ·  oldest …
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

@@ -1,0 +1,24 @@
+ huginn  REC  gke_huginn-…   services   kubernetes · watching · synced 00:13:39
+ REPO              WL   PODS  STATUS▾             RST  LAST  VERSION         AGE
+ crash-loop         1    0/1  ✗ CrashLoopBackOff  178    3m  1.36            15h
+ loadgen            1    0/1  ✗ CrashLoopBackOff    7    4m  1.36            15h
+ dense              1    1/1  ✓ Healthy             0     -  1.36             8h
+ edge-lines         1    1/1  ✓ Healthy             0     -  1.36            15h
+ ledger-stub        1    1/1  ✓ Healthy             0     -  m25             15h
+ oom                1    1/1  ✓ Healthy           172    5m  1.36            15h
+ order-orchestra…   1    1/1  ✓ Healthy             0     -  m25             15h
+ payloads           1    1/1  ✓ Healthy             0     -  1.36            10h
+ payment-service    1    1/1  ✓ Healthy             0     -  m25             15h
+ report-cron        1    0/0  ✓ Healthy             0     -  1.36            15h
+ volume             2  30/30  ✓ Healthy             0     -  1.36            15h
+ crash-loop ────────────────────────────────────────────────────────────────────
+ WORKLOADS
+   Deployment crash-loop  0/1 ready  1/1 updated  1.36
+ DEPLOYED
+   crash-loop  Dec 7 08:55  15h ago
+ PODS
+   s7qmz  CrashLoopBackOff  0/1 ready  178 restarts  last: Error exit 1, 3m ago
+ WARNINGS
+   +3 more
+ SERVICES   2 failing · 9 healthy · 11 repos  ·  sort status
+ enter logs  u usage  / filter  s sort  p preview  r resync  ctrl+e env  ? help

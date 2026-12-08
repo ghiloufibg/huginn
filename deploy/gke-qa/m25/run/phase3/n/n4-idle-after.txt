@@ -1,0 +1,16 @@
+control t=  0s rss=46540 thr=17 fds=15 conns=3 open_log=0
+control t= 60s rss=50384 thr=17 fds=15 conns=3 open_log=0
+control t=120s rss=50384 thr=17 fds=15 conns=3 open_log=0
+control t=240s rss=50384 thr=18 fds=15 conns=3 open_log=0
+search t=  0s rss=51668 thr=18 fds=15 conns=3 open_log=0
+search t= 60s rss=56100 thr=18 fds=15 conns=3 open_log=0
+search t=120s rss=56412 thr=18 fds=15 conns=3 open_log=0
+search t=240s rss=56940 thr=18 fds=15 conns=3 open_log=0
+cancel t=  0s rss=48992 thr=18 fds=15 conns=3 open_log=0
+cancel t= 60s rss=54028 thr=18 fds=15 conns=3 open_log=0
+cancel t=120s rss=55088 thr=18 fds=15 conns=3 open_log=0
+cancel t=240s rss=54924 thr=18 fds=15 conns=3 open_log=0
+tree t=  0s rss=52608 thr=18 fds=15 conns=3 open_log=0
+tree t= 60s rss=53372 thr=18 fds=15 conns=3 open_log=0
+tree t=120s rss=56308 thr=18 fds=15 conns=3 open_log=0
+tree t=240s rss=56016 thr=18 fds=15 conns=3 open_log=0

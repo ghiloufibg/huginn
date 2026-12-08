@@ -1,0 +1,7 @@
+"\n    insert \n    into\n        orders\n        (amount, customer, status, id) \n    values\n        (?, ?, ?, ?)"
+"\n    insert \n    into\n        order_lines\n        (order_id, qty, sku, id) \n    values\n        (?, ?, ?, ?)"
+"\n    insert \n    into\n        order_lines\n        (order_id, qty, sku, id) \n    values\n        (?, ?, ?, ?)"
+"\n    select\n        distinct oe1_0.id,\n        oe1_0.amount,\n        oe1_0.customer,\n        l1_0.order_id,\n        l1_0.id,\n        l1_0.qty,\n        l1_0.sku,\n        oe1_0.status \n    from\n        orders oe1_0 \n    join\n        order_lines l1_0 \n            on oe1_0.id=l1_0.order_id \n    where\n        oe1_0.id=?"
+"\n    select\n        oe1_0.id,\n        oe1_0.amount,\n        oe1_0.customer,\n        oe1_0.status \n    from\n        orders oe1_0 \n    where\n        oe1_0.amount>(\n            select\n                avg(oe2_0.amount) \n            from\n                orders oe2_0\n        )"
+"\n    with recent as (select\n        id, amount \n    from\n        orders \n    order by\n        id desc \n    limit\n        5) select\n        coalesce(sum(amount), 0) \n    from\n        recent"
+"\n    update\n        orders oe1_0 \n    set\n        status=? \n    where\n        oe1_0.id=?"

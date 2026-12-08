@@ -1,0 +1,35 @@
+n	step	ok	latency_ms	detail
+1	wait synced 60	ok	1805	
+2	sleep 1	ok		
+3	mark	ok		
+4	key s	ok		
+5	wait sort 5	ok	38	
+6	sleep 0.5	ok		
+7	mark	ok		
+8	key p	ok		
+9	wait WORKLOADS 5	FAIL		text not seen in 5 s
+10	sleep 0.5	ok		
+11	mark	ok		
+12	key p	ok		
+13	sleep 0.5	ok		
+14	mark	ok		
+15	key /	ok		
+16	wait filter 5	FAIL		text not seen in 5 s
+17	sleep 0.3	ok		
+18	key esc	ok		
+19	sleep 0.5	ok		
+20	mark	ok		
+21	key u	ok		
+22	wait USAGE 15	ok	37	
+23	sleep 0.5	ok		
+24	mark	ok		
+25	key esc	ok		
+26	wait SERVICES 5	ok	201	
+27	sleep 0.5	ok		
+28	mark	ok		
+29	key ?	ok		
+30	wait esc close 5	ok	30	
+31	key esc	ok		
+32	sleep 0.5	ok		
+33	key q	ok		
+34	quit 5	ok		

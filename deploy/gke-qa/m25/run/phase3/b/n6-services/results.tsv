@@ -1,0 +1,10 @@
+n	step	ok	latency_ms	detail
+1	wait synced 60	ok	1689	
+2	sleep 2	ok		
+4	sleep 5	ok		
+5	mark	ok		
+6	sleep 30	ok		
+7	key esc	ok		
+8	key esc	ok		
+9	key q	ok		
+10	quit 6	ok		

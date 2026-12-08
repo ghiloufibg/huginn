@@ -1,0 +1,43 @@
+=== - (trace d75209f8)
+order-orchestrator	out	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	28
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	200	72
+ledger-stub	in	POST	http://ledger-stub:8080/entries	200	2
+payment-service	out	POST	http://ledger-stub:8080/entries	200	7
+payment-service	in	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	21
+=== payment502 (trace 16cf777a)
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	502	93
+order-orchestrator	out	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	502	65
+payment-service	in	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	502	10
+=== ledger-silent (trace 570387d5)
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	504	3030
+order-orchestrator	out	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	none	
+ledger-stub	in	POST	http://ledger-stub:8080/entries	200	600003
+payment-service	in	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	504	3016
+payment-service	out	POST	http://ledger-stub:8080/entries	none	
+=== retry (trace b8c57797)
+order-orchestrator	out	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	43
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	200	68
+ledger-stub	in	POST	http://ledger-stub:8080/entries	500	2
+ledger-stub	in	POST	http://ledger-stub:8080/entries	200	2
+payment-service	out	POST	http://ledger-stub:8080/entries	200	8
+payment-service	in	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	35
+payment-service	out	POST	http://ledger-stub:8080/entries	500	10
+=== nocorr (trace 419e8c12)
+order-orchestrator	out	GET	http://audit-stream/untracked/20	none	
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	200	61
+order-orchestrator	out	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	25
+ledger-stub	in	POST	http://ledger-stub:8080/entries	200	2
+payment-service	in	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	19
+payment-service	out	POST	http://ledger-stub:8080/entries	200	6
+=== badbody (trace 8d2c4f2a)
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	200	53
+ledger-stub	in	POST	http://ledger-stub:8080/entries	200	2
+payment-service	out	POST	http://ledger-stub:8080/entries	200	9
+=== exception (trace 93a8d822)
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	500	18
+=== bigbody (trace 7bd5203b)
+order-orchestrator	out	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	149
+order-orchestrator	in	POST	http://order-orchestrator:8080/orders	200	173
+ledger-stub	in	POST	http://ledger-stub:8080/entries	200	2
+payment-service	in	POST	http://payment-service.qa-rec2.svc.cluster.local:8080/payments	200	43
+payment-service	out	POST	http://ledger-stub:8080/entries	200	8

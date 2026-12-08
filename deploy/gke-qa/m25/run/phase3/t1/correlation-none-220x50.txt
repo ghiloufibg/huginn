@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › correlation › aaaaaaaa-111…                                                                      kubernetes · watching · synced 00:20:39
+ path no line yet
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                       no line with this id in 43 containers over 1h
+                                                                               check fields.trace_id in the formats of the services involved
+
+                                                                                                t longer window  ·  esc back
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ CORRELATION   id aaaaaaaa-111…  ·  no line found  ·  1h  ·  oldest first  ·  0/0 lines  ·  buffer 0%  ·  dropped 0
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

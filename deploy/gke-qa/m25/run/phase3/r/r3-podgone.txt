@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs                                                    kubernetes · watching · synced 21:34:18
+ pods  all 2   │  pbrm5 ✓ Healthy m25 new  │  swh85 terminated m25
+ pbrm5 21:33:09.131  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+ pbrm5 21:33:09.131 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ pbrm5 21:33:09.131  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+ pbrm5 21:33:09.131   '  |____| .__|_| |_|_| |_\__, | / / / /
+ pbrm5 21:33:09.131  =========|_|==============|___/=/_/_/_/
+ pbrm5 21:33:09.131
+ pbrm5 21:33:09.132  :: Spring Boot ::               (v3.5.16)
+ pbrm5 21:33:09.132
+ pbrm5 21:33:09.926  INFO            [main] …OrderOrchestratorApplication  : Starting OrderOrchestratorApplication v1.0.0 using Java 21.0.8 with PID 1 (/app/app.jar started by root in /app)
+ pbrm5 21:33:10.118  INFO            [main] …OrderOrchestratorApplication  : No active profile set, falling back to 1 default profile: "default"
+ pbrm5 21:33:20.819  INFO            [main] …positoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+ pbrm5 21:33:21.324  INFO            [main] …positoryConfigurationDelegate : Finished Spring Data repository scanning in 484 ms. Found 1 JPA repository interface.
+ pbrm5 21:33:27.228  INFO            [main] o.s.b.w.e.t.TomcatWebServer    : Tomcat initialized with port 8080 (http)
+ pbrm5 21:33:27.337  INFO            [main] o.a.c.http11.Http11NioProtocol : Initializing ProtocolHandler ["http-nio-8080"]
+ pbrm5 21:33:27.419  INFO            [main] o.a.c.core.StandardService     : Starting service [Tomcat]
+ pbrm5 21:33:27.420  INFO            [main] o.a.c.core.StandardEngine      : Starting Servlet engine: [Apache Tomcat/10.1.55]
+ pbrm5 21:33:28.219  INFO            [main] o.a.c.c.C.[.[localhost].[/]    : Initializing Spring embedded WebApplicationContext
+ pbrm5 21:33:28.222  INFO            [main] …etWebServerApplicationContext : Root WebApplicationContext: initialization completed in 17593 ms
+ pbrm5 21:33:33.037  INFO            [main] o.h.j.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+ pbrm5 21:33:33.521  INFO            [main] org.hibernate.Version          : HHH000412: Hibernate ORM core version 6.6.53.Final
+ pbrm5 21:33:33.817  INFO            [main] o.h.c.i.RegionFactoryInitiator : HHH000026: Second-level cache disabled
+ pbrm5 21:33:36.425  INFO            [main] …j.p.SpringPersistenceUnitInfo : No LoadTimeWeaver setup: ignoring JPA class transformer
+ pbrm5 21:33:36.634  INFO            [main] c.z.hikari.HikariDataSource    : HikariPool-1 - Starting...
+ pbrm5 21:33:38.331  INFO            [main] c.z.hikari.HikariDataSource    : HikariPool-1 - Start completed.
+ pbrm5 21:33:38.831  INFO            [main] o.h.orm.connections.pooling    : HHH10001005: Database info:
+    Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+    Database dri…
+ pbrm5 21:33:45.842 DEBUG            [main] org.hibernate.SQL              :
+    create global temporary table HTE_order_lines(qty integer, rn_ integer not null, id bigint, order_id bigint, sku varch…
+ pbrm5 21:33:45.931 DEBUG            [main] org.hibernate.SQL              :
+    create global temporary table HTE_orders(amount numeric(38, 2), rn_ integer not null, id bigint, customer varchar(255)…
+ pbrm5 21:33:46.820  INFO            [main] …t.j.p.i.JtaPlatformInitiator  : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+ pbrm5 21:33:46.926 DEBUG            [main] org.hibernate.SQL              :
+    drop table if exists order_lines cascade
+ pbrm5 21:33:46.928 DEBUG            [main] org.hibernate.SQL              :
+    drop table if exists orders cascade
+ pbrm5 21:33:46.929 DEBUG            [main] org.hibernate.SQL              :
+    drop sequence if exists order_lines_seq
+ pbrm5 21:33:46.930 DEBUG            [main] org.hibernate.SQL              :
+    drop sequence if exists orders_seq
+ pbrm5 21:33:47.021 DEBUG            [main] org.hibernate.SQL              :
+    create sequence order_lines_seq start with 1 increment by 50
+ pbrm5 21:33:47.026 DEBUG            [main] org.hibernate.SQL              :
+    create sequence orders_seq start with 1 increment by 50
+ pbrm5 21:33:47.032 DEBUG            [main] org.hibernate.SQL              :
+    create table order_lines (
+ LIVE   15m  ·  all pods  ·  levels all  ·  muted 2  ·  oldest first  ·  105/105 lines  ·  buffer 0%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

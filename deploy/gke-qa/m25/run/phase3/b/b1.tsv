@@ -1,0 +1,20 @@
+L-3a	pass	crash-loop P: cannot start | status:  | leak: 0
+L-3b	info	P again:  LIVE 1 error · 15m · all pods · levels all · oldest first · 2/2 lines · buffer 0% · dropped 0
+L-3c	pass	oom P: oom: allocating until the kernel stops me leak=0
+L-6	info	tab: [ pods 1 of 30 │ volume-0 ✓ Healthy 1.36 │ volume-0 ✓ Healthy 1.36 │ vo]; S selector opened: 4; I (pod id) status:  pod id full LIVE 15m · pod volume-0 · levels all · oldest first · 6/90 lines · buffer 0% · dropped 0
+L-7	CHECK	c x4, ctrl+t x2, W x2, z x2, F x2 round trip: 32 differing lines (lines arrive meanwhile)
+L-8	info	selection + ctrl+s; status:  save failed: save directory /home/ghiloufi/huginn-gke-qa-saves does not exist (ui.yaml save.dir) SELECT ▁▁▁▁███▄▄██████; new files: none; mode: 
+L-9	pass	zoom on edge-lines (1.1 MB line): alive, ZOOM shown 1 time, 2 keys took 1412 ms including my sleeps
+L-10	pass	v on a line: services › order-orchestrator › logs                              ;  TRACE trace 951d320a7470… · 12 lines · 1 pods · +34 ms · 15m · oldest first · 12/9768 lines · buffer 19% · dr
+L-10b	info	esc restores:  back to the logs LIVE 12/s ▁▁▁▁▁▁▁▁▁████▄▄██▁█▁ 15m · all pods · levels all · oldest first · 9780/9780 li
+L-11	pass	d and B screens: 0 secret-looking lines of 100
+L-12	info	muted: ; M toggles: muted 
+L-14	info	ctrl+e from logs: picker [ huginn REC gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,|│ rec gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-r|│ prd gke_huginn-kube-tui_us-east1_huginn-qa / qa-prd PROD|]; after switch:  huginn PRD gke_huginn-kube-tui_us-east1_huginn-qa / qa-prd services kubernetes · watchin
+P-1	pass	help open then 1 2 3 7 f e: status before [] after [] (must be equal)
+P-2a	info	usage on prd (no metrics grant):  No usage for prd: forbidden| list pod metrics in qa-prd: pods.metrics.k8s.io is forbidden: User "huginn-|
+P-3a	pass	filter matches nothing:  no line out of 50 matches the filters
+P-3b	pass	services filter matches nothing:  no service matches "zzzz-nothing"
+S-6	pass	10 round trips rec <-> another environment: connections 3 -> 3, fds 15, threads 18
+S-7	info	ctrl+p 'payl': [ payloads 1 1/1 ✓ Healthy 0 - 1.36 9h] then enter: 
+T-6	pass	100 KB paste into the filter prompt: prompt shows text, alive; 2005 ms; status  LIVE 9.6/s ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+T-7	info	edge-lines screen has 日本語: 5, RTL: 5, emoji: 5; lines wider than 200 columns: 0

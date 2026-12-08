@@ -1,0 +1,20 @@
+t_ms	dir	bytes	note
+555	out	18	
+560	out	854	
+657	out	76	
+756	out	76	
+857	out	76	
+956	out	76	
+1058	out	76	
+1156	out	76	
+1257	out	76	
+1356	out	76	
+1457	out	76	
+1559	out	76	
+1657	out	76	
+1758	out	76	
+1859	out	76	
+1967	out	4095	
+1968	out	208	
+1968	in	1	key b'q'
+1978	out	63	

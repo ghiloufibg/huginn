@@ -1,0 +1,8 @@
+status	exit 0
+bytes_out	6150
+writes_out	17
+bytes_per_s	3365
+alt_screen_left	yes
+mouse_off	yes
+paste_off	yes
+cursor_shown	yes

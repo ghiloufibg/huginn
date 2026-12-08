@@ -1,0 +1,15 @@
+item	kind	test_id	evidence	result	reason
+H-2	case	H-2	m25/run/phase3/RESULTS.md	partial (cluster): enter on a call shows time, pod, rule, body or none; a call WITH a body was not opened	
+H-3	case	H-3	m25/run/phase3/RESULTS.md	partial (cluster): status as logged, error line in the tree; colour not checked	
+H-5	case	H-5	m25/run/phase3/RESULTS.md	partial (cluster): a trace received twice is kept side by side with the reason; a trace not received at all not run	
+H-8	case	H-8	m25/run/phase3/RESULTS.md	FAIL fixed (D-093): the tree said describe-the-format; not rerun on the cluster	
+J-5	case	J-5	m25/run/phase3/RESULTS.md	partial (cluster): 4 payloads shown 40 rows, 300 KB is not a payload; 30-key fold not measured	
+L-4	case	L-4	m25/run/phase3/RESULTS.md	partial (cluster): text and regex filters and an invalid regex; invert, stack, x, X, n N not run	
+L-5	case	L-5	m25/run/phase3/RESULTS.md	partial (cluster): e, w, a counts equal a jq oracle; the picker, E and > < not run	
+S-4	case	S-4	m25/run/phase3/RESULTS.md	partial (cluster): sections seen at 80x24 and 200x50; three-size matrix not re-captured	
+U-12	case	U-12	m25/run/phase3/RESULTS.md	pass (cluster): all 102 keys of the usage screen in the cluster walk	
+U-13	case	U-13	m25/run/phase3/RESULTS.md	partial (cluster): memory sort descending on live data; cursor stability across snapshots not checked	
+U-21	case	U-21	m25/run/phase3/RESULTS.md	pass (cluster): bars against kubectl top (770Mi, 999m); 79/80/94/95 thresholds not run	
+X-13	case	X-13	m25/run/phase3/RESULTS.md	partial (cluster): o cycles, filter then esc, zoom, esc cancels the streams in 0.95 s; y, Y and ctrl+s not run	
+R-1	case	R-1	m25/run/phase3/RESULTS.md	partial (cluster): P0 subset under the race binary, 0 races	
+R-14	case	R-14	m25/run/phase3/RESULTS.md	partial (cluster): 1500 random keys on the logs screen under the race binary; other screens and pastes not run	

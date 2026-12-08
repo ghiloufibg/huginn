@@ -1,0 +1,4 @@
+item	kind	test_id	evidence	result	reason
+H-8	case	H-8	m25/run/phase3/RESULTS.md	partial (cluster): the case found a defect (the tree blamed the format when its lines left the buffer); fixed in D-093 with a unit test; not rerun on the cluster	
+G-1	case	G-1	m25/run/phase3/RESULTS.md		not exercised: GitLab is out of scope by the owner (D-6)
+G-2	case	G-2	m25/run/phase3/RESULTS.md		not exercised: GitLab is out of scope by the owner (D-6)

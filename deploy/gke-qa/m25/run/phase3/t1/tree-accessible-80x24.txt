@@ -1,0 +1,24 @@
+  REC  services › order-orchestrator › logs › request 139762acbb86…  watching …
+ REQUEST / CALL                           STATUS      TOOK  0              47 ms
+ in http in  (request before the load…       200     47 ms  ████████████████████
+  └─ out POST http://payment-service.…       200     28 ms        ████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 139762acbb86ce30094bca6155bafcde  ·  1 request received  ·  1…
+ j/k move  enter bodies / zoom  esc back  ? help

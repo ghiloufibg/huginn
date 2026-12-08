@@ -1,0 +1,50 @@
+ huginn  PRD  gke_huginn-kube-tui_us-east1_huginn-qa / qa-prd   services › correlation › 493ecd4f-11f…                                                          kubernetes · watching · synced 12:51:02
+ path qa-prd/order-orchestrator → qa-prd/payment-service → qa-prd/ledger-stub
+     +0 ms qa-prd/order-orchestrator gqbtf 12:50:26.514 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders
+     +3 ms qa-prd/order-orchestrator gqbtf 12:50:26.518 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        orders
+        (amount, customer, status, id)
+    values
+    …
+     +5 ms qa-prd/order-orchestrator gqbtf 12:50:26.519 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+     …
+     +5 ms qa-prd/order-orchestrator gqbtf 12:50:26.520 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+     …
+     +8 ms qa-prd/order-orchestrator gqbtf 12:50:26.522 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    select
+        distinct oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+      …
+    +10 ms qa-prd/order-orchestrator gqbtf 12:50:26.525 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    select
+        oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        oe1_0.s…
+    +12 ms qa-prd/order-orchestrator gqbtf 12:50:26.527 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    with recent as (select
+        id, amount
+    from
+        orders
+    order by
+      …
+    +14 ms qa-prd/order-orchestrator gqbtf 12:50:26.528  INFO [nio-8080-exec-4] c.h.o.OrderController          : order 5 stored: 4 orders above the average, 199.99 in the last five
+    +16 ms qa-prd/order-orchestrator gqbtf 12:50:26.530 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://payment-service:8080/payments
+    +20 ms qa-prd/payment-service    7h2xq 12:50:26.535 DEBUG [nio-8080-exec-3] org.zalando.logbook.Logbook    : POST http://payment-service:8080/payments
+    +23 ms qa-prd/payment-service    7h2xq 12:50:26.538 DEBUG [nio-8080-exec-3] org.hibernate.SQL              :
+    /* insert for
+ PRODUCTION   CORRELATION   id 493ecd4f-11f…  ·  25 lines · 3 services · 1 namespaces · 3 pods · +56 ms  ·  1h  ·  oldest first  ·  25/25 lines  ·  buffer 0%  ·  dropped 0
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

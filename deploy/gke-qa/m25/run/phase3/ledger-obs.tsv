@@ -1,0 +1,29 @@
+item	kind	test_id	evidence	result	reason
+1. Starting Huginn with a folder	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+2. The folder	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+3. `huginn.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+4. `environments.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+5. `services.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+6. `containers.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+7. `ui.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+8. `formats/<name>.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+9. `layouts/<name>.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+10. `kafka/<name>.yaml`	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+12. Errors	config	C-4	m25/run/phase3/RESULTS.md	pass (cluster: config-m25 loaded and used on the cluster by every case; broken files rejected with file:line:column in C-4)	
+configuration	screen	C-9 wrong context	m25/run/phase3/RESULTS.md	pass (cluster; seen in C-9 wrong context)	
+correlation	screen	X-1	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-1)	
+correlation confirm	screen	X-4	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-4)	
+correlation prompt	screen	X-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-2)	
+not logged in	screen	C-9	m25/run/phase3/RESULTS.md	pass (cluster; seen in C-9)	
+payload open	screen	J-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in J-2)	
+request tree	screen	H-1	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-1)	
+request tree empty	screen	H-12	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-12)	
+request tree open	screen	H-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-2)	
+request tree zoom	screen	H-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in H-2)	
+services prd	screen	X-4	m25/run/phase3/RESULTS.md	pass (cluster; seen in X-4)	
+stale	screen	R-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in R-2)	
+unreachable	screen	R-2	m25/run/phase3/RESULTS.md	pass (cluster; seen in R-2)	
+connecting	screen		m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering
+kafka records error	screen		m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering
+logs error	screen		m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering
+trace view	screen		m25/run/phase3/RESULTS.md		not captured on the cluster in this session (no case drove it): the golden tests cover its rendering

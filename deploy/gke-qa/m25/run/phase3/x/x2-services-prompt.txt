@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services                                                                                kubernetes · watching · synced 11:53:52
+ REPO                  WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                               │ crash-loop ───────────────────────────────────────────────────────────────────
+ FAILING 2 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────│ WORKLOADS
+ crash-loop             1    0/1  ✗ CrashLoopBackOff   36    4m  1.36             2h  crash-loop: exit 1 (Error) 4m ago…│   Deployment crash-loop  0/1 ready  1/1 updated  1.36
+ oom                    1    0/1  ✗ OOMKilled          35    3m  1.36             2h  oom: OOMKilled exit 137, 3m ago ·…│ DEPLOYED
+ DEGRADED/PENDING 1 ────────────────────────────────────────────────────────────────────────────────────────────────────│   crash-loop  Dec 7 08:55  2h ago
+ loadgen                1    0/0  ○ scaled to 0         0     -                   3h  scaled to 0                       │ PODS
+ HEALTHY 6 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────│   s7qmz  CrashLoopBackOff  0/1 ready  36 restarts  last: Error exit 1, 4m ago
+ edge-lines             1    1/1  ✓ Healthy             0     -  1.36             2h                                    │ WARNINGS
+ ledger-stub            1    1/1  ✓ Healthy             0     -  m25              3h                                    │   2m  BackOff (x139)
+ order-orchestrator K   1    1/1  ✓ Healthy             0     -  m25              3h                                    │     Back-off restarting failed container crash-loop in pod crash-loop-
+ payment-service        1    1/1  ✓ Healthy             0     -  m25              3h                                    │     58b96bb674-s7qmz_qa-rec(2da36018-f67d-41fc-bed5-69ecdde4a9bf)
+ report-cron            1    0/0  ✓ Healthy             0     -  1.36             2h                                    │
+ volume                 2  30/30  ✓ Healthy             0     -  1╭─────────────────────────────────────────────────────────────────╮
+                                                                  │ Correlation id  every line of the id, in every namespace of rec │
+                                                                  │                                                                 │
+                                                                  │ id  37996f20a5b14afd7d8a5aff4e64f4f8_                           │
+                                                                  │                                                                 │
+                                                                  │ type or paste a UUID, or any id of 8 characters or more         │
+                                                                  │                                                                 │
+                                                                  │ enter search  ctrl+u clear  esc cancel                          │
+                                                                  ╰─────────────────────────────────────────────────────────────────╯
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+                                                                                                                        │
+ SERVICES   2 failing · 1 degraded/pending · 6 healthy · 9 repos  ·  sort status
+ enter logs  u usage  / filter  s sort  p preview  r resync  ctrl+e env  f2 keys  q quit  ? help

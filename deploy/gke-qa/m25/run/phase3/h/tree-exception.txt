@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs › request 93a8d822046f…                            kubernetes · watching · synced 12:26:04
+ REQUEST / CALL                                                                                                                       STATUS      TOOK  0                                          18 ms
+ in POST http://order-orchestrator:8080/orders                                                                                           500     18 ms  ██████████████████████████████████████████████
+  └─ ERROR order 22 failed while reserving stock                                                                                                +15 ms                                          ◆
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 93a8d822046fc1b1a5a876dfbf1458b2  ·  1 request received  ·  0 calls
+ j/k move  enter bodies / zoom  esc back  ? help

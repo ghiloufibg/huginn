@@ -1,0 +1,30 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-…   services   kubernetes · watching · synced 00:03:38
+ REPO                  WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY
+ FAILING 3 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ crash-loop             1    0/1  ✗ CrashLoopBackOff  176    4m  1.36            15h  crash-loop: exit 1 (Error) 4m ago…
+ loadgen                1    0/1  ✗ CrashLoopBackOff    5    2m  1.36            15h  loadgen: exit 0 (Completed) 2m ag…
+ oom                    1    0/1  ✗ OOMKilled         170    5m  1.36            15h  oom: OOMKilled exit 137, 5m ago ·…
+ HEALTHY 8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ dense                  1    1/1  ✓ Healthy             0     -  1.36             8h
+ edge-lines             1    1/1  ✓ Healthy             0     -  1.36            15h
+ ledger-stub            1    1/1  ✓ Healthy             0     -  m25             15h
+ order-orchestrator K   1    1/1  ✓ Healthy             0     -  m25             15h
+ payloads               1    1/1  ✓ Healthy             0     -  1.36            10h
+ payment-service        1    1/1  ✓ Healthy             0     -  m25             15h
+ report-cron            1    0/0  ✓ Healthy             0     -  1.36            15h
+ volume                 2  30/30  ✓ Healthy             0     -  1.36            15h
+ ledger-stub ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WORKLOADS  Deployment ledger-stub  1/1 ready  1/1 updated  m25
+ DEPLOYED   ledger-stub  Dec 7 08:30  15h ago
+ PODS       5bt75  Healthy  1/1 ready  0 restarts  gk3-huginn-qa-nap-yivzme5s-30d2ebdb-zlz5  15h
+ WARNINGS   none for 5bt75
+
+
+
+
+
+
+
+
+ SERVICES   3 failing · 8 healthy · 11 repos  ·  sort status
+ enter logs  u usage  / filter  s sort  p preview  r resync  ctrl+e env  f2 keys  q quit  ? help

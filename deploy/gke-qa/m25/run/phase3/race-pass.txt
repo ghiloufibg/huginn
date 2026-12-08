@@ -1,0 +1,14 @@
+binary: huginn v0.8.3-0.20261207095921-37671c79ab4c+dirty
+[15:45:07] CLI: huginn trace x3 (workers, progress counter)
+  trace 1 exit=0
+  trace 2 exit=0
+  trace 3 exit=0
+[15:46:01] TUI: search, cancel mid-search, search to the end, order, zoom, filter, back
+  search flow: alive
+[15:47:18] TUI: request tree and payloads under live lines
+  tree + payloads: alive
+[15:47:39] R-14 mashing: 1500 random keys at about 100/s into the logs screen, then the services screen
+  mash exit=0 status exit 0 alt_screen_left yes mouse_off yes paste_off yes cursor_shown yes 
+  panic in output: 0
+[15:48:56] result
+DATA RACE reports: 0

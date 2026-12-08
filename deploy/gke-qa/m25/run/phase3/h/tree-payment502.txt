@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs › request 16cf777ae1b0…                            kubernetes · watching · synced 12:24:39
+ REQUEST / CALL                                                                                                                       STATUS      TOOK  0                                          93 ms
+ in POST http://order-orchestrator:8080/orders                                                                                           502     93 ms  ███████████████████████████████████████████████
+  ├─ out POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments                                                             502     65 ms           █████████████████████████████████
+  └─ ERROR order 17 failed: payment answered 502                                                                                                +90 ms                                                ◆
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 16cf777ae1b0984794c43fb9eb6caf08  ·  1 request received  ·  1 call  ·  1 failed
+ j/k move  enter bodies / zoom  esc back  ? help

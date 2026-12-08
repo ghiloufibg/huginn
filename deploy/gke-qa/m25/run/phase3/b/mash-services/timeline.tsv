@@ -1,0 +1,3110 @@
+t_ms	dir	bytes	note
+719	out	18	
+722	out	854	
+820	out	76	
+920	out	76	
+1020	out	76	
+1120	out	76	
+1220	out	76	
+1321	out	76	
+1421	out	76	
+1523	out	76	
+1621	out	76	
+1722	out	3962	
+1822	out	828	
+2220	out	41	
+2254	out	179	
+2723	in	1	key b'f'
+2753	in	1	key b'7'
+2784	in	1	key b'0'
+2814	in	1	key b'<'
+2844	in	1	key b'6'
+2875	in	1	key b'\x12'
+2905	in	1	key b'?'
+2921	out	2107	
+2936	in	1	key b't'
+2966	in	1	key b'\x1b'
+3021	out	4095	
+3021	out	794	
+3167	in	1	key b'1'
+3297	in	4	key b'\x1b[5~'
+3328	in	1	key b'b'
+3358	in	1	key b'7'
+3389	in	1	key b'f'
+3419	in	3	key b'\x1b[A'
+3450	in	4	key b'\x1b[5~'
+3480	in	1	key b'g'
+3511	in	1	key b'\x14'
+3541	in	1	key b'm'
+3572	in	1	key b'c'
+3703	in	1	key b' '
+3733	in	1	key b']'
+3764	in	1	key b'\x12'
+3794	in	3	key b'\x1b[B'
+3821	out	693	
+3824	in	1	key b'd'
+3855	in	3	key b'\x1b[D'
+3885	in	1	key b'\x12'
+3916	in	1	key b'4'
+3946	in	1	key b'j'
+3954	out	609	
+3977	in	1	key b'd'
+4107	in	1	key b'<'
+4138	in	3	key b'\x1b[F'
+4154	out	3301	
+4168	in	3	key b'\x1b[C'
+4199	in	1	key b'9'
+4229	in	1	key b'!'
+4260	in	1	key b'n'
+4290	in	1	key b'z'
+4321	in	1	key b'p'
+4352	in	1	key b'm'
+4353	out	353	
+4382	in	1	key b'/'
+4387	out	183	
+4517	in	1	key b' '
+4521	out	227	
+4547	in	1	key b'['
+4554	out	110	
+4578	in	3	key b'\x1b[A'
+4608	in	1	key b'2'
+4620	out	90	
+4639	in	1	key b'y'
+4654	out	112	
+4669	in	3	key b'\x1b[A'
+4700	in	1	key b'f'
+4720	out	90	
+4730	in	1	key b'z'
+4754	out	115	
+4761	in	1	key b'a'
+4787	out	91	
+4791	in	1	key b'8'
+4820	out	117	
+4922	in	1	key b'n'
+4953	out	91	
+4953	in	3	key b'\x1b[H'
+4984	in	1	key b'v'
+4987	out	119	
+5014	in	3	key b'\x1b[B'
+5045	in	3	key b'\x1b[H'
+5075	in	1	key b'b'
+5090	out	91	
+5106	in	1	key b'd'
+5120	out	121	
+5136	in	1	key b'\x14'
+5167	in	1	key b'v'
+5187	out	91	
+5197	in	1	key b'!'
+5220	out	123	
+5329	in	1	key b'a'
+5353	out	91	
+5359	in	3	key b'\x1b[A'
+5390	in	3	key b'\x1b[C'
+5420	in	1	key b'\t'
+5451	in	1	key b'?'
+5454	out	125	
+5481	in	1	key b'g'
+5487	out	91	
+5512	in	1	key b's'
+5521	out	127	
+5542	in	1	key b'i'
+5554	out	91	
+5573	in	1	key b'\x10'
+5603	in	1	key b'\r'
+5621	out	402	
+5734	in	1	key b'3'
+5765	in	1	key b'a'
+5795	in	1	key b'l'
+5826	in	1	key b'6'
+5856	in	3	key b'\x1b[H'
+5887	in	1	key b's'
+5918	in	1	key b'='
+5921	out	164	
+5948	in	1	key b'\x1b'
+6021	out	2412	
+6149	in	3	key b'\x1b[B'
+6154	out	361	
+6179	in	1	key b'2'
+6310	in	1	key b't'
+6341	in	1	key b'['
+6371	in	1	key b']'
+6402	in	1	key b'v'
+6432	in	1	key b'b'
+6463	in	1	key b'z'
+6493	in	1	key b'6'
+6524	in	1	key b'x'
+6554	in	1	key b't'
+6585	in	1	key b'\x14'
+6715	in	1	key b'\x10'
+6746	in	1	key b'z'
+6777	in	1	key b'7'
+6807	in	1	key b'a'
+6820	out	86	
+6838	in	1	key b'\x06'
+6854	out	186	
+6868	in	1	key b'g'
+6888	out	636	
+6899	in	1	key b'n'
+6921	out	166	
+6929	in	1	key b'h'
+6954	out	90	
+6960	in	1	key b'w'
+6987	out	112	
+6990	in	1	key b'w'
+7021	out	90	
+7121	in	1	key b'v'
+7152	in	1	key b'4'
+7154	out	115	
+7182	in	1	key b'/'
+7187	out	120	
+7213	in	1	key b'/'
+7220	out	91	
+7244	in	1	key b'7'
+7254	out	119	
+7274	in	1	key b'b'
+7287	out	91	
+7304	in	1	key b'['
+7322	out	121	
+7335	in	1	key b'\r'
+7354	out	402	
+7366	in	1	key b'8'
+7396	in	1	key b'0'
+7527	in	1	key b'c'
+7558	in	1	key b'k'
+7588	in	1	key b'g'
+7619	in	1	key b'\x1b'
+7688	out	2401	
+7820	in	3	key b'\x1b[B'
+7850	in	1	key b'\x06'
+7854	out	545	
+7881	in	1	key b'f'
+7887	out	219	
+7911	in	1	key b'6'
+7921	out	187	
+7942	in	1	key b'y'
+7954	out	90	
+7972	in	3	key b'\x1b[F'
+8103	in	3	key b'\x1b[A'
+8134	in	1	key b'e'
+8154	out	112	
+8164	in	1	key b']'
+8187	out	90	
+8195	in	1	key b'z'
+8221	out	115	
+8225	in	1	key b'o'
+8254	out	91	
+8256	in	1	key b'='
+8286	in	1	key b'!'
+8287	out	117	
+8317	in	1	key b'd'
+8320	out	122	
+8347	in	1	key b'7'
+8354	out	91	
+8378	in	1	key b'<'
+8387	out	121	
+8509	in	1	key b'3'
+8521	out	91	
+8539	in	3	key b'\x1b[A'
+8570	in	1	key b's'
+8587	out	123	
+8601	in	1	key b'x'
+8620	out	91	
+8631	in	1	key b'k'
+8654	out	125	
+8662	in	1	key b'\x06'
+8692	in	1	key b'\x10'
+8723	in	1	key b'b'
+8753	in	1	key b'y'
+8753	out	91	
+8783	in	1	key b'6'
+8787	out	131	
+8914	in	1	key b'o'
+8920	out	129	
+8945	in	1	key b'b'
+8953	out	92	
+8975	in	1	key b'/'
+8987	out	131	
+9006	in	1	key b'h'
+9020	out	92	
+9036	in	4	key b'\x1b[6~'
+9067	in	1	key b'1'
+9086	out	133	
+9098	in	1	key b'9'
+9120	out	92	
+9128	in	3	key b'\x1b[F'
+9159	in	4	key b'\x1b[5~'
+9189	in	1	key b'?'
+9220	out	135	
+9320	in	1	key b'm'
+9351	in	3	key b'\x1b[H'
+9355	out	92	
+9381	in	1	key b'='
+9389	out	137	
+9412	in	1	key b'p'
+9420	out	92	
+9443	in	1	key b'='
+9456	out	139	
+9473	in	1	key b'/'
+9489	out	92	
+9504	in	1	key b'\x14'
+9534	in	1	key b'='
+9554	out	141	
+9564	in	1	key b'<'
+9587	out	92	
+9595	in	1	key b'1'
+9621	out	143	
+9726	in	1	key b't'
+9754	out	92	
+9756	in	1	key b'5'
+9787	in	1	key b'l'
+9787	out	145	
+9817	in	1	key b'\x06'
+9820	out	92	
+9848	in	3	key b'\x1b[F'
+9878	in	1	key b'm'
+9887	out	147	
+9909	in	3	key b'\x1b[D'
+9939	in	1	key b'o'
+9954	out	92	
+9970	in	1	key b'v'
+9987	out	149	
+10000	in	1	key b'y'
+10021	out	92	
+10131	in	1	key b'\r'
+10154	out	402	
+10162	in	1	key b's'
+10188	out	221	
+10192	in	1	key b'u'
+10221	out	684	
+10223	in	1	key b'\r'
+10253	in	1	key b'!'
+10284	in	3	key b'\x1b[H'
+10314	in	1	key b'g'
+10345	in	1	key b'\x06'
+10354	out	185	
+10375	in	4	key b'\x1b[5~'
+10406	in	1	key b'p'
+10420	out	34	
+10537	in	1	key b'5'
+10554	out	28	
+10567	in	1	key b'\x14'
+10598	in	1	key b'\x12'
+10628	in	1	key b'\x12'
+10659	in	1	key b'\x12'
+10689	in	1	key b']'
+10720	in	1	key b'4'
+10722	out	514	
+10750	in	1	key b'<'
+10754	out	114	
+10781	in	1	key b'a'
+10787	out	92	
+10811	in	1	key b'h'
+10820	out	114	
+10942	in	4	key b'\x1b[6~'
+10973	in	3	key b'\x1b[C'
+11003	in	1	key b'w'
+11020	out	92	
+11034	in	1	key b'!'
+11054	out	116	
+11064	in	1	key b'e'
+11086	out	92	
+11095	in	1	key b'='
+11120	out	236	
+11125	in	1	key b'b'
+11154	out	92	
+11156	in	1	key b'u'
+11186	in	3	key b'\x1b[A'
+11187	out	120	
+11217	in	1	key b'k'
+11220	out	92	
+11349	in	3	key b'\x1b[B'
+11380	in	1	key b'3'
+11386	out	122	
+11410	in	1	key b']'
+11420	out	90	
+11441	in	1	key b'f'
+11454	out	122	
+11471	in	1	key b' '
+11488	out	59	
+11502	in	4	key b'\x1b[5~'
+11532	in	1	key b'8'
+11554	out	124	
+11563	in	1	key b'd'
+11587	out	90	
+11593	in	1	key b'o'
+11621	out	126	
+11624	in	1	key b'a'
+11654	out	90	
+11755	in	1	key b'3'
+11785	in	1	key b'\x06'
+11787	out	128	
+11816	in	4	key b'\x1b[6~'
+11846	in	1	key b'j'
+11854	out	97	
+11877	in	1	key b'p'
+11887	out	99	
+11907	in	1	key b'1'
+11920	out	60	
+11938	in	1	key b'\x10'
+11968	in	1	key b'k'
+11987	out	101	
+11999	in	1	key b'?'
+12020	out	60	
+12029	in	1	key b'f'
+12054	out	103	
+12160	in	1	key b'k'
+12187	out	276	
+12191	in	1	key b'u'
+12221	out	138	
+12221	in	1	key b'\x1b'
+12289	out	4095	
+12289	out	1508	
+12422	in	1	key b'z'
+12452	in	1	key b'3'
+12483	in	1	key b'\x1b'
+12554	out	1085	
+12684	in	1	key b'>'
+12714	in	1	key b'<'
+12744	in	1	key b'h'
+12775	in	1	key b'e'
+12906	in	1	key b'v'
+12937	in	1	key b'?'
+12955	out	2036	
+12967	in	1	key b'\x07'
+12998	in	1	key b'4'
+13028	in	3	key b'\x1b[F'
+13059	in	1	key b'z'
+13089	in	1	key b'c'
+13120	in	1	key b']'
+13150	in	1	key b'z'
+13181	in	1	key b'?'
+13188	out	1093	
+13312	in	1	key b'z'
+13342	in	1	key b'5'
+13373	in	3	key b'\x1b[A'
+13403	in	1	key b'g'
+13434	in	1	key b'4'
+13464	in	1	key b'/'
+13487	out	144	
+13495	in	1	key b'c'
+13521	out	151	
+13526	in	1	key b'h'
+13553	out	92	
+13556	in	1	key b'\x1b'
+13621	out	2780	
+13757	in	1	key b'2'
+13888	in	1	key b'r'
+13918	in	1	key b'd'
+13920	out	72	
+13949	in	1	key b'7'
+13979	in	1	key b'o'
+14010	in	1	key b'7'
+14020	out	35	
+14040	in	3	key b'\x1b[F'
+14053	out	365	
+14071	in	1	key b's'
+14088	out	2093	
+14102	in	3	key b'\x1b[F'
+14120	out	326	
+14132	in	1	key b'n'
+14163	in	1	key b'\x12'
+14220	out	35	
+14294	in	3	key b'\x1b[D'
+14320	out	29	
+14325	in	1	key b'u'
+14354	out	711	
+14355	in	1	key b'\x06'
+14386	in	1	key b']'
+14387	out	185	
+14416	in	1	key b'h'
+14421	out	111	
+14447	in	1	key b'd'
+14454	out	28	
+14477	in	1	key b'c'
+14487	out	28	
+14508	in	3	key b'\x1b[B'
+14521	out	76	
+14538	in	4	key b'\x1b[5~'
+14569	in	1	key b'1'
+14587	out	34	
+14621	out	76	
+14700	in	1	key b'n'
+14721	out	147	
+14731	in	1	key b'w'
+14753	out	28	
+14761	in	1	key b'1'
+14787	out	28	
+14791	in	1	key b'u'
+14821	out	88	
+14822	in	1	key b'e'
+14852	in	1	key b'i'
+14854	out	488	
+14883	in	3	key b'\x1b[H'
+14887	out	118	
+14913	in	1	key b'\x06'
+14944	in	1	key b's'
+14953	out	92	
+14974	in	1	key b'x'
+14987	out	120	
+15105	in	1	key b'\x12'
+15136	in	4	key b'\x1b[5~'
+15166	in	1	key b'x'
+15187	out	92	
+15197	in	1	key b'\x10'
+15227	in	1	key b'\t'
+15258	in	1	key b'\t'
+15288	in	1	key b'e'
+15319	in	1	key b'o'
+15321	out	122	
+15349	in	1	key b'v'
+15354	out	253	
+15380	in	3	key b'\x1b[H'
+15511	in	1	key b'o'
+15520	out	92	
+15541	in	1	key b'f'
+15554	out	126	
+15572	in	1	key b'j'
+15587	out	92	
+15602	in	1	key b'\x07'
+15633	in	4	key b'\x1b[5~'
+15663	in	1	key b'<'
+15687	out	126	
+15694	in	1	key b']'
+15720	out	90	
+15724	in	3	key b'\x1b[H'
+15755	in	4	key b'\x1b[6~'
+15785	in	1	key b'/'
+15821	out	128	
+15916	in	1	key b'\x1b'
+15988	out	4095	
+15989	out	1508	
+16086	out	83	
+16117	in	3	key b'\x1b[F'
+16121	out	978	
+16147	in	1	key b'e'
+16178	in	1	key b'6'
+16208	in	3	key b'\x1b[A'
+16220	out	494	
+16239	in	1	key b's'
+16255	out	3345	
+16269	in	1	key b'l'
+16300	in	1	key b'5'
+16331	in	1	key b'/'
+16354	out	210	
+16361	in	1	key b'\t'
+16492	in	1	key b'?'
+16521	out	465	
+16523	in	1	key b'o'
+16553	in	1	key b'/'
+16554	out	91	
+16584	in	1	key b'\r'
+16588	out	569	
+16614	in	1	key b'<'
+16645	in	4	key b'\x1b[5~'
+16675	in	1	key b']'
+16706	in	1	key b'3'
+16736	in	1	key b'3'
+16767	in	1	key b'>'
+16898	in	1	key b'\x10'
+16928	in	3	key b'\x1b[B'
+16959	in	1	key b'['
+16989	in	1	key b't'
+17020	in	1	key b'\x12'
+17050	in	1	key b'v'
+17054	out	286	
+17081	in	1	key b']'
+17087	out	33	
+17111	in	1	key b']'
+17142	in	1	key b'\x06'
+17154	out	139	
+17172	in	1	key b'['
+17187	out	91	
+17303	in	1	key b'g'
+17320	out	111	
+17334	in	1	key b'>'
+17354	out	92	
+17364	in	1	key b' '
+17387	out	81	
+17395	in	1	key b'0'
+17421	out	92	
+17425	in	1	key b'6'
+17454	out	116	
+17456	in	1	key b'd'
+17486	in	1	key b'8'
+17487	out	92	
+17516	in	1	key b'\x06'
+17521	out	118	
+17547	in	1	key b'<'
+17554	out	92	
+17577	in	1	key b'4'
+17587	out	120	
+17708	in	1	key b' '
+17720	out	59	
+17739	in	1	key b'd'
+17754	out	122	
+17769	in	1	key b'c'
+17787	out	92	
+17800	in	1	key b'o'
+17821	out	124	
+17830	in	1	key b'g'
+17854	out	90	
+17861	in	1	key b'n'
+17887	out	124	
+17891	in	3	key b'\x1b[D'
+17922	in	1	key b'\x06'
+17952	in	1	key b'r'
+17983	in	1	key b'='
+17987	out	129	
+18114	in	3	key b'\x1b[C'
+18120	out	33	
+18144	in	1	key b'\x1b'
+18221	out	2776	
+18345	in	1	key b'>'
+18375	in	1	key b'w'
+18406	in	1	key b']'
+18436	in	1	key b'u'
+18467	in	1	key b'<'
+18497	in	1	key b'v'
+18521	out	4095	
+18521	out	1234	
+18528	in	1	key b'h'
+18558	in	1	key b'>'
+18689	in	1	key b'n'
+18720	in	1	key b' '
+18750	in	1	key b'\x07'
+18754	out	1065	
+18781	in	1	key b'\x06'
+18787	out	210	
+18811	in	1	key b's'
+18821	out	101	
+18842	in	1	key b'\x06'
+18873	in	1	key b's'
+18889	out	164	
+18903	in	3	key b'\x1b[H'
+18934	in	1	key b'k'
+18955	out	109	
+18964	in	1	key b'\x07'
+19095	in	1	key b'\x1b'
+19155	out	2898	
+19296	in	3	key b'\x1b[B'
+19321	out	978	
+19326	in	1	key b'7'
+19357	in	1	key b'4'
+19387	in	1	key b'r'
+19418	in	4	key b'\x1b[6~'
+19420	out	154	
+19448	in	1	key b'z'
+19479	in	1	key b'4'
+19509	in	1	key b'<'
+19540	in	1	key b'm'
+19671	in	1	key b'\x1b'
+19754	out	2875	
+19871	in	1	key b'5'
+19902	in	1	key b'\x12'
+19921	out	86	
+19932	in	1	key b'['
+19963	in	1	key b'\x10'
+19993	in	1	key b'5'
+20024	in	1	key b'l'
+20054	in	3	key b'\x1b[C'
+20085	in	1	key b'e'
+20115	in	1	key b'['
+20246	in	1	key b'9'
+20277	in	3	key b'\x1b[H'
+20287	out	288	
+20307	in	1	key b'c'
+20338	in	1	key b'/'
+20354	out	186	
+20369	in	1	key b'd'
+20387	out	207	
+20399	in	1	key b'j'
+20421	out	200	
+20430	in	1	key b'\x07'
+20460	in	1	key b'3'
+20487	out	90	
+20491	in	1	key b'n'
+20520	out	190	
+20521	in	1	key b'd'
+20554	out	90	
+20652	in	1	key b'y'
+20683	in	1	key b'w'
+20687	out	119	
+20713	in	1	key b'e'
+20720	out	117	
+20744	in	1	key b'['
+20753	out	91	
+20774	in	1	key b'>'
+20787	out	119	
+20805	in	1	key b'\x12'
+20835	in	1	key b'a'
+20855	out	91	
+20865	in	1	key b't'
+20887	out	121	
+20896	in	1	key b'f'
+20921	out	91	
+20926	in	1	key b'?'
+20954	out	123	
+21057	in	1	key b'4'
+21087	out	91	
+21088	in	3	key b'\x1b[A'
+21118	in	1	key b'\x07'
+21149	in	1	key b'x'
+21155	out	125	
+21180	in	1	key b'/'
+21187	out	91	
+21210	in	1	key b'2'
+21221	out	127	
+21241	in	1	key b'y'
+21253	out	91	
+21271	in	1	key b'p'
+21287	out	129	
+21302	in	3	key b'\x1b[D'
+21332	in	1	key b't'
+21354	out	92	
+21463	in	1	key b'?'
+21487	out	131	
+21494	in	1	key b'8'
+21520	out	92	
+21524	in	1	key b'5'
+21553	out	133	
+21555	in	3	key b'\x1b[D'
+21585	in	1	key b' '
+21616	in	3	key b'\x1b[H'
+21620	out	60	
+21646	in	1	key b'p'
+21655	out	135	
+21677	in	1	key b'v'
+21687	out	92	
+21707	in	1	key b']'
+21720	out	137	
+21738	in	1	key b'9'
+21754	out	92	
+21869	in	1	key b'h'
+21888	out	139	
+21899	in	1	key b'v'
+21921	out	92	
+21930	in	1	key b'3'
+21954	out	141	
+21961	in	3	key b'\x1b[F'
+21991	in	1	key b'm'
+22020	out	92	
+22022	in	1	key b'n'
+22052	in	1	key b'<'
+22054	out	143	
+22082	in	1	key b'6'
+22087	out	148	
+22113	in	1	key b'\x07'
+22144	in	3	key b'\x1b[C'
+22274	in	1	key b's'
+22287	out	92	
+22305	in	3	key b'\x1b[F'
+22335	in	1	key b'['
+22354	out	147	
+22366	in	1	key b's'
+22386	out	92	
+22396	in	1	key b'l'
+22420	out	149	
+22427	in	1	key b'1'
+22454	out	92	
+22457	in	1	key b'5'
+22488	out	151	
+22488	in	1	key b'u'
+22519	in	1	key b'h'
+22520	out	92	
+22549	in	3	key b'\x1b[A'
+22554	out	153	
+22680	in	1	key b'8'
+22687	out	92	
+22711	in	1	key b'['
+22721	out	155	
+22741	in	1	key b'7'
+22754	out	92	
+22772	in	1	key b'!'
+22787	out	157	
+22802	in	1	key b'w'
+22821	out	92	
+22833	in	4	key b'\x1b[5~'
+22864	in	1	key b'!'
+22888	out	159	
+22894	in	3	key b'\x1b[A'
+22925	in	1	key b'2'
+22956	out	92	
+22956	in	1	key b'<'
+22987	out	161	
+23087	in	4	key b'\x1b[5~'
+23118	in	1	key b'8'
+23148	in	1	key b'\x07'
+23153	out	92	
+23179	in	1	key b'k'
+23187	out	163	
+23209	in	1	key b'x'
+23221	out	92	
+23240	in	1	key b'?'
+23254	out	166	
+23270	in	1	key b'f'
+23287	out	93	
+23301	in	1	key b'1'
+23321	out	168	
+23331	in	1	key b'y'
+23354	out	93	
+23362	in	1	key b'3'
+23387	out	170	
+23493	in	1	key b' '
+23522	out	60	
+23523	in	1	key b'n'
+23553	out	172	
+23554	in	1	key b'f'
+23584	in	1	key b'n'
+23587	out	177	
+23615	in	1	key b'w'
+23620	out	93	
+23645	in	1	key b'r'
+23653	out	176	
+23676	in	1	key b'0'
+23687	out	93	
+23707	in	1	key b'\r'
+23720	out	402	
+23737	in	1	key b'>'
+23768	in	1	key b'\x10'
+23899	in	1	key b'n'
+23929	in	1	key b's'
+23953	out	243	
+23960	in	1	key b'4'
+23990	in	3	key b'\x1b[B'
+24021	in	1	key b'p'
+24051	in	3	key b'\x1b[B'
+24053	out	71	
+24082	in	1	key b'g'
+24112	in	1	key b'e'
+24143	in	1	key b'x'
+24173	in	1	key b'\r'
+24304	in	1	key b'4'
+24335	in	1	key b'k'
+24365	in	1	key b'?'
+24388	out	2040	
+24396	in	1	key b'x'
+24426	in	1	key b'o'
+24457	in	1	key b'd'
+24487	in	3	key b'\x1b[B'
+24518	in	1	key b'j'
+24548	in	3	key b'\x1b[B'
+24579	in	1	key b's'
+24710	in	313	paste 301 bytes
+24710	in	1	key b'\x14'
+24720	out	1596	
+24741	in	1	key b't'
+24771	in	1	key b'\x1b'
+24854	out	534	
+24972	in	1	key b'!'
+25002	in	1	key b'?'
+25021	out	1172	
+25033	in	1	key b']'
+25063	in	1	key b'6'
+25094	in	1	key b'4'
+25124	in	1	key b'w'
+25155	in	1	key b'y'
+25286	in	4	key b'\x1b[5~'
+25316	in	1	key b'\x1b'
+25388	out	4095	
+25388	out	303	
+25517	in	1	key b'\x10'
+25547	in	1	key b'6'
+25578	in	3	key b'\x1b[A'
+25608	in	3	key b'\x1b[B'
+25621	out	691	
+25639	in	1	key b'm'
+25669	in	1	key b'!'
+25700	in	1	key b'i'
+25730	in	1	key b'8'
+25862	in	1	key b'['
+25892	in	1	key b'h'
+25923	in	1	key b'!'
+25953	in	1	key b'3'
+25984	in	1	key b'z'
+26014	in	1	key b's'
+26021	out	886	
+26045	in	1	key b'\x1b'
+26054	out	172	
+26245	in	1	key b'g'
+26254	out	905	
+26276	in	1	key b']'
+26306	in	1	key b'm'
+26437	in	1	key b'e'
+26468	in	1	key b'9'
+26499	in	3	key b'\x1b[F'
+26521	out	3653	
+26529	in	1	key b'b'
+26560	in	1	key b'n'
+26590	in	1	key b'x'
+26620	in	1	key b'y'
+26651	in	1	key b'2'
+26681	in	1	key b'f'
+26712	in	3	key b'\x1b[B'
+26843	in	1	key b'\t'
+26873	in	1	key b'0'
+26904	in	3	key b'\x1b[A'
+26921	out	868	
+26934	in	1	key b'\x14'
+26965	in	1	key b'5'
+26995	in	1	key b']'
+27020	out	41	
+27026	in	1	key b'u'
+27055	out	735	
+27056	in	1	key b'o'
+27087	in	1	key b'7'
+27117	in	1	key b'v'
+27120	out	176	
+27248	in	1	key b'\x07'
+27279	in	1	key b'g'
+27309	in	1	key b'l'
+27340	in	1	key b'\x06'
+27354	out	185	
+27370	in	1	key b'\x1b'
+27453	out	456	
+27554	out	2496	
+27571	in	3	key b'\x1b[C'
+27601	in	1	key b'\r'
+27632	in	1	key b'\x07'
+27662	in	1	key b'm'
+27693	in	1	key b'p'
+27721	out	604	
+27824	in	1	key b'i'
+27854	out	30	
+27854	in	1	key b'0'
+27885	in	1	key b'\x07'
+27915	in	1	key b'\r'
+27946	in	3	key b'\x1b[F'
+27976	in	3	key b'\x1b[F'
+28006	in	1	key b'\x12'
+28037	in	3	key b'\x1b[B'
+28067	in	1	key b'f'
+28098	in	1	key b'l'
+28229	in	1	key b'['
+28259	in	1	key b'm'
+28290	in	1	key b'b'
+28321	in	1	key b'g'
+28351	in	1	key b'd'
+28354	out	524	
+28382	in	4	key b'\x1b[5~'
+28412	in	1	key b'='
+28443	in	1	key b'6'
+28473	in	1	key b'n'
+28504	in	1	key b'a'
+28635	in	1	key b'x'
+28666	in	1	key b'\x06'
+28687	out	210	
+28696	in	1	key b'0'
+28720	out	227	
+28726	in	4	key b'\x1b[6~'
+28753	out	33	
+28757	in	1	key b'['
+28788	out	91	
+28788	in	3	key b'\x1b[A'
+28818	in	1	key b'?'
+28849	in	1	key b'5'
+28853	out	113	
+28879	in	3	key b'\x1b[C'
+28910	in	1	key b'1'
+28921	out	111	
+29041	in	4	key b'\x1b[6~'
+29072	in	1	key b'n'
+29087	out	92	
+29102	in	1	key b'1'
+29121	out	274	
+29133	in	3	key b'\x1b[D'
+29163	in	1	key b'z'
+29187	out	92	
+29193	in	1	key b'e'
+29220	out	116	
+29224	in	1	key b'l'
+29254	out	92	
+29254	in	1	key b'k'
+29285	in	1	key b'p'
+29287	out	118	
+29315	in	1	key b'i'
+29320	out	123	
+29447	in	1	key b'n'
+29454	out	92	
+29477	in	1	key b'\x1b'
+29555	out	3506	
+29678	in	1	key b'3'
+29708	in	1	key b'!'
+29739	in	1	key b'\x07'
+29754	out	34	
+29769	in	3	key b'\x1b[B'
+29787	out	429	
+29800	in	3	key b'\x1b[B'
+29821	out	321	
+29830	in	1	key b'9'
+29861	in	1	key b'\x06'
+29887	out	210	
+29891	in	1	key b'd'
+29921	out	510	
+30022	in	1	key b'f'
+30053	in	1	key b'o'
+30054	out	193	
+30083	in	1	key b'z'
+30087	out	113	
+30114	in	1	key b'\x10'
+30144	in	1	key b'8'
+30153	out	111	
+30175	in	1	key b't'
+30187	out	92	
+30205	in	4	key b'\x1b[6~'
+30236	in	4	key b'\x1b[5~'
+30266	in	3	key b'\x1b[C'
+30297	in	1	key b'?'
+30320	out	114	
+30427	in	1	key b']'
+30454	out	92	
+30458	in	1	key b'!'
+30487	out	116	
+30488	in	1	key b'='
+30519	in	1	key b'\x06'
+30520	out	92	
+30549	in	1	key b't'
+30554	out	118	
+30580	in	1	key b'l'
+30587	out	92	
+30610	in	1	key b'y'
+30621	out	120	
+30641	in	1	key b'>'
+30654	out	92	
+30671	in	1	key b'\x07'
+30702	in	1	key b'/'
+30720	out	122	
+30833	in	1	key b'4'
+30855	out	210	
+30864	in	4	key b'\x1b[5~'
+30894	in	1	key b'8'
+30921	out	124	
+30925	in	1	key b'k'
+30953	out	92	
+30955	in	1	key b'g'
+30986	in	1	key b'\x12'
+30987	out	126	
+31016	in	1	key b'l'
+31020	out	92	
+31047	in	1	key b'\x14'
+31077	in	1	key b'0'
+31087	out	128	
+31108	in	1	key b'7'
+31121	out	92	
+31239	in	1	key b'y'
+31254	out	130	
+31269	in	1	key b'\x10'
+31300	in	3	key b'\x1b[F'
+31330	in	1	key b's'
+31354	out	93	
+31361	in	1	key b'r'
+31387	out	132	
+31391	in	1	key b'c'
+31421	out	93	
+31422	in	4	key b'\x1b[6~'
+31452	in	3	key b'\x1b[B'
+31483	in	1	key b'5'
+31486	out	134	
+31513	in	1	key b'<'
+31520	out	93	
+31644	in	1	key b'2'
+31654	out	136	
+31675	in	1	key b't'
+31687	out	93	
+31705	in	3	key b'\x1b[B'
+31736	in	1	key b'6'
+31754	out	275	
+31766	in	1	key b'4'
+31787	out	91	
+31797	in	1	key b'1'
+31821	out	138	
+31827	in	1	key b'p'
+31854	out	91	
+31858	in	1	key b'o'
+31887	out	140	
+31888	in	1	key b'['
+31919	in	1	key b'\x12'
+31920	out	91	
+32050	in	1	key b'\r'
+32054	out	480	
+32080	in	3	key b'\x1b[C'
+32111	in	1	key b'o'
+32141	in	1	key b'c'
+32172	in	1	key b'o'
+32203	in	1	key b'k'
+32233	in	1	key b'['
+32264	in	1	key b'f'
+32294	in	1	key b'\r'
+32325	in	1	key b'\x06'
+32354	out	144	
+32456	in	1	key b't'
+32486	in	1	key b'c'
+32487	out	142	
+32517	in	1	key b'p'
+32520	out	147	
+32547	in	1	key b'='
+32554	out	97	
+32578	in	1	key b'd'
+32586	out	115	
+32608	in	1	key b' '
+32621	out	60	
+32639	in	1	key b'g'
+32654	out	117	
+32669	in	1	key b'a'
+32686	out	60	
+32700	in	1	key b'['
+32721	out	119	
+32730	in	1	key b'i'
+32754	out	93	
+32861	in	1	key b'd'
+32887	out	121	
+32892	in	1	key b'>'
+32920	out	60	
+32922	in	1	key b']'
+32953	in	1	key b'\x07'
+32954	out	123	
+32983	in	1	key b'!'
+32987	out	60	
+33014	in	1	key b'!'
+33021	out	124	
+33044	in	1	key b'>'
+33053	out	60	
+33075	in	1	key b'5'
+33087	out	127	
+33105	in	1	key b'5'
+33120	out	60	
+33136	in	3	key b'\x1b[H'
+33266	in	1	key b'5'
+33287	out	128	
+33297	in	1	key b'w'
+33320	out	60	
+33327	in	1	key b'?'
+33354	out	131	
+33358	in	1	key b'6'
+33387	out	60	
+33388	in	1	key b'6'
+33419	in	1	key b'h'
+33421	out	132	
+33449	in	1	key b'\x07'
+33454	out	60	
+33480	in	1	key b'b'
+33487	out	135	
+33510	in	3	key b'\x1b[D'
+33540	in	1	key b'\x07'
+33671	in	1	key b'<'
+33687	out	60	
+33702	in	1	key b'k'
+33721	out	137	
+33732	in	1	key b't'
+33753	out	93	
+33763	in	1	key b'p'
+33787	out	139	
+33793	in	1	key b'\t'
+33824	in	3	key b'\x1b[D'
+33854	in	1	key b'u'
+33885	in	1	key b's'
+33886	out	143	
+33915	in	1	key b'v'
+33920	out	60	
+33945	in	1	key b'x'
+33953	out	143	
+34076	in	1	key b'z'
+34087	out	60	
+34107	in	1	key b'\x10'
+34137	in	1	key b's'
+34154	out	145	
+34168	in	1	key b'i'
+34187	out	60	
+34199	in	1	key b'n'
+34220	out	147	
+34229	in	4	key b'\x1b[6~'
+34260	in	1	key b'\x1b'
+34322	out	3535	
+34460	in	1	key b'3'
+34491	in	1	key b'e'
+34521	in	3	key b'\x1b[C'
+34652	in	3	key b'\x1b[H'
+34683	in	1	key b'/'
+34687	out	1122	
+34713	in	1	key b'a'
+34720	out	78	
+34744	in	1	key b'n'
+34753	out	325	
+34774	in	3	key b'\x1b[D'
+34805	in	1	key b'z'
+34820	out	109	
+34835	in	1	key b'y'
+34854	out	91	
+34866	in	1	key b'!'
+34887	out	111	
+34896	in	1	key b'\x14'
+34927	in	1	key b'2'
+34953	out	92	
+35058	in	1	key b'f'
+35086	out	114	
+35089	in	1	key b'i'
+35119	in	1	key b'h'
+35120	out	92	
+35150	in	1	key b'h'
+35154	out	120	
+35180	in	3	key b'\x1b[A'
+35211	in	1	key b'w'
+35220	out	118	
+35241	in	1	key b'>'
+35253	out	92	
+35272	in	1	key b'1'
+35287	out	120	
+35302	in	1	key b'0'
+35321	out	92	
+35333	in	1	key b'd'
+35354	out	122	
+35464	in	1	key b'1'
+35487	out	92	
+35494	in	1	key b'\x1b'
+35555	out	3506	
+35695	in	1	key b'2'
+35725	in	1	key b'e'
+35754	out	33	
+35756	in	1	key b'\x10'
+35786	in	1	key b'\x14'
+35817	in	1	key b'a'
+35847	in	4	key b'\x1b[6~'
+35854	out	427	
+35878	in	1	key b'o'
+35908	in	1	key b'y'
+36039	in	1	key b' '
+36054	out	508	
+36070	in	1	key b'r'
+36087	out	154	
+36100	in	1	key b'1'
+36131	in	1	key b'3'
+36161	in	1	key b'>'
+36192	in	1	key b'f'
+36222	in	1	key b'z'
+36253	in	1	key b'\t'
+36283	in	1	key b'/'
+36287	out	183	
+36314	in	3	key b'\x1b[A'
+36445	in	1	key b'w'
+36454	out	34	
+36475	in	1	key b't'
+36487	out	28	
+36506	in	3	key b'\x1b[D'
+36536	in	1	key b'9'
+36554	out	28	
+36567	in	1	key b'o'
+36587	out	506	
+36597	in	4	key b'\x1b[5~'
+36628	in	1	key b'>'
+36654	out	111	
+36658	in	1	key b'\x14'
+36689	in	1	key b'5'
+36719	in	3	key b'\x1b[D'
+36720	out	92	
+36850	in	1	key b'1'
+36854	out	224	
+36881	in	1	key b'1'
+36888	out	92	
+36911	in	1	key b'\x10'
+36942	in	1	key b'h'
+36954	out	116	
+36972	in	1	key b'a'
+36987	out	92	
+37003	in	1	key b'l'
+37020	out	118	
+37033	in	1	key b'<'
+37054	out	92	
+37064	in	1	key b'a'
+37087	out	120	
+37094	in	1	key b'0'
+37120	out	92	
+37125	in	1	key b'w'
+37154	out	122	
+37256	in	1	key b'h'
+37286	in	4	key b'\x1b[6~'
+37287	out	92	
+37317	in	1	key b'\x14'
+37347	in	1	key b'5'
+37354	out	124	
+37378	in	1	key b'\x07'
+37408	in	1	key b'\x07'
+37439	in	1	key b'7'
+37454	out	92	
+37469	in	1	key b'0'
+37487	out	126	
+37500	in	1	key b'\x10'
+37531	in	1	key b'g'
+37554	out	92	
+37662	in	1	key b' '
+37688	out	95	
+37692	in	1	key b'0'
+37722	out	92	
+37723	in	4	key b'\x1b[5~'
+37753	in	1	key b'z'
+37784	in	1	key b'u'
+37788	out	263	
+37814	in	1	key b'?'
+37823	out	132	
+37845	in	1	key b'x'
+37854	out	93	
+37875	in	1	key b'2'
+37887	out	134	
+37906	in	1	key b'\t'
+37937	in	1	key b'='
+37954	out	93	
+38067	in	1	key b'\x14'
+38098	in	4	key b'\x1b[5~'
+38129	in	1	key b'\x12'
+38159	in	1	key b'v'
+38189	out	136	
+38190	in	1	key b'g'
+38222	out	93	
+38223	in	1	key b'2'
+38253	in	1	key b'7'
+38257	out	138	
+38284	in	1	key b'\r'
+38287	out	537	
+38314	in	3	key b'\x1b[F'
+38344	in	1	key b'/'
+38354	out	144	
+38475	in	1	key b'v'
+38488	out	138	
+38506	in	1	key b'\x12'
+38536	in	1	key b'3'
+38554	out	91	
+38567	in	1	key b'x'
+38588	out	140	
+38597	in	1	key b'n'
+38620	out	91	
+38628	in	1	key b'2'
+38654	out	142	
+38658	in	3	key b'\x1b[F'
+38689	in	3	key b'\x1b[A'
+38719	in	1	key b'\x14'
+38750	in	1	key b'['
+38754	out	237	
+38881	in	1	key b'\x06'
+38911	in	1	key b'\r'
+38920	out	480	
+38942	in	1	key b'b'
+38972	in	1	key b'\x07'
+39003	in	1	key b'\x12'
+39033	in	1	key b'<'
+39064	in	1	key b'='
+39094	in	1	key b'u'
+39125	in	1	key b'5'
+39155	in	4	key b'\x1b[5~'
+39286	in	1	key b't'
+39317	in	1	key b'9'
+39347	in	1	key b'i'
+39377	in	1	key b'2'
+39408	in	4	key b'\x1b[6~'
+39439	in	1	key b']'
+39469	in	1	key b'd'
+39500	in	1	key b'1'
+39530	in	1	key b'c'
+39561	in	1	key b'r'
+39589	out	117	
+39692	in	1	key b'e'
+39722	in	1	key b'p'
+39753	in	1	key b'a'
+39784	in	1	key b'<'
+39814	in	1	key b'l'
+39845	in	1	key b'<'
+39875	in	4	key b'\x1b[5~'
+39906	in	1	key b'3'
+39936	in	1	key b'/'
+39954	out	144	
+39967	in	1	key b'!'
+39987	out	35	
+40088	out	549	
+40098	in	1	key b'0'
+40120	out	97	
+40129	in	1	key b'b'
+40154	out	115	
+40159	in	1	key b'2'
+40189	out	60	
+40190	in	1	key b'p'
+40220	in	1	key b'l'
+40221	out	117	
+40251	in	1	key b'v'
+40254	out	121	
+40281	in	1	key b'\x14'
+40311	in	1	key b'j'
+40321	out	60	
+40342	in	1	key b'4'
+40353	out	121	
+40372	in	1	key b'4'
+40387	out	60	
+40503	in	1	key b's'
+40521	out	123	
+40533	in	1	key b'\x06'
+40564	in	1	key b'o'
+40587	out	60	
+40594	in	1	key b'\x12'
+40625	in	1	key b'g'
+40654	out	125	
+40655	in	1	key b'd'
+40685	in	1	key b'p'
+40687	out	60	
+40716	in	1	key b'r'
+40720	out	130	
+40746	in	1	key b'w'
+40754	out	162	
+40777	in	1	key b'\x14'
+40908	in	1	key b'c'
+40921	out	60	
+40938	in	1	key b'9'
+40954	out	131	
+40968	in	4	key b'\x1b[6~'
+40999	in	1	key b'4'
+41021	out	60	
+41029	in	1	key b'<'
+41054	out	133	
+41060	in	1	key b'v'
+41087	out	60	
+41090	in	3	key b'\x1b[D'
+41121	in	1	key b'k'
+41151	in	1	key b'r'
+41154	out	135	
+41182	in	4	key b'\x1b[6~'
+41187	out	60	
+41313	in	3	key b'\x1b[B'
+41343	in	1	key b'c'
+41354	out	137	
+41374	in	1	key b'k'
+41387	out	60	
+41404	in	1	key b'w'
+41420	out	139	
+41435	in	1	key b'7'
+41453	out	60	
+41465	in	1	key b'\x12'
+41495	in	1	key b'o'
+41520	out	141	
+41526	in	1	key b'/'
+41554	out	60	
+41556	in	1	key b'9'
+41587	out	143	
+41587	in	1	key b'3'
+41621	out	60	
+41718	in	1	key b'>'
+41748	in	1	key b'0'
+41754	out	182	
+41779	in	1	key b'k'
+41787	out	147	
+41809	in	1	key b'6'
+41821	out	60	
+41840	in	1	key b'z'
+41854	out	149	
+41870	in	3	key b'\x1b[B'
+41901	in	1	key b'o'
+41920	out	60	
+41931	in	1	key b'u'
+41954	out	151	
+41962	in	1	key b'x'
+41987	out	60	
+41992	in	1	key b'p'
+42020	out	153	
+42123	in	1	key b'6'
+42154	in	1	key b'z'
+42154	out	60	
+42184	in	1	key b'/'
+42187	out	158	
+42214	in	1	key b'y'
+42220	out	157	
+42245	in	1	key b'7'
+42253	out	60	
+42275	in	1	key b'>'
+42287	out	159	
+42306	in	1	key b'j'
+42320	out	60	
+42336	in	1	key b'r'
+42354	out	161	
+42367	in	3	key b'\x1b[D'
+42397	in	3	key b'\x1b[B'
+42528	in	1	key b'k'
+42553	out	60	
+42558	in	1	key b'w'
+42587	out	163	
+42589	in	1	key b'\r'
+42619	in	1	key b's'
+42620	out	473	
+42650	in	1	key b'5'
+42654	out	276	
+42680	in	1	key b'>'
+42711	in	1	key b'j'
+42741	in	1	key b'e'
+42754	out	33	
+42771	in	1	key b'h'
+42802	in	1	key b'\x12'
+42933	in	1	key b'c'
+42963	in	1	key b'y'
+42994	in	1	key b'o'
+43024	in	1	key b'='
+43055	in	1	key b'm'
+43085	in	1	key b'k'
+43116	in	1	key b'j'
+43146	in	4	key b'\x1b[5~'
+43176	in	1	key b'/'
+43187	out	144	
+43207	in	1	key b'7'
+43220	out	60	
+43338	in	1	key b'l'
+43353	out	165	
+43368	in	1	key b'y'
+43386	out	60	
+43399	in	1	key b'<'
+43420	out	167	
+43429	in	1	key b'\x14'
+43460	in	1	key b's'
+43487	out	60	
+43490	in	1	key b'\x1b'
+43554	out	1196	
+43690	in	1	key b'n'
+43721	in	3	key b'\x1b[H'
+43751	in	1	key b'b'
+43782	in	1	key b'l'
+43788	out	33	
+43913	in	1	key b'e'
+43944	in	1	key b'\r'
+43954	out	2229	
+43974	in	1	key b'/'
+43987	out	210	
+44005	in	1	key b'>'
+44020	out	211	
+44035	in	1	key b'5'
+44053	out	91	
+44066	in	1	key b'v'
+44087	out	109	
+44096	in	1	key b'\r'
+44121	out	475	
+44127	in	1	key b'0'
+44157	in	1	key b'\x14'
+44188	in	1	key b'>'
+44319	in	1	key b'n'
+44350	in	1	key b'\x06'
+44354	out	140	
+44380	in	1	key b'e'
+44387	out	91	
+44411	in	1	key b'2'
+44420	out	111	
+44441	in	1	key b'y'
+44454	out	92	
+44472	in	1	key b'z'
+44487	out	114	
+44502	in	3	key b'\x1b[H'
+44533	in	1	key b'0'
+44553	out	92	
+44563	in	1	key b'e'
+44587	out	116	
+44594	in	1	key b'\x10'
+44653	out	32	
+44725	in	1	key b's'
+44754	out	202	
+44755	in	1	key b'm'
+44786	in	1	key b'g'
+44787	out	118	
+44817	in	1	key b'w'
+44820	out	123	
+44847	in	1	key b']'
+44853	out	92	
+44878	in	1	key b'm'
+44887	out	122	
+44908	in	1	key b'\x06'
+44939	in	1	key b'w'
+44954	out	92	
+44969	in	1	key b' '
+44987	out	91	
+45000	in	1	key b'\x10'
+45131	in	1	key b'e'
+45153	out	92	
+45161	in	1	key b'?'
+45187	out	126	
+45192	in	1	key b'm'
+45220	out	92	
+45222	in	1	key b'<'
+45253	out	128	
+45253	in	1	key b'r'
+45284	in	1	key b'6'
+45286	out	133	
+45314	in	3	key b'\x1b[D'
+45345	in	1	key b'e'
+45354	out	93	
+45375	in	1	key b'c'
+45387	out	132	
+45406	in	1	key b't'
+45420	out	93	
+45537	in	1	key b'\x10'
+45567	in	1	key b'9'
+45587	out	134	
+45598	in	1	key b'0'
+45621	out	93	
+45628	in	1	key b'm'
+45654	out	136	
+45659	in	1	key b'3'
+45687	out	93	
+45689	in	1	key b'3'
+45720	in	1	key b'0'
+45720	out	137	
+45750	in	3	key b'\x1b[F'
+45754	out	228	
+45781	in	3	key b'\x1b[C'
+45812	in	1	key b'/'
+45820	out	140	
+45943	in	1	key b'r'
+45953	out	93	
+45973	in	1	key b'1'
+45988	out	140	
+46003	in	1	key b'2'
+46020	out	91	
+46034	in	1	key b'j'
+46054	out	142	
+46064	in	1	key b'k'
+46087	out	91	
+46095	in	4	key b'\x1b[5~'
+46125	in	1	key b'<'
+46154	out	144	
+46156	in	4	key b'\x1b[6~'
+46186	in	1	key b'h'
+46217	in	1	key b'b'
+46221	out	149	
+46348	in	313	paste 301 bytes
+46348	in	1	key b'x'
+46354	out	358	
+46379	in	1	key b'r'
+46409	in	1	key b'c'
+46440	in	1	key b'2'
+46470	in	1	key b'\r'
+46487	out	447	
+46501	in	1	key b'9'
+46531	in	1	key b'7'
+46562	in	3	key b'\x1b[D'
+46592	in	1	key b'\t'
+46623	in	1	key b'\t'
+46754	in	1	key b'5'
+46784	in	1	key b'\x12'
+46787	out	33	
+46815	in	1	key b'h'
+46845	in	1	key b'b'
+46876	in	1	key b'9'
+46906	in	1	key b'r'
+46921	out	117	
+46937	in	1	key b'5'
+46967	in	1	key b'7'
+46998	in	3	key b'\x1b[C'
+47028	in	4	key b'\x1b[5~'
+47159	in	1	key b'n'
+47190	in	1	key b'\x06'
+47220	out	109	
+47220	in	1	key b'['
+47251	in	1	key b'8'
+47282	in	1	key b'x'
+47312	in	1	key b'i'
+47343	in	1	key b'>'
+47373	in	3	key b'\x1b[D'
+47404	in	3	key b'\x1b[A'
+47421	out	652	
+47434	in	1	key b'e'
+47565	in	1	key b'u'
+47595	in	1	key b'9'
+47626	in	1	key b'i'
+47657	in	1	key b'o'
+47687	in	3	key b'\x1b[C'
+47718	in	3	key b'\x1b[B'
+47749	in	3	key b'\x1b[F'
+47760	out	33	
+47780	in	1	key b'\t'
+47811	in	1	key b'u'
+47841	in	1	key b'\x06'
+47972	in	1	key b'\x07'
+48003	in	1	key b'e'
+48033	in	3	key b'\x1b[A'
+48063	in	1	key b'8'
+48094	in	1	key b'p'
+48124	in	1	key b'/'
+48155	in	1	key b'e'
+48185	in	3	key b'\x1b[H'
+48216	in	1	key b'v'
+48247	in	1	key b'\x12'
+48378	in	3	key b'\x1b[F'
+48408	in	1	key b'a'
+48439	in	1	key b']'
+48469	in	1	key b'1'
+48500	in	1	key b'p'
+48530	in	1	key b'j'
+48561	in	1	key b'i'
+48592	in	1	key b'b'
+48622	in	1	key b'f'
+48653	in	1	key b'9'
+48784	in	1	key b'\t'
+48787	out	27	
+48814	in	1	key b'r'
+48845	in	1	key b'0'
+48875	in	1	key b'b'
+48906	in	1	key b'u'
+48937	in	1	key b'\x07'
+48967	in	1	key b'\x12'
+48997	in	4	key b'\x1b[5~'
+49028	in	1	key b'0'
+49058	in	1	key b'n'
+49189	in	4	key b'\x1b[5~'
+49220	in	1	key b'r'
+49250	in	1	key b'y'
+49281	in	1	key b'd'
+49312	in	1	key b']'
+49342	in	1	key b']'
+49373	in	1	key b't'
+49403	in	1	key b'a'
+49434	in	1	key b'\x10'
+49464	in	3	key b'\x1b[F'
+49595	in	1	key b'\r'
+49621	out	447	
+49626	in	1	key b'\x1b'
+49688	out	2434	
+49826	in	1	key b'0'
+49854	out	33	
+49857	in	1	key b'2'
+49887	in	1	key b'v'
+49918	in	1	key b'a'
+49921	out	4095	
+49922	out	1233	
+49948	in	4	key b'\x1b[6~'
+49954	out	1037	
+49979	in	1	key b'd'
+50009	in	1	key b'l'
+50040	in	1	key b'f'
+50171	in	1	key b'3'
+50202	in	1	key b'p'
+50221	out	1596	
+50232	in	1	key b'z'
+50262	in	3	key b'\x1b[D'
+50287	out	812	
+50293	in	1	key b'\x1b'
+50354	out	3768	
+50493	in	3	key b'\x1b[F'
+50521	out	3549	
+50524	in	1	key b'u'
+50554	out	836	
+50555	in	1	key b'g'
+50585	in	1	key b'u'
+50616	in	3	key b'\x1b[A'
+50747	in	1	key b'<'
+50777	in	1	key b'f'
+50808	in	1	key b'\t'
+50838	in	1	key b'/'
+50854	out	185	
+50869	in	1	key b'u'
+50887	out	34	
+50899	in	1	key b'['
+50921	out	28	
+50930	in	1	key b'r'
+50954	out	28	
+50961	in	1	key b'n'
+50987	out	28	
+50991	in	1	key b'c'
+51020	out	28	
+51022	in	1	key b'm'
+51055	out	518	
+51153	in	1	key b'9'
+51183	in	1	key b'8'
+51187	out	118	
+51213	in	1	key b'f'
+51221	out	116	
+51244	in	1	key b's'
+51254	out	92	
+51275	in	3	key b'\x1b[C'
+51305	in	1	key b'?'
+51321	out	118	
+51336	in	1	key b'u'
+51354	out	92	
+51366	in	1	key b'8'
+51387	out	120	
+51397	in	1	key b'1'
+51420	out	92	
+51427	in	1	key b'7'
+51454	out	120	
+51558	in	1	key b'r'
+51588	out	90	
+51589	in	1	key b'1'
+51619	in	1	key b'4'
+51621	out	122	
+51650	in	1	key b'\x1b'
+51654	out	90	
+51722	out	4095	
+51722	out	1512	
+51850	in	1	key b'2'
+51854	out	34	
+51881	in	1	key b'\x10'
+51911	in	1	key b'i'
+51920	out	32	
+51942	in	1	key b'f'
+51973	in	1	key b'v'
+51988	out	2681	
+52003	in	1	key b'h'
+52134	in	1	key b'o'
+52164	in	1	key b'\x12'
+52195	in	1	key b']'
+52225	in	1	key b'i'
+52256	in	1	key b'z'
+52287	in	1	key b's'
+52317	in	1	key b'['
+52321	out	2014	
+52348	in	1	key b'n'
+52378	in	1	key b'o'
+52409	in	4	key b'\x1b[5~'
+52421	out	291	
+52540	in	1	key b'd'
+52571	in	3	key b'\x1b[H'
+52601	in	1	key b't'
+52632	in	1	key b' '
+52655	out	492	
+52662	in	1	key b'>'
+52692	in	1	key b'2'
+52723	in	1	key b'\x06'
+52753	in	1	key b'z'
+52754	out	209	
+52784	in	1	key b'8'
+52787	out	246	
+52814	in	1	key b'h'
+52820	out	109	
+52945	in	1	key b's'
+52954	out	91	
+52976	in	1	key b'm'
+52987	out	111	
+53006	in	4	key b'\x1b[5~'
+53037	in	1	key b'e'
+53054	out	92	
+53067	in	1	key b'\x06'
+53098	in	1	key b'='
+53121	out	114	
+53128	in	1	key b' '
+53154	out	59	
+53159	in	1	key b'\x06'
+53189	in	1	key b'a'
+53220	in	1	key b'>'
+53220	out	116	
+53254	out	92	
+53351	in	1	key b'b'
+53354	out	118	
+53381	in	3	key b'\x1b[B'
+53412	in	1	key b'<'
+53421	out	92	
+53442	in	1	key b'x'
+53453	out	120	
+53473	in	1	key b' '
+53487	out	59	
+53503	in	1	key b'e'
+53520	out	122	
+53534	in	1	key b'\x10'
+53564	in	1	key b'['
+53586	out	92	
+53595	in	1	key b'7'
+53620	out	124	
+53625	in	1	key b'h'
+53654	out	92	
+53756	in	1	key b']'
+53787	in	1	key b'\x07'
+53787	out	245	
+53817	in	1	key b'i'
+53820	out	92	
+53848	in	1	key b'a'
+53853	out	128	
+53878	in	1	key b'j'
+53887	out	92	
+53909	in	1	key b'7'
+53920	out	130	
+53939	in	1	key b'l'
+53954	out	91	
+53970	in	1	key b'u'
+53987	out	130	
+54000	in	1	key b'j'
+54020	out	91	
+54031	in	1	key b'\x10'
+54162	in	1	key b'w'
+54187	out	132	
+54192	in	1	key b'h'
+54221	out	91	
+54223	in	1	key b'!'
+54253	in	1	key b'x'
+54254	out	134	
+54284	in	4	key b'\x1b[5~'
+54287	out	91	
+54314	in	1	key b'<'
+54321	out	319	
+54345	in	1	key b'j'
+54354	out	93	
+54375	in	1	key b']'
+54387	out	140	
+54406	in	1	key b'y'
+54421	out	93	
+54436	in	1	key b'['
+54454	out	140	
+54567	in	1	key b'p'
+54587	out	91	
+54598	in	1	key b'x'
+54620	out	142	
+54628	in	1	key b'a'
+54654	out	91	
+54659	in	1	key b'k'
+54687	out	144	
+54689	in	1	key b'j'
+54720	in	1	key b'g'
+54720	out	91	
+54750	in	3	key b'\x1b[F'
+54754	out	292	
+54781	in	1	key b'6'
+54787	out	91	
+54811	in	1	key b']'
+54820	out	154	
+54842	in	1	key b'\x10'
+54973	in	3	key b'\x1b[A'
+55003	in	1	key b'0'
+55020	out	60	
+55034	in	1	key b'\x06'
+55064	in	1	key b'x'
+55087	out	119	
+55095	in	1	key b'm'
+55120	out	60	
+55125	in	1	key b'!'
+55154	out	121	
+55156	in	1	key b'8'
+55186	in	1	key b' '
+55187	out	60	
+55217	in	1	key b'\x1b'
+55220	out	123	
+55288	out	1196	
+55417	in	1	key b'['
+55548	in	1	key b'1'
+55579	in	1	key b'1'
+55609	in	1	key b'f'
+55640	in	3	key b'\x1b[F'
+55654	out	321	
+55670	in	3	key b'\x1b[C'
+55701	in	1	key b'o'
+55731	in	1	key b'/'
+55754	out	241	
+55762	in	1	key b'o'
+55787	out	196	
+55792	in	1	key b'u'
+55821	out	132	
+55823	in	1	key b'6'
+55854	out	215	
+55953	in	1	key b'\t'
+55984	in	1	key b'3'
+55987	out	91	
+56014	in	1	key b'h'
+56021	out	111	
+56045	in	1	key b'r'
+56054	out	92	
+56075	in	3	key b'\x1b[A'
+56106	in	1	key b'4'
+56121	out	114	
+56136	in	1	key b'\x10'
+56166	in	1	key b'j'
+56187	out	92	
+56197	in	1	key b'0'
+56221	out	116	
+56227	in	1	key b'5'
+56254	out	92	
+56358	in	1	key b'u'
+56388	out	118	
+56389	in	1	key b'l'
+56419	in	1	key b's'
+56420	out	92	
+56450	in	1	key b'8'
+56454	out	234	
+56480	in	1	key b'c'
+56487	out	122	
+56510	in	1	key b'7'
+56520	out	92	
+56541	in	1	key b'1'
+56554	out	124	
+56571	in	1	key b'?'
+56588	out	92	
+56602	in	4	key b'\x1b[6~'
+56633	in	1	key b'['
+56654	out	126	
+56763	in	1	key b'b'
+56786	out	92	
+56794	in	1	key b'e'
+56821	out	128	
+56824	in	1	key b's'
+56854	out	92	
+56855	in	1	key b'y'
+56885	in	1	key b'e'
+56887	out	130	
+56916	in	1	key b'7'
+56920	out	135	
+56946	in	1	key b'['
+56954	out	93	
+56977	in	1	key b'y'
+56986	out	134	
+57007	in	1	key b'5'
+57021	out	93	
+57038	in	3	key b'\x1b[A'
+57169	in	1	key b'e'
+57187	out	136	
+57199	in	1	key b'0'
+57220	out	93	
+57230	in	1	key b'0'
+57254	out	137	
+57260	in	1	key b'/'
+57289	out	93	
+57291	in	1	key b'\x06'
+57321	in	1	key b'n'
+57353	in	1	key b'3'
+57355	out	140	
+57384	in	1	key b'e'
+57390	out	145	
+57414	in	1	key b'\x14'
+57420	out	33	
+57445	in	1	key b'2'
+57453	out	91	
+57575	in	1	key b'g'
+57588	out	142	
+57606	in	1	key b'8'
+57620	out	91	
+57636	in	1	key b'>'
+57655	out	144	
+57667	in	1	key b'v'
+57687	out	91	
+57697	in	1	key b'w'
+57721	out	146	
+57728	in	1	key b'i'
+57754	out	91	
+57758	in	1	key b'g'
+57787	out	154	
+57788	in	1	key b'a'
+57819	in	1	key b'x'
+57820	out	60	
+57849	in	1	key b'u'
+57854	out	122	
+57980	in	1	key b'd'
+57987	out	121	
+58011	in	1	key b'f'
+58021	out	60	
+58041	in	1	key b'4'
+58054	out	123	
+58072	in	1	key b'b'
+58087	out	60	
+58102	in	1	key b'['
+58121	out	125	
+58133	in	1	key b'7'
+58154	out	60	
+58163	in	1	key b't'
+58187	out	127	
+58194	in	1	key b'a'
+58220	out	60	
+58224	in	3	key b'\x1b[B'
+58255	in	3	key b'\x1b[B'
+58386	in	1	key b'9'
+58416	in	1	key b'1'
+58420	out	165	
+58447	in	1	key b'\x1b'
+58521	out	1219	
+58647	in	1	key b'v'
+58655	out	2959	
+58678	in	1	key b'='
+58708	in	1	key b'i'
+58739	in	1	key b'g'
+58754	out	990	
+58769	in	1	key b'k'
+58800	in	3	key b'\x1b[F'
+58821	out	1033	
+58830	in	1	key b'e'
+58961	in	1	key b'\x10'
+58992	in	1	key b'\x10'
+59022	in	1	key b'\t'
+59052	in	4	key b'\x1b[5~'
+59083	in	1	key b' '
+59088	out	4095	
+59088	out	231	
+59113	in	1	key b'1'
+59144	in	1	key b'7'
+59174	in	4	key b'\x1b[6~'
+59188	out	1037	
+59205	in	1	key b'7'
+59235	in	1	key b's'
+59255	out	2710	
+59366	in	1	key b'o'
+59396	in	1	key b'f'
+59427	in	1	key b'r'
+59454	out	190	
+59458	in	1	key b'r'
+59488	in	1	key b'v'
+59519	in	1	key b'7'
+59520	out	106	
+59549	in	1	key b']'
+59580	in	1	key b'\x14'
+59610	in	1	key b'\r'
+59641	in	1	key b'j'
+59772	in	4	key b'\x1b[5~'
+59802	in	1	key b'k'
+59832	in	1	key b'0'
+59863	in	1	key b'9'
+59893	in	1	key b'1'
+59924	in	1	key b'0'
+59954	in	1	key b'3'
+59985	in	3	key b'\x1b[C'
+59988	out	4095	
+59988	out	16	
+60015	in	3	key b'\x1b[C'
+60045	in	1	key b'y'
+60176	in	1	key b'v'
+60189	out	4095	
+60189	out	4095	
+60189	out	380	
+60207	in	3	key b'\x1b[C'
+60237	in	1	key b'r'
+60254	out	253	
+60268	in	1	key b'4'
+60298	in	1	key b'\x14'
+60329	in	3	key b'\x1b[H'
+60360	in	1	key b'5'
+60390	in	1	key b'n'
+60421	in	1	key b'\x1b'
+60489	out	4095	
+60489	out	2496	
+60621	in	1	key b'5'
+60752	in	1	key b'g'
+60783	in	3	key b'\x1b[F'
+60813	in	1	key b'0'
+60844	in	1	key b'7'
+60874	in	1	key b'/'
+60887	out	230	
+60905	in	1	key b'2'
+60921	out	338	
+60935	in	3	key b'\x1b[D'
+60966	in	1	key b'k'
+60986	out	110	
+60996	in	1	key b'v'
+61020	out	90	
+61027	in	1	key b's'
+61053	out	112	
+61158	in	1	key b'>'
+61186	out	90	
+61188	in	1	key b'f'
+61219	in	1	key b'2'
+61220	out	115	
+61249	in	1	key b'k'
+61254	out	120	
+61280	in	1	key b'\x10'
+61310	in	3	key b'\x1b[D'
+61341	in	1	key b'd'
+61354	out	91	
+61371	in	1	key b'7'
+61387	out	119	
+61402	in	1	key b'a'
+61421	out	91	
+61432	in	4	key b'\x1b[6~'
+61563	in	1	key b'u'
+61587	out	121	
+61594	in	1	key b'\x14'
+61624	in	1	key b'<'
+61654	out	91	
+61654	in	4	key b'\x1b[6~'
+61685	in	1	key b'p'
+61716	in	1	key b'f'
+61720	out	127	
+61746	in	3	key b'\x1b[B'
+61777	in	1	key b'6'
+61786	out	125	
+61807	in	1	key b'9'
+61820	out	91	
+61838	in	3	key b'\x1b[C'
+61969	in	4	key b'\x1b[5~'
+61999	in	1	key b'h'
+62021	out	127	
+62030	in	1	key b'd'
+62054	out	91	
+62060	in	1	key b'8'
+62087	out	129	
+62091	in	1	key b'r'
+62121	out	92	
+62121	in	1	key b'\x1b'
+62189	out	4095	
+62189	out	2439	
+62322	in	1	key b'/'
+62352	in	1	key b'\x06'
+62353	out	230	
+62383	in	1	key b'\x10'
+62414	in	1	key b'u'
+62421	out	2019	
+62544	in	1	key b'o'
+62553	out	308	
+62575	in	1	key b'w'
+62587	out	90	
+62605	in	1	key b'u'
+62620	out	112	
+62636	in	1	key b'['
+62654	out	90	
+62666	in	1	key b'i'
+62687	out	115	
+62697	in	1	key b'<'
+62720	out	91	
+62728	in	1	key b'j'
+62753	out	117	
+62758	in	1	key b'<'
+62787	out	91	
+62789	in	1	key b'\r'
+62819	in	1	key b't'
+62820	out	402	
+62950	in	1	key b'\r'
+62981	in	1	key b'z'
+63011	in	1	key b'\x14'
+63042	in	1	key b'\x12'
+63072	in	1	key b'a'
+63103	in	1	key b'i'
+63133	in	1	key b'm'
+63164	in	1	key b'b'
+63194	in	1	key b'b'
+63225	in	1	key b'j'
+63356	in	3	key b'\x1b[F'
+63386	in	1	key b't'
+63417	in	4	key b'\x1b[5~'
+63448	in	3	key b'\x1b[F'
+63478	in	1	key b'/'
+63488	out	144	
+63509	in	1	key b'5'
+63520	out	119	
+63539	in	1	key b'e'
+63554	out	91	
+63570	in	1	key b'7'
+63587	out	121	
+63600	in	1	key b'g'
+63621	out	91	
+63631	in	1	key b'\x07'
+63762	in	1	key b'y'
+63787	out	123	
+63792	in	1	key b'\x14'
+63823	in	4	key b'\x1b[6~'
+63853	in	1	key b'='
+63884	in	1	key b'8'
+63887	out	128	
+63914	in	1	key b'\x1b'
+63988	out	3666	
+64115	in	1	key b'8'
+64145	in	1	key b']'
+64176	in	1	key b'!'
+64206	in	3	key b'\x1b[A'
+64337	in	1	key b'r'
+64353	out	72	
+64368	in	1	key b'1'
+64387	out	76	
+64399	in	1	key b'\x06'
+64421	out	365	
+64429	in	4	key b'\x1b[5~'
+64460	in	3	key b'\x1b[B'
+64487	out	35	
+64490	in	1	key b'w'
+64520	out	235	
+64521	in	1	key b'i'
+64551	in	1	key b'['
+64553	out	110	
+64582	in	1	key b'5'
+64587	out	150	
+64612	in	1	key b'z'
+64620	out	90	
+64687	out	35	
+64743	in	1	key b'='
+64753	out	115	
+64774	in	3	key b'\x1b[B'
+64787	out	35	
+64804	in	1	key b'2'
+64820	out	91	
+64835	in	3	key b'\x1b[C'
+64865	in	1	key b'l'
+64887	out	152	
+64896	in	3	key b'\x1b[F'
+64926	in	1	key b'f'
+64954	out	163	
+64957	in	1	key b'e'
+64987	in	1	key b'3'
+64988	out	119	
+65018	in	1	key b'z'
+65020	out	91	
+65054	out	121	
+65149	in	1	key b'j'
+65154	out	91	
+65179	in	1	key b'2'
+65187	out	123	
+65210	in	1	key b'v'
+65220	out	91	
+65241	in	1	key b'\x12'
+65271	in	1	key b'w'
+65287	out	125	
+65302	in	1	key b'6'
+65320	out	91	
+65332	in	1	key b'9'
+65354	out	127	
+65363	in	1	key b'['
+65387	out	91	
+65393	in	1	key b'u'
+65420	out	129	
+65424	in	1	key b'k'
+65453	out	92	
+65555	in	3	key b'\x1b[H'
+65585	in	1	key b'g'
+65616	in	1	key b'/'
+65620	out	135	
+65646	in	1	key b'x'
+65654	out	133	
+65677	in	4	key b'\x1b[6~'
+65707	in	3	key b'\x1b[B'
+65738	in	1	key b'='
+65754	out	92	
+65768	in	1	key b'?'
+65787	out	135	
+65799	in	1	key b'?'
+65820	out	92	
+65829	in	1	key b'!'
+65854	out	137	
+65960	in	3	key b'\x1b[D'
+65991	in	1	key b'>'
+66020	out	92	
+66021	in	1	key b'!'
+66052	in	1	key b'\x14'
+66054	out	139	
+66082	in	1	key b'\x07'
+66113	in	1	key b'2'
+66120	out	92	
+66143	in	1	key b'9'
+66154	out	141	
+66174	in	1	key b'2'
+66187	out	92	
+66204	in	1	key b'3'
+66220	out	143	
+66235	in	1	key b'9'
+66253	out	92	
+66366	in	1	key b'y'
+66388	out	145	
+66396	in	1	key b' '
+66421	out	60	
+66427	in	4	key b'\x1b[5~'
+66457	in	1	key b'\x07'
+66488	in	1	key b'c'
+66518	in	3	key b'\x1b[C'
+66520	out	147	
+66549	in	1	key b'k'
+66554	out	92	
+66579	in	1	key b'='
+66587	out	149	
+66610	in	3	key b'\x1b[H'
+66640	in	1	key b'r'
+66653	out	92	
+66772	in	4	key b'\x1b[5~'
+66802	in	1	key b'0'
+66821	out	151	
+66833	in	1	key b'u'
+66854	out	92	
+66863	in	3	key b'\x1b[F'
+66893	in	1	key b'j'
+66924	in	1	key b'p'
+66926	out	153	
+66960	out	92	
+66960	in	1	key b'<'
+66987	out	155	
+66990	in	1	key b'7'
+67020	out	92	
+67020	in	1	key b']'
+67051	in	1	key b'\x12'
+67054	out	157	
+67182	in	1	key b's'
+67186	out	92	
+67213	in	1	key b'y'
+67220	out	159	
+67243	in	1	key b'\x10'
+67274	in	1	key b's'
+67287	out	92	
+67304	in	1	key b'\x1b'
+67388	out	3794	
+67504	in	1	key b'w'
+67535	in	1	key b'o'
+67565	in	1	key b'l'
+67596	in	1	key b'b'
+67626	in	1	key b'7'
+67757	in	1	key b'j'
+67787	out	663	
+67788	in	1	key b'4'
+67818	in	1	key b'o'
+67849	in	1	key b'='
+67879	in	3	key b'\x1b[C'
+67909	in	1	key b'\x06'
+67920	out	186	
+67940	in	1	key b'2'
+67954	out	236	
+67970	in	1	key b'j'
+67987	out	110	
+68001	in	1	key b'/'
+68020	out	90	
+68031	in	1	key b'1'
+68053	out	112	
+68162	in	313	paste 301 bytes
+68163	in	1	key b'\t'
+68187	out	509	
+68193	in	1	key b'/'
+68224	in	1	key b'?'
+68254	in	1	key b'\t'
+68285	in	1	key b'2'
+68315	in	1	key b'i'
+68345	in	1	key b'd'
+68376	in	1	key b'['
+68406	in	1	key b'?'
+68437	in	1	key b'y'
+68568	in	1	key b'c'
+68598	in	1	key b'\x07'
+68629	in	1	key b'r'
+68659	in	3	key b'\x1b[H'
+68690	in	3	key b'\x1b[F'
+68720	in	1	key b'z'
+68751	in	1	key b'\x07'
+68781	in	1	key b'['
+68812	in	3	key b'\x1b[C'
+68842	in	1	key b'k'
+68973	in	1	key b'f'
+69004	in	1	key b'='
+69034	in	1	key b'p'
+69065	in	1	key b'\x12'
+69095	in	1	key b'\x14'
+69126	in	1	key b'3'
+69156	in	4	key b'\x1b[6~'
+69187	in	1	key b'c'
+69217	in	1	key b'0'
+69248	in	4	key b'\x1b[5~'
+69379	in	1	key b'x'
+69409	in	1	key b'a'
+69440	in	1	key b'i'
+69471	in	1	key b'i'
+69501	in	1	key b'\t'
+69532	in	3	key b'\x1b[C'
+69562	in	1	key b'j'
+69593	in	1	key b'5'
+69623	in	1	key b'<'
+69654	in	3	key b'\x1b[C'
+69785	in	3	key b'\x1b[F'
+69815	in	3	key b'\x1b[B'
+69846	in	1	key b'v'
+69876	in	1	key b' '
+69907	in	1	key b'<'
+69937	in	1	key b'4'
+69968	in	1	key b'['
+69998	in	1	key b'l'
+70029	in	1	key b'i'
+70059	in	1	key b'<'
+70190	in	1	key b' '
+70221	in	1	key b'4'
+70251	in	1	key b'x'
+70282	in	1	key b'd'
+70312	in	1	key b'r'
+70343	in	1	key b'x'
+70373	in	1	key b'/'
+70404	in	1	key b' '
+70434	in	1	key b'\x12'
+70465	in	1	key b'f'
+70596	in	1	key b'c'
+70626	in	1	key b'\t'
+70657	in	1	key b']'
+70687	in	1	key b'\x12'
+70718	in	1	key b'\t'
+70749	in	3	key b'\x1b[C'
+70779	in	1	key b'\t'
+70810	in	1	key b'4'
+70840	in	1	key b'\x1b'
+70921	out	3616	
+71041	in	3	key b'\x1b[H'
+71054	out	829	
+71172	in	1	key b'0'
+71202	in	1	key b'\t'
+71233	in	1	key b'i'
+71263	in	1	key b'\t'
+71294	in	1	key b']'
+71324	in	1	key b'z'
+71355	in	1	key b'\r'
+71385	in	1	key b'a'
+71387	out	946	
+71416	in	1	key b'n'
+71420	out	229	
+71446	in	1	key b'\x1b'
+71487	out	41	
+71521	out	3918	
+71747	in	1	key b'<'
+71778	in	1	key b'7'
+71808	in	1	key b'8'
+71839	in	1	key b'k'
+71869	in	1	key b's'
+71887	out	650	
+71900	in	1	key b'3'
+71930	in	1	key b'c'
+71961	in	1	key b'<'
+71991	in	1	key b'b'
+72022	in	1	key b'6'
+72153	in	1	key b'd'
+72183	in	3	key b'\x1b[B'
+72187	out	691	
+72214	in	1	key b'4'
+72244	in	1	key b'p'
+72254	out	100	
+72275	in	1	key b'\t'
+72305	in	1	key b' '
+72336	in	1	key b's'
+72355	out	2070	
+72366	in	1	key b'o'
+72397	in	1	key b'0'
+72427	in	1	key b'\x06'
+72454	out	183	
+72558	in	3	key b'\x1b[F'
+72589	in	1	key b'u'
+72619	in	1	key b'e'
+72620	out	465	
+72650	in	1	key b'>'
+72654	out	164	
+72680	in	1	key b'i'
+72687	out	112	
+72711	in	1	key b'p'
+72720	out	90	
+72742	in	1	key b'>'
+72753	out	115	
+72772	in	1	key b'\x10'
+72803	in	1	key b'!'
+72820	out	91	
+72833	in	1	key b'\x07'
+72964	in	1	key b'd'
+72987	out	117	
+72995	in	1	key b'p'
+73020	out	91	
+73025	in	1	key b'1'
+73053	out	119	
+73056	in	1	key b'!'
+73086	in	1	key b'['
+73087	out	91	
+73117	in	1	key b' '
+73121	out	124	
+73147	in	1	key b'3'
+73154	out	123	
+73178	in	1	key b'\x06'
+73208	in	1	key b'i'
+73220	out	91	
+73239	in	1	key b'y'
+73253	out	125	
+73370	in	1	key b'2'
+73388	out	91	
+73400	in	1	key b'<'
+73420	out	127	
+73431	in	1	key b'0'
+73453	out	91	
+73461	in	1	key b'0'
+73488	out	128	
+73492	in	1	key b'\x07'
+73522	in	3	key b'\x1b[F'
+73553	in	1	key b' '
+73583	in	1	key b'!'
+73588	out	133	
+73614	in	1	key b'?'
+73620	out	92	
+73644	in	1	key b'\t'
+73775	in	1	key b'd'
+73787	out	133	
+73806	in	1	key b'6'
+73821	out	92	
+73836	in	1	key b'3'
+73854	out	135	
+73867	in	1	key b'i'
+73887	out	92	
+73897	in	1	key b'1'
+73921	out	137	
+73928	in	1	key b']'
+73954	out	92	
+73958	in	1	key b'\x12'
+73989	in	1	key b'1'
+74019	in	1	key b't'
+74021	out	139	
+74050	in	1	key b'o'
+74054	out	144	
+74181	in	3	key b'\x1b[C'
+74211	in	1	key b'd'
+74220	out	92	
+74242	in	1	key b'7'
+74254	out	143	
+74272	in	1	key b'c'
+74287	out	92	
+74303	in	3	key b'\x1b[A'
+74333	in	1	key b'c'
+74353	out	254	
+74363	in	1	key b'\x07'
+74394	in	1	key b'k'
+74420	out	92	
+74424	in	1	key b']'
+74454	out	147	
+74455	in	1	key b'4'
+74487	out	92	
+74586	in	1	key b'z'
+74616	in	1	key b'v'
+74620	out	153	
+74647	in	1	key b'd'
+74654	out	151	
+74677	in	1	key b'1'
+74687	out	92	
+74708	in	1	key b'='
+74720	out	153	
+74738	in	1	key b'j'
+74754	out	92	
+74769	in	1	key b'd'
+74787	out	155	
+74799	in	1	key b'/'
+74820	out	92	
+74830	in	1	key b'm'
+74854	out	157	
+74860	in	1	key b'c'
+74887	out	92	
+74991	in	1	key b'3'
+75021	out	159	
+75022	in	1	key b'1'
+75052	in	1	key b'7'
+75054	out	92	
+75083	in	1	key b'n'
+75087	out	165	
+75113	in	3	key b'\x1b[F'
+75144	in	1	key b'3'
+75154	out	163	
+75174	in	1	key b' '
+75187	out	60	
+75205	in	1	key b'\r'
+75221	out	395	
+75235	in	3	key b'\x1b[H'
+75266	in	1	key b'h'
+75397	in	1	key b'r'
+75420	out	72	
+75427	in	1	key b'f'
+75458	in	1	key b'j'
+75488	in	1	key b'n'
+75519	in	1	key b'c'
+75521	out	35	
+75549	in	4	key b'\x1b[6~'
+75580	in	1	key b'7'
+75610	in	1	key b'i'
+75620	out	29	
+75641	in	1	key b'8'
+75672	in	1	key b'j'
+75720	out	29	
+75803	in	3	key b'\x1b[F'
+75820	out	29	
+75833	in	1	key b'\x1b'
+75888	out	2397	
+75921	out	35	
+76021	out	595	
+76034	in	1	key b'['
+76064	in	1	key b'w'
+76095	in	1	key b'3'
+76125	in	3	key b'\x1b[A'
+76156	in	1	key b'g'
+76186	in	1	key b'9'
+76217	in	3	key b'\x1b[F'
+76221	out	797	
+76247	in	1	key b'>'
+76378	in	1	key b'!'
+76409	in	1	key b'w'
+76439	in	3	key b'\x1b[B'
+76470	in	1	key b'm'
+76500	in	1	key b'd'
+76532	in	1	key b' '
+76563	in	1	key b'k'
+76588	out	293	
+76593	in	1	key b's'
+76621	out	2659	
+76623	in	1	key b'r'
+76653	out	72	
+76654	in	3	key b'\x1b[C'
+76754	out	35	
+76785	in	1	key b'h'
+76815	in	3	key b'\x1b[C'
+76846	in	1	key b't'
+76853	out	29	
+76876	in	1	key b'6'
+76907	in	3	key b'\x1b[C'
+76937	in	1	key b'3'
+76954	out	29	
+76968	in	3	key b'\x1b[B'
+76987	out	289	
+76998	in	1	key b'['
+77029	in	3	key b'\x1b[A'
+77054	out	323	
+77060	in	1	key b'c'
+77154	out	35	
+77191	in	1	key b'\x10'
+77221	in	1	key b'h'
+77252	in	3	key b'\x1b[C'
+77254	out	634	
+77282	in	1	key b'm'
+77313	in	3	key b'\x1b[A'
+77321	out	279	
+77343	in	1	key b't'
+77355	out	622	
+77374	in	1	key b'o'
+77404	in	1	key b'\x14'
+77435	in	1	key b'u'
+77454	out	719	
+77465	in	1	key b'\x06'
+77487	out	185	
+77597	in	1	key b'\x10'
+77627	in	4	key b'\x1b[5~'
+77658	in	1	key b'\x07'
+77688	in	1	key b'l'
+77719	in	1	key b'?'
+77720	out	34	
+77749	in	1	key b'o'
+77754	out	29	
+77780	in	1	key b'='
+77787	out	28	
+77810	in	1	key b'a'
+77821	out	28	
+77841	in	4	key b'\x1b[6~'
+77871	in	1	key b'p'
+77887	out	28	
+77954	out	483	
+78002	in	1	key b'0'
+78020	out	114	
+78033	in	1	key b'='
+78053	out	92	
+78063	in	1	key b'g'
+78086	out	116	
+78093	in	1	key b'l'
+78120	out	92	
+78124	in	1	key b't'
+78154	out	118	
+78154	in	1	key b'r'
+78185	in	1	key b'w'
+78186	out	92	
+78215	in	3	key b'\x1b[C'
+78220	out	120	
+78246	in	3	key b'\x1b[F'
+78276	in	3	key b'\x1b[F'
+78407	in	1	key b']'
+78421	out	212	
+78437	in	1	key b'?'
+78453	out	122	
+78468	in	1	key b'6'
+78487	out	92	
+78498	in	1	key b']'
+78521	out	124	
+78528	in	1	key b'c'
+78554	out	90	
+78559	in	1	key b'k'
+78587	out	124	
+78589	in	1	key b'z'
+78619	in	4	key b'\x1b[5~'
+78621	out	265	
+78650	in	3	key b'\x1b[B'
+78680	in	1	key b'l'
+78687	out	128	
+78811	in	3	key b'\x1b[B'
+78841	in	4	key b'\x1b[6~'
+78872	in	1	key b'\x12'
+78903	in	1	key b'o'
+78920	out	92	
+78933	in	3	key b'\x1b[A'
+78963	in	1	key b'n'
+78987	out	130	
+78994	in	1	key b'6'
+79020	out	93	
+79024	in	4	key b'\x1b[6~'
+79055	in	1	key b'g'
+79085	in	1	key b'g'
+79087	out	132	
+79120	out	93	
+79216	in	3	key b'\x1b[B'
+79247	in	1	key b'<'
+79254	out	134	
+79277	in	1	key b'z'
+79287	out	93	
+79308	in	1	key b'?'
+79320	out	136	
+79338	in	1	key b'z'
+79354	out	93	
+79369	in	1	key b'b'
+79388	out	138	
+79399	in	1	key b'i'
+79420	out	91	
+79430	in	1	key b'!'
+79454	out	279	
+79460	in	1	key b'\x14'
+79491	in	1	key b'\r'
+79521	out	494	
+79622	in	1	key b']'
+79652	in	1	key b'\t'
+79683	in	1	key b'z'
+79713	in	1	key b'/'
+79721	out	144	
+79744	in	1	key b'1'
+79754	out	91	
+79774	in	1	key b'2'
+79787	out	140	
+79805	in	1	key b'3'
+79820	out	91	
+79835	in	1	key b'0'
+79854	out	142	
+79866	in	1	key b'y'
+79887	out	91	
+79896	in	1	key b'4'
+79920	out	144	
+80027	in	1	key b'\x10'
+80058	in	1	key b'f'
+80086	out	97	
+80088	in	1	key b'a'
+80119	in	1	key b'u'
+80121	out	115	
+80149	in	3	key b'\x1b[H'
+80154	out	60	
+80180	in	1	key b'1'
+80187	out	117	
+80210	in	1	key b'e'
+80221	out	60	
+80241	in	1	key b'\x06'
+80271	in	1	key b't'
+80287	out	119	
+80302	in	1	key b'e'
+80321	out	60	
+80433	in	1	key b'\r'
+80454	out	520	
+80463	in	1	key b'0'
+80494	in	1	key b' '
+80524	in	1	key b'\x14'
+80555	in	1	key b'v'
+80585	in	1	key b'/'
+80587	out	306	
+80616	in	1	key b'v'
+80621	out	231	
+80646	in	1	key b'c'
+80654	out	60	
+80677	in	1	key b'='
+80687	out	123	
+80707	in	1	key b'\x10'
+80838	in	1	key b'o'
+80854	out	60	
+80869	in	1	key b'u'
+80887	out	125	
+80899	in	3	key b'\x1b[D'
+80930	in	4	key b'\x1b[6~'
+80960	in	1	key b'\x07'
+80991	in	1	key b'g'
+81020	out	60	
+81022	in	1	key b'\x12'
+81052	in	1	key b'd'
+81083	in	1	key b' '
+81086	out	130	
+81113	in	1	key b'<'
+81121	out	129	
+81244	in	1	key b'f'
+81254	out	60	
+81275	in	1	key b'\x06'
+81305	in	1	key b't'
+81320	out	131	
+81336	in	1	key b'm'
+81353	out	60	
+81366	in	1	key b'0'
+81386	out	133	
+81397	in	4	key b'\x1b[6~'
+81427	in	1	key b's'
+81453	out	93	
+81458	in	1	key b'v'
+81487	out	135	
+81488	in	1	key b'<'
+81519	in	1	key b'\x12'
+81520	out	60	
+81650	in	1	key b'c'
+81654	out	137	
+81680	in	3	key b'\x1b[H'
+81711	in	1	key b'6'
+81721	out	60	
+81741	in	1	key b'b'
+81754	out	139	
+81772	in	1	key b'c'
+81787	out	60	
+81802	in	1	key b'v'
+81820	out	141	
+81833	in	1	key b'\x12'
+81863	in	1	key b'6'
+81887	out	60	
+81894	in	1	key b'x'
+81921	out	143	
+81924	in	1	key b't'
+81954	out	60	
+82055	in	3	key b'\x1b[C'
+82086	in	1	key b'p'
+82116	in	1	key b'4'
+82120	out	148	
+82147	in	1	key b'l'
+82153	out	147	
+82177	in	1	key b'/'
+82188	out	60	
+82208	in	4	key b'\x1b[5~'
+82239	in	1	key b'm'
+82254	out	149	
+82269	in	1	key b'm'
+82287	out	60	
+82300	in	3	key b'\x1b[C'
+82330	in	1	key b'?'
+82354	out	151	
+82461	in	1	key b'f'
+82487	out	93	
+82491	in	1	key b'n'
+82520	out	153	
+82522	in	1	key b'w'
+82553	in	3	key b'\x1b[B'
+82554	out	60	
+82583	in	1	key b'f'
+82587	out	375	
+82614	in	1	key b's'
+82620	out	60	
+82644	in	1	key b'!'
+82654	out	157	
+82675	in	3	key b'\x1b[C'
+82705	in	1	key b'a'
+82721	out	60	
+82736	in	1	key b'e'
+82754	out	159	
+82867	in	1	key b'y'
+82887	out	60	
+82897	in	1	key b'\t'
+82928	in	1	key b't'
+82953	out	161	
+82958	in	1	key b'\x07'
+82989	in	1	key b'w'
+83019	in	3	key b'\x1b[D'
+83020	out	60	
+83050	in	1	key b'c'
+83053	out	163	
+83080	in	1	key b'\t'
+83111	in	4	key b'\x1b[5~'
+83141	in	1	key b'b'
+83154	out	60	
+83272	in	1	key b'y'
+83287	out	165	
+83303	in	1	key b'b'
+83320	out	60	
+83333	in	1	key b'1'
+83353	out	167	
+83364	in	1	key b'd'
+83387	out	60	
+83394	in	1	key b'8'
+83420	out	169	
+83425	in	1	key b'\t'
+83453	out	33	
+83455	in	1	key b'0'
+83486	in	1	key b'r'
+83487	out	61	
+83516	in	1	key b'['
+83520	out	175	
+83547	in	1	key b'u'
+83554	out	174	
+83678	in	1	key b'i'
+83687	out	61	
+83708	in	4	key b'\x1b[5~'
+83739	in	1	key b'3'
+83754	out	176	
+83769	in	1	key b'\x06'
+83800	in	1	key b'u'
+83820	out	61	
+83830	in	1	key b'1'
+83854	out	178	
+83861	in	3	key b'\x1b[F'
+83891	in	1	key b'<'
+83920	out	61	
+83922	in	1	key b'w'
+83952	in	1	key b'w'
+83954	out	180	
+83987	out	61	
+84083	in	1	key b'y'
+84087	out	182	
+84114	in	1	key b'8'
+84121	out	61	
+84144	in	1	key b'/'
+84154	out	184	
+84175	in	1	key b'\r'
+84188	out	473	
+84205	in	1	key b'7'
+84236	in	1	key b']'
+84266	in	1	key b'v'
+84288	out	317	
+84297	in	1	key b'8'
+84327	in	1	key b'\x1b'
+84388	out	4095	
+84389	out	1061	
+84528	in	1	key b'k'
+84555	out	33	
+84659	in	1	key b'\x10'
+84690	in	1	key b'm'
+84720	in	1	key b'/'
+84751	in	1	key b'k'
+84755	out	610	
+84781	in	1	key b'\r'
+84787	out	490	
+84812	in	1	key b']'
+84842	in	1	key b'?'
+84855	out	4095	
+84855	out	454	
+84873	in	1	key b'4'
+84903	in	1	key b'm'
+84934	in	4	key b'\x1b[5~'
+85065	in	3	key b'\x1b[B'
+85087	out	132	
+85095	in	1	key b'j'
+85121	out	152	
+85126	in	1	key b'n'
+85156	in	1	key b'<'
+85187	in	1	key b'\x1b'
+85255	out	1249	
+85387	in	1	key b'5'
+85418	in	1	key b'o'
+85420	out	33	
+85448	in	4	key b'\x1b[6~'
+85479	in	1	key b'd'
+85510	in	1	key b'8'
+85641	in	1	key b'\x07'
+85671	in	1	key b'y'
+85702	in	1	key b'f'
+85732	in	1	key b'r'
+85754	out	109	
+85763	in	3	key b'\x1b[A'
+85794	in	1	key b'o'
+85824	in	1	key b'?'
+85855	in	1	key b'7'
+85855	out	4095	
+85856	out	451	
+85885	in	1	key b'\x07'
+85916	in	1	key b'c'
+86047	in	1	key b'i'
+86077	in	1	key b'1'
+86109	in	1	key b'a'
+86140	in	1	key b't'
+86170	in	1	key b'!'
+86201	in	1	key b'\x06'
+86221	out	171	
+86231	in	1	key b'b'
+86255	out	1852	
+86262	in	1	key b'7'
+86287	out	170	
+86292	in	1	key b'\x10'
+86323	in	1	key b'\t'
+86454	in	1	key b's'
+86484	in	1	key b'9'
+86487	out	60	
+86515	in	3	key b'\x1b[B'
+86545	in	1	key b'r'
+86554	out	58	
+86576	in	1	key b'<'
+86587	out	58	
+86606	in	3	key b'\x1b[A'
+86637	in	1	key b'['
+86653	out	58	
+86667	in	1	key b'e'
+86687	out	58	
+86698	in	1	key b'5'
+86720	out	58	
+86728	in	1	key b't'
+86753	out	58	
+86859	in	3	key b'\x1b[D'
+86890	in	1	key b'3'
+86920	out	58	
+86920	in	1	key b'd'
+86951	in	1	key b'\x10'
+86953	out	58	
+86981	in	1	key b'6'
+86987	out	58	
+87012	in	1	key b'?'
+87021	out	58	
+87042	in	1	key b'5'
+87054	out	58	
+87073	in	1	key b']'
+87087	out	58	
+87103	in	3	key b'\x1b[B'
+87134	in	1	key b'k'
+87154	out	58	
+87265	in	1	key b'1'
+87287	out	58	
+87295	in	1	key b't'
+87320	out	58	
+87326	in	1	key b'a'
+87353	out	58	
+87356	in	1	key b'e'
+87387	in	3	key b'\x1b[F'
+87387	out	58	
+87417	in	1	key b'4'
+87420	out	58	
+87448	in	1	key b'y'
+87454	out	58	
+87478	in	1	key b'z'
+87487	out	58	
+87509	in	1	key b'\t'
+87539	in	3	key b'\x1b[A'
+87670	in	1	key b'8'
+87687	out	58	
+87701	in	1	key b'6'
+87720	out	58	
+87731	in	1	key b'/'
+87754	out	58	
+87762	in	1	key b'x'
+87787	out	58	
+87792	in	1	key b'7'
+87820	out	58	
+87823	in	1	key b'x'
+87853	in	1	key b'\r'
+87854	out	58	
+87884	in	1	key b'v'
+87887	out	122	
+87914	in	1	key b'y'
+87945	in	3	key b'\x1b[D'
+88076	in	1	key b'w'
+88106	in	1	key b'i'
+88137	in	4	key b'\x1b[6~'
+88167	in	4	key b'\x1b[6~'
+88198	in	1	key b'6'
+88229	in	3	key b'\x1b[H'
+88259	in	3	key b'\x1b[F'
+88290	in	1	key b'b'
+88320	in	1	key b'>'
+88351	in	1	key b'\t'
+88482	in	1	key b'z'
+88512	in	1	key b'['
+88543	in	1	key b'/'
+88553	out	84	
+88573	in	1	key b'7'
+88587	out	58	
+88604	in	1	key b'y'
+88620	out	58	
+88634	in	4	key b'\x1b[6~'
+88665	in	1	key b'='
+88687	out	58	
+88695	in	1	key b'5'
+88720	out	58	
+88726	in	1	key b'4'
+88753	out	58	
+88756	in	1	key b'7'
+88787	out	58	
+88887	in	1	key b's'
+88918	in	1	key b'r'
+88920	out	60	
+88948	in	1	key b'\x14'
+88979	in	3	key b'\x1b[A'
+89010	in	1	key b'9'
+89021	out	58	
+89040	in	1	key b'6'
+89054	out	58	
+89071	in	1	key b'\x12'
+89101	in	1	key b'g'
+89120	out	58	
+89132	in	1	key b'4'
+89154	out	58	
+89162	in	3	key b'\x1b[A'
+89293	in	313	paste 301 bytes
+89320	out	261	
+90294	in	1	key b'\x1b'
+90355	out	4095	
+90355	out	297	
+90495	in	1	key b'\x1b'
+90554	out	1249	
+90695	in	1	key b'\x1b'
+90755	out	4095	
+90755	out	1057	
+90895	in	1	key b'\x1b'
+90955	out	3815	
+91596	in	1	key b'q'
+91600	out	62	

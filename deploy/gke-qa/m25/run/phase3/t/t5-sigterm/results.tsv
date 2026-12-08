@@ -1,0 +1,9 @@
+n	step	ok	latency_ms	detail
+1	wait synced 60	ok	1638	
+2	sleep 1	ok		
+3	key /	ok		
+4	type order-orch	ok		
+5	key enter	ok		
+6	key enter	ok		
+7	sleep 4	ok		
+8	quit 1	FAIL		still running after 1 s

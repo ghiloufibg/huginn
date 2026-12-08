@@ -1,0 +1,81 @@
+[?2026$p[?2027$p[>4m[?1049h[?25l[?5W[?2004h[?1002h[?1006h]2;huginn · rec[>4;2m[>1u[?u[H[2J[38;5;25;48;5;254;1m huginn [39;48;5;25;22m [38;5;231;1mREC[39;22m [38;5;235;48;5;254m [38;5;241mgke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2[38;5;235m   [1mservices[22m[14X[1;95Hkubernetes · ⠋ connecting[K[m[15;51H[38;5;25;1m⠋[38;5;241;22m connecting to rec[m[29d[48;5;238m [38;5;231;1mSERVICES[39;22m [38;5;235;48;5;254m  loading[K[m
+ [38;5;25;1menter[m [38;5;241mlogs[m  [38;5;25;1mu[m [38;5;241musage[m  [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ms[m [38;5;241msort[m  [38;5;25;1mp[m [38;5;241mpreview[m  [38;5;25;1mr[m [38;5;241mresync[m  [38;5;25;1mctrl+e[m [38;5;241menv[m  [38;5;25;1mf2[m [38;5;241mkeys[m  [38;5;25;1mq[m [38;5;241mquit[m  [38;5;25;1m?[m [38;5;241mhelp[m[1;108H[38;5;235;48;5;254m⠙ [m[15;51H[38;5;25;1m⠙[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠹ [m[15;51H[38;5;25;1m⠹[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠸ [m[15;51H[38;5;25;1m⠸[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠼ [m[15;51H[38;5;25;1m⠼[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠴ [m[15;51H[38;5;25;1m⠴[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠦ [m[15;51H[38;5;25;1m⠦[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠧ [m[15;51H[38;5;25;1m⠧[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠇ [m[15;51H[38;5;25;1m⠇[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠏ [m[15;51H[38;5;25;1m⠏[38;5;241;22m [m[1;108H[38;5;235;48;5;254m⠋ [m[15;51H[38;5;25;1m⠋[38;5;241;22m [m[1;66H[38;5;241;48;5;254m…[38;5;235m   [1mservices[22m   kubernetes · watching · synced 15:53:29[m
+ [38;5;241;1mREPO[16X[2;22H[m  [38;5;241;1mWL[m  [38;5;241;1m PODS[m  [38;5;25;1mSTATUS▾           [m  [38;5;241;1mRST[m  [38;5;241;1mLAST[m  [38;5;241;1mVERSION      [m  [38;5;241;1m AGE[m  [38;5;241;1mWHY[K[m
+ [38;5;94;1mDEGRADED/PENDING 3[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────[m
+[38;5;16;48;5;153m crash-loop[13X[4;25H1    0/1  ▲ Degraded            0     -[19X[4;83H6h  0 of 1 replicas available[K[m
+ [1mloadgen[13X[5;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;94;1m▲ Degraded        [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[5;81H[38;5;241m  7h[m  0 of 1 replicas available
+ [1moom[17X[6;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;94;1m▲ Degraded        [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[6;81H[38;5;241m  6h[m  0 of 1 replicas available
+ [38;5;22;1mHEALTHY 7[m [38;5;250m─────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ edge-lines            [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[8;81H[38;5;241m  6h[C[m [38;5;241m[K[m
+ ledger-stub           [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[9;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ order-orchestrator[38;5;25m K[m  [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[10;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ payloads[14X[11;24H[38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[11;81H[38;5;241m  2h[C[m [38;5;241m[K[m
+ payment-service       [38;5;241m 1[m    1/1  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[12;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ report-cron           [38;5;241m 1[m    0/0  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[13;81H[38;5;241m  6h[C[m [38;5;241m[K[m
+ volume[16X[14;24H[38;5;241m 2[m  30/30  [38;5;22m✓ Healthy         [m  [38;5;241m  0[m  [38;5;241m   -[m[17X[14;81H[38;5;241m  7h[C[m [38;5;241m[K[m
+ [1mcrash-loop[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ [38;5;241;1mWORKLOADS  [mDeployment [1mcrash-loop[m  0/1 ready  1/1 updated
+ [38;5;241;1mDEPLOYED   [mcrash-loop  Dec 7 08:55  6h ago
+ [38;5;241;1mPODS       [22mno pod[m[29;13H[38;5;94;48;5;254;1m3 degraded/pending[38;5;235;22m · [38;5;22m7 healthy[38;5;235m · 10 repos  ·  sort status[m[6;28r[6;1HM[1;30r[3;2H[38;5;160;1mFAILING 2[m [38;5;250m─────────[m
+ [1mloadgen[13X[4;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;160;1;7m✗ CrashLoopBackOff[m  [38;5;160;1m  6[m    2m  1.36           [38;5;241m  7h[m  loadgen: exit 0 (Completed) 2m ag…
+ [1moom[17X[5;22H[m  [38;5;241m 1[m  [38;5;160;1m  0/1[m  [38;5;160;1;7m✗ OOMKilled       [m  [38;5;160;1m 79[m    3m  1.36           [38;5;241m  6h[m  oom: OOMKilled exit 137, 3m ago ·…
+ [38;5;94;1mDEGRADED/PENDING 1[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────[m
+[38;5;16;48;5;153m crash-loop[13X[7;25H1    0/1  ▲ Degraded           83    5m  1.36[13X[7;83H6h  1 of 1 pods not ready · last exit…[m[9;66H1.36 
+[5Dm25 
+[4Dm25 
+[4D1.36 
+[5Dm25 
+[4D1.36 
+[5D1.36 [17;60H1.36[19;13Hs7qmz  [38;5;94;1mDegraded[m  0/1 ready  83 restarts  last: Error exit 1, 5m ago  [38;5;241mgk3-huginn-qa-nap-yivzme5s-30d2ebdb-zlz[m
+ [38;5;241;1mWARNINGS   [38;5;25m⠙[38;5;241;22m reading events of s7qmz[m[29;13H[38;5;160;48;5;254;1m2 failing[38;5;235;22m · [38;5;94;1m1 degraded/pending[38;5;235;22m · [38;5;22m7 healthy[38;5;235m · 10 repos  ·  sort status[m[20;13H[38;5;25;1m⠹[38;5;241;22m [m  1m  [38;5;94;1mBackOff[m  Back-off restarting failed container crash-loop in pod crash-loop-58b96bb674-s7qmz_qa-rec(2da[20;15H2[8B[48;5;238m [38;5;231;1m/[39;22m [38;5;235;48;5;254;1m _[22m[K[m
+
+[8G[38;5;241mkeep[m  [38;5;25;1mesc[m [38;5;241mclear[m  [38;5;25;1mctrl+u[m [38;5;241merase[m[K[4;27r[27;1H[7S[1;30r[3;2H[38;5;22;1mHEALTHY 1[m
+[38;5;16;48;5;153m order-orchestrator K   1    1/1  ✓ Healthy[13X[4;57H0     -  m25[14X[4;83H7h[K[m
+ [1morder-orchestrator[m [38;5;250m────────────────────────────────────────────────────────────────────────────────────────────────────[m
+ [38;5;241;1mWORKLOADS  [mDeployment [1morder-orchestrator[m  1/1 ready  1/1 updated  m25[K
+ [38;5;241;1mDEPLOYED   [morder-orchestrator  Dec 7 10:32  5h ago[K
+ [38;5;241;1mPODS       [m7np7c  [38;5;22mHealthy[m  1/1 ready  0 restarts  [38;5;241mgk3-huginn-qa-nap-yivzme5s-30d2ebdb-zlz5  4h[m[K
+ [38;5;241;1mWARNINGS   [38;5;25m⠸[38;5;241;22m reading events of 7np7c[m[K
+[K
+[K
+[K
+[K[28;5H[38;5;235;48;5;254;1morder-orch[m
+[38;5;22;48;5;254m1 healthy[38;5;235m · 1 repo  ·  sort status  ·  filter order-orch[K[m
+[8G[38;5;241mlogs[m  [38;5;25;1mM[m [38;5;241mkafka[m  [38;5;25;1mu[m [38;5;241musage[m  [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ms[m [38;5;241msort[m  [38;5;25;1mp[m [38;5;241mpreview[m  [38;5;25;1mr[m [38;5;241mresync[m  [38;5;25;1mctrl+e[m [38;5;241menv[m  [38;5;25;1mf2[m [38;5;241mkeys[m  [38;5;25;1mq[m [38;5;241mquit[m  [38;5;25;1m?[m [38;5;241mhelp[m[1;38H[38;5;241;48;5;254m…[38;5;235m   [38;5;241mservices › order-orchestrator › [38;5;235;1mlog[m
+[38;5;241m pods [39;48;5;238m [38;5;231;1mall 0[39;22m [m[K
+[K
+[K
+[K
+[K
+[K
+[K
+[K[15;43H[38;5;25;1m⠸[38;5;241;22m loading 15m of order-orchestrator[m[28d[K
+[48;5;22m [38;5;231;1mLIVE[39;22m [38;5;235;48;5;254m  15m  ·  all pods  ·  levels all  ·  cols pod time level class msg  ·  oldest first  ·  0/0 lines  ·  buffer 0%…[m
+ [38;5;25;1m/[m [38;5;241mfilter[m  [38;5;25;1ml[m [38;5;241mlevels[m  [38;5;25;1mx[m [38;5;241mmode[m  [38;5;25;1mn/N[m [38;5;241mmatch[m  [38;5;25;1mf[m [38;5;241mfollow[m  [38;5;25;1mspace[m [38;5;241mpause[m  [38;5;25;1mt[m [38;5;241mwindow[m  [38;5;25;1mtab[m [38;5;241mpods[m  [38;5;25;1mc[m [38;5;241mcols[m  [38;5;25;1mC[m [38;5;241mcolumns[m  [38;5;25;1mz[m [38;5;241mfocus[m  [38;5;25;1m?[m [38;5;241mhelp[m[15;43H[38;5;25;1m⠼[38;5;241;22m [m[38;5;25;1m⠴[38;5;241;22m [m[38;5;25;1m⠦[38;5;241;22m [m[38;5;25;1m⠧[38;5;241;22m [m[38;5;25;1m⠇[38;5;241;22m [m[38;5;25;1m⠏[38;5;241;22m [m[38;5;25;1m⠋[38;5;241;22m [m[38;5;25;1m⠙[38;5;241;22m [m[38;5;25;1m⠹[38;5;241;22m [m[38;5;25;1m⠸[38;5;241;22m [m[38;5;25;1m⠼[38;5;241;22m [m[38;5;25;1m⠴[38;5;241;22m [m[2;12H[38;5;231;48;5;238;1m1[39;22m [38;5;250;49m  │  [38;5;25;1m7np7c[m [38;5;22m✓ Healthy[38;5;241m m25[m[15;43H[38;5;25;1m⠦[38;5;241;22m [m[3;2H[38;5;25;1m7np7c[m [38;5;241m15:50:50.771 DEBUG org.zalando.logbook.Logbook    : 200 OK POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:50:51.847 DEBUG org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders[m
+ [38;5;25;1m7np7c[m [38;5;241m15:50:51.848 DEBUG org.hibernate.SQL[14X[5;58H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K orders[K[m
+[8G[38;5;241m[1K (amount, customer, …[m
+ [38;5;25;1m7np7c[m [38;5;241m15:50:51.848 DEBUG org.hibernate.SQL[14X[10;58H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty…[m
+ [38;5;25;1m7np7c[m [38;5;241m15:50:51.848 DEBUG org.hibernate.SQL[14X[15;58H:[K[m
+[38;5;241m    insert[K[m
+[38;5;241m    into[K[m
+[38;5;241m[1K order_lines[K[m
+[8G[38;5;241m[1K (order_id, qty…[m
+ [38;5;25;1m7np7c[m [38;5;241m15:50:51.849 DEBUG org.hibernate.SQL[14X[20;58H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K distinct oe1_0.id,[K[m
+[8G[38;5;241m[1K oe1_0.amount,[K[m
+[38;5;241m   …[m
+ [38;5;25;1m7np7c[m [38;5;241m15:50:51.849 DEBUG org.hibernate.SQL[14X[25;58H:[K[m
+[38;5;241m    select[K[m
+[38;5;241m[1K oe1_0.id,[K[m
+[8G[38;5;241m[1K oe1_0.amount,[K[m
+[38;5;241;48;5;22m [38;5;231;1mLIVE[39;22m [38;5;235;48;5;254m  15m  ·  all pods  ·  levels all  ·  cols pod time level class msg  ·  oldest first  ·  337/337 lines  ·  buffe[m[>4m[<1u
+[?1049l[?25h[?2004l[?1002l[?1003l[?1006l]2;

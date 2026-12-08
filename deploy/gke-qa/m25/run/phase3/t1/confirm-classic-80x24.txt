@@ -1,0 +1,24 @@
+ huginn  REC  services › correlation › aaaaaaaa-111…        watching · 00:14:04
+ path no line yet
+
+
+
+
+
+
+
+
+                            ⠧ reading what to search
+
+                          t longer window  ·  esc back
+
+
+
+
+
+
+
+
+
+ CORRELATION   id aaaaaaaa-111…  ·  1h  ·  cols pod time level msg  ·  oldest …
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

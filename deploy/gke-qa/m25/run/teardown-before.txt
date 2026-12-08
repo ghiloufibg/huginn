@@ -1,0 +1,19 @@
+snapshot 2026-12-07T23:51:11Z
+pods by namespace:
+     60 kube-system
+     27 qa-rec
+     17 qa-rec2
+     13 qa-usage
+      5 gke-gmp-system
+      4 qa-prd
+      2 qa-restricted
+      2 qa-kafka
+      1 gke-managed-cim
+nodes: 4
+gk3-huginn-qa-nap-yivzme5s-30d2ebdb-dt4s   8     32869388Ki   2026-12-07T23:35:28Z
+gk3-huginn-qa-nap-yivzme5s-30d2ebdb-zlz5   8     32869380Ki   2026-12-07T07:28:51Z
+gk3-huginn-qa-nap-yivzme5s-4086bc5a-qrg5   8     32869388Ki   2026-12-07T07:40:07Z
+gk3-huginn-qa-nap-yivzme5s-6ff918c6-trcd   8     32099Mi      2026-12-07T17:17:43Z
+pvc:
+qa-kafka   kafka-qa-data   Bound   pvc-e14a34fa-34b9-4ed6-bb38-40fbd72e140e   5Gi   RWO   standard-rwo   <unset>   14h
+total pod requests (cpu m, mem Mi):

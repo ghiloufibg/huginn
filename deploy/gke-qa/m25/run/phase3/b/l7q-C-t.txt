@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › payloads › logs                                                              kubernetes · watching · synced 
+ pods  all 1   │  8qtkp ✓ Healthy 1.36
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P1 order created {"id":42,"items":[{"sku":"A1","qty":2},{"sku":"B2","qty":1}],"total":12.50,"big":12345678901234567890}
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P2 batch [{"a":1,"b":[{"c":2}]},{"a":3,"b":[]}]
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P3 got "{\"id\":42,\"tags\":[{\"k\":\"a\"}]}" from the queue
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P4 select o.id, o.total from orders o join customers c on c.id = o.customer_id where o.total > ? and c.active = true order by o.id …
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P5 /* select for PaymentEntity */ select p.id from payments p -- trailing note
+ where p.amount > ?
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P6 cannot select node from pool, please retry
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P7 select the best option from the menu and update the settings
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P8 a {"x":1,"y":[{"z":1}]} b {"u":2,"v":[{"w":2}]} c select a from t where b = 1; d select c from d where e = 2;
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P9 wide document {"key00":{"v":0,"w":[0]},"key01":{"v":1,"w":[1]},"key02":{"v":2,"w":[2]},"key03":{"v":3,"w":[3]},"key04":{"v":4,"w…
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P10 big body {"blob":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P11 unicode {"名前":"山田太郎","ar":"مرحبا بالعالم","e":"é","emoji":"😀","list":[{"k":"全角ＡＢＣ"}]}
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P12 ansi {"a":"\u001b[31mred\u001b[0m","b":[{"c":1}]}
+ 8qtkp Z PAYLOAD-P13 raw bytes  in a plain line {"a":1,"b":[{"c":2}]} end
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P1 order created {"id":42,"items":[{"sku":"A1","qty":2},{"sku":"B2","qty":1}],"total":12.50,"big":12345678901234567890}
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P2 batch [{"a":1,"b":[{"c":2}]},{"a":3,"b":[]}]
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P3 got "{\"id\":42,\"tags\":[{\"k\":\"a\"}]}" from the queue
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P4 select o.id, o.total from orders o join customers c on c.id = o.customer_id where o.total > ? and c.active = true order by o.id …
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P5 /* select for PaymentEntity */ select p.id from payments p -- trailing note
+ where p.amount > ?
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P6 cannot select node from pool, please retry
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P7 select the best option from the menu and update the settings
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P8 a {"x":1,"y":[{"z":1}]} b {"u":2,"v":[{"w":2}]} c select a from t where b = 1; d select c from d where e = 2;
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P9 wide document {"key00":{"v":0,"w":[0]},"key01":{"v":1,"w":[1]},"key02":{"v":2,"w":[2]},"key03":{"v":3,"w":[3]},"key04":{"v":4,"w…
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P10 big body {"blob":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P11 unicode {"名前":"山田太郎","ar":"مرحبا بالعالم","e":"é","emoji":"😀","list":[{"k":"全角ＡＢＣ"}]}
+ 8qtkp Z  INFO qa.payloads                    : PAYLOAD-P12 ansi {"a":"\u001b[31mred\u001b[0m","b":[{"c":1}]}
+ 8qtkp Z PAYLOAD-P13 raw bytes  in a plain line {"a":1,"b":[{"c":2}]} end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ time UTC   LIVE   15m  ·  all pods  ·  levels all  ·  oldest first  ·  26/26 lines  ·  buffer 0%  ·  dropped 0
+ O json  / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

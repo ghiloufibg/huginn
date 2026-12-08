@@ -1,0 +1,30 @@
+ huginn  REC  services › order-orchestrator › logs › request aa224249b4c4…      kubernetes · watching · synced 00:19:00
+ REQUEST / CALL                                                         STATUS      TOOK  0                       110 ms
+ in POST http://order-orchestrator:8080/orders                             200    110 ms  █████████████████████████████
+    → request  00:04:15.353  pod pbrm5  ·  http in
+        no body logged
+    ← reply  00:04:15.463  pod pbrm5  ·  200  ·  110 ms logged
+        {
+          "order": 7728,
+          "status": "CONFIRMED",
+          "payment": 200
+        }
+  └─ out POST http://payment-service.qa-rec2.svc.cluster.local:8080…       200     88 ms       ████████████████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace aa224249b4c4ee3499893324fe586eb2  ·  1 request received  ·  1 call
+ j/k move  enter bodies / zoom  esc back  ? help

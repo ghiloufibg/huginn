@@ -35,6 +35,8 @@ spec:
           env:
             - name: NS
               valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - {name: LINES, value: "40000"}     # 40000 x ~120 B = 4.8 MB: under what the kubelet keeps (~7.5 MB)
+            - {name: TRICKLE, value: "300"}     # a slow trickle: a fast one rotates the planted burst away
           volumeMounts: [{name: emit, mountPath: /emit}]
           resources:
             requests: {cpu: 50m, memory: 64Mi}

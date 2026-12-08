@@ -1,0 +1,70 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs                                                    kubernetes · watching · synced 12:29:35
+ pods  all 1   │  7np7c ✓ Healthy m25
+ 7np7c 12:28:47.505 DEBUG [nio-8080-exec-8] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders
+ 7np7c 12:28:47.508 DEBUG [nio-8080-exec-8] org.hibernate.SQL              :
+    insert
+    into
+        orders
+        (amount, customer, status, id)
+    values
+        (?, ?, ?, ?)
+ 7np7c 12:28:47.509 DEBUG [nio-8080-exec-8] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+ 7np7c 12:28:47.510 DEBUG [nio-8080-exec-8] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+ 7np7c 12:28:47.513 DEBUG [nio-8080-exec-8] org.hibernate.SQL              :
+    select
+        distinct oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        l1_0.order_id,
+        l1_0.id,
+    …
+ 7np7c 12:28:47.515 DEBUG [nio-8080-exec-8] org.hibernate.SQL              :
+    select
+        oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        oe1_0.status
+    from
+        orders oe1_0
+ …
+ 7np7c 12:28:47.519 DEBUG [nio-8080-exec-8] org.hibernate.SQL              :
+    with recent as (select
+        id, amount
+    from
+        orders
+    order by
+        id desc
+    limit
+        5) select
+…
+   ↳ sql · 7 lines
+     with recent as (
+         select id, amount
+         from orders
+         order by id desc
+         limit 5)
+     select coalesce(sum(amount), 0)
+     from recent
+ 7np7c 12:28:47.521  INFO [nio-8080-exec-8] c.h.o.OrderController          : order 39 stored: 20 orders above the average, 136.26 in the last five
+ 7np7c 12:28:47.523 DEBUG [nio-8080-exec-8] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+ 7np7c 12:28:47.584 DEBUG [nio-8080-exec-8] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+ 7np7c 12:28:47.587 DEBUG [nio-8080-exec-8] org.hibernate.SQL              :
+    update
+        orders oe1_0
+    set
+        status=?
+    where
+ LIVE +5 below   15m  ·  all pods  ·  levels all  ·  filter ba605f1765c9c4c6e313d49061efb1cd  ·  oldest first  ·  12/192 lines  ·  buffer 0%  ·  dropped 0
+ O sql  / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

@@ -1,0 +1,48 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: u14-h79, namespace: qa-usage, labels: {app.kubernetes.io/part-of: u14-h79, m25/fixture: small}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: u14-h79}}
+  template:
+    metadata: {labels: {app: u14-h79, app.kubernetes.io/part-of: u14-h79, m25/fixture: small}}
+    spec:
+      containers:
+        - {name: h, image: polinux/stress:1.0.4, command: [stress], args: ["--vm","1","--vm-bytes","98M","--vm-hang","0"], resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 100m, memory: 128Mi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: u14-h80, namespace: qa-usage, labels: {app.kubernetes.io/part-of: u14-h80, m25/fixture: small}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: u14-h80}}
+  template:
+    metadata: {labels: {app: u14-h80, app.kubernetes.io/part-of: u14-h80, m25/fixture: small}}
+    spec:
+      containers:
+        - {name: h, image: polinux/stress:1.0.4, command: [stress], args: ["--vm","1","--vm-bytes","103M","--vm-hang","0"], resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 100m, memory: 128Mi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: u14-h94, namespace: qa-usage, labels: {app.kubernetes.io/part-of: u14-h94, m25/fixture: small}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: u14-h94}}
+  template:
+    metadata: {labels: {app: u14-h94, app.kubernetes.io/part-of: u14-h94, m25/fixture: small}}
+    spec:
+      containers:
+        - {name: h, image: polinux/stress:1.0.4, command: [stress], args: ["--vm","1","--vm-bytes","118M","--vm-hang","0"], resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 100m, memory: 128Mi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: u14-h95, namespace: qa-usage, labels: {app.kubernetes.io/part-of: u14-h95, m25/fixture: small}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: u14-h95}}
+  template:
+    metadata: {labels: {app: u14-h95, app.kubernetes.io/part-of: u14-h95, m25/fixture: small}}
+    spec:
+      containers:
+        - {name: h, image: polinux/stress:1.0.4, command: [stress], args: ["--vm","1","--vm-bytes","122M","--vm-hang","0"], resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: 100m, memory: 128Mi}}}

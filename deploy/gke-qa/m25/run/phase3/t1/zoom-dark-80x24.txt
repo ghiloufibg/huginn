@@ -1,0 +1,24 @@
+ huginn  REC  services › order-orchestrator › logs          watching · 00:06:08
+ pods  all 1   │  pbrm5 ✓ Healthy m25
+
+
+
+
+
+
+
+
+
+                      ⠏ loading 15m of order-orchestrator
+
+
+
+
+
+
+
+
+
+
+ LIVE   15m  ·  all pods  ·  levels all  ·  cols pod time level msg  ·  oldest…
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  ? help

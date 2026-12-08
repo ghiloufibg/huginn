@@ -32,6 +32,9 @@ Status: **design only, not executed.** Written on 2026-12-06. No cluster has bee
 | In-repo nets of D-091: every key on every screen, random walks, fuzzing, `perf_test.go` budgets | **The same nets on real lines**: a corpus captured from the cluster replayed through them (§1.3, owner decision D-8) |
 | M22 lessons, each a preflight check now (§2): `gcc`, `jq`, `kcat` missing; metrics-server not serving for about 5 minutes; `CPUS_ALL_REGIONS` 16; `-coverpkg` needing the module path | |
 
+
+> **Corrections from the M25 session** (details in `deploy/gke-qa/M25-QA-REPORT.md`): the exit codes are 0 success, **1** a runtime error or a bad argument (an unknown environment, a bad flag value: C-1, C-2), **2** a config problem or no terminal (C-4, C-5), **3** a `huginn trace` that read only part of its containers. Find service (`ctrl+p`), error groups (`E`), diagnostics (`d`) and bug report (`B`) were bound to no feature and were removed (D-093), so S-7, L-11 and the `E` part of L-5 do not exist. A renewed credential (C-9) is only picked up from an exec plugin: a kubeconfig file swapped under a running session is not re-read.
+
 ## 1. Coverage model: what "100 % of the TUI" means and how it is proved
 
 ### 1.1 Inventory (the denominator), generated, never typed
@@ -156,7 +159,7 @@ loadgen ──HTTP──▶ order-orchestrator (qa-rec) ──HTTP──▶ paym
   3. Payment retries the ledger with the same correlation key, so the trace is received twice by `ledger-stub`.
   4. A call made with no correlation header: a line that must stay unpaired.
   5. A body with invalid UTF-8 and an ANSI sequence.
-  6. A 300 KB body: payload bounds of D-089.
+  6. A 300 KB body: payload bounds of D-089 (a search over the first 256 KB: a body over that is **not** offered as a payload, so this case checks that `O` says none and the tree still shows the call).
   7. An exception with a stack trace inside a request.
 - **Loadgen:** a `busybox`-class pod with `wget`, at a rate the case sets (default 2 requests/s), plus a burst mode for N-14.
 - **The fallback (D-3)** if the JVM images cost too much or take too long: a small Go emitter in a `distroless` image. It writes **the same lines**, recorded from the real services in phase 0 with fresh ids and timestamps, at a chosen rate. The request tree, payload and correlation cases still run against it. The rows that test "a real library's output" are then marked *emulated*, never passed as real.
@@ -169,7 +172,7 @@ loadgen ──HTTP──▶ order-orchestrator (qa-rec) ──HTTP──▶ paym
   - The usage fixtures.
   - `qa-scale`, sized against the quota (D-2).
 - **Correlation volume (new, a shell emitter):**
-  - 30 pods across `qa-rec` and `qa-rec2`, each writing 200 000 JSON lines at start, then a slow trickle.
+  - 30 pods across `qa-rec` and `qa-rec2`, each writing **40 000** JSON lines of about 120 bytes at start (about 4.8 MB), then a line every 5 minutes. **200 000 lines cannot be read back:** `kubectl logs` serves only the newest log file of a container (about 7 MB on this node, measured: a 24 MB log kept its last 7.5 MB, a 33 MB burst kept 7 lines), and a faster trickle rotates the planted lines away within hours. Keep each log under 7 MB and check the oracle first.
   - A known set of ids is planted at known lines, in some pods, so a search has an exact oracle: the planted lines, counted.
   - Used for the adaptive workers (N-20), `max_lines_per_container` cuts and the confirmation threshold (more than 20 containers).
 - **`hide_workloads`:** an ops `CronJob` and a `Job` in `qa-rec` matching a `hide_workloads` rule, to be absent from every screen and from the correlation plan.
@@ -215,6 +218,7 @@ The cases of [M22 §4](M22-gke-full-qa.md) are re-run **unchanged in intent**, w
 | X-13 | P0 | The view: `o` cycles oldest, newest, grouped by service; path strip in first-line order; filters, `/`, zoom, select, `y` with origin, `Y` raw, `ctrl+s` | as D-082; `esc` clears filters first, then leaves and **cancels the search** (proxy: open streams drop to 0 within 2 s) |
 | X-14 | P0 | Progress (D-084): `scanning 0/n` at once, `lines read` live, the spinner stops when the channel closes | never looks busy while the confirmation waits; ends on its own |
 | X-15 | P1 | Ids of fewer than 8 characters, mixed case (D-081's left-out case, recorded not failed), a UUID typed in another case than logged | refused below 8; the known pre-filter limit observed and reported as such |
+| X-17 | P0 | Containers that cannot be read (a forbidden namespace, a credential that turns bad mid-search) | the others are read and printed, each failure is a notice naming `namespace/pod/container`, the view and the last notice say `partial result: N of M containers not read`, and `huginn trace` exits **3** (also when nothing was found) |
 | X-16 | P1 | `v` and `ctrl+g` inside the aggregated view; `h` inside it | do nothing (D-081, D-090) |
 
 ### 4.3 H — Request tree (`h`; D-090)
@@ -239,7 +243,7 @@ The cases of [M22 §4](M22-gke-full-qa.md) are re-run **unchanged in intent**, w
 | ID | P | Case | Expected |
 |---|---|---|---|
 | J-1 | P0 | Key bar shows `O json` / `O sql` only on lines that have one; `O` elsewhere says none | on real chain lines |
-| J-2 | P0 | `O` on a Logbook body, on Hibernate SQL with `format_sql`, with `use_sql_comments`, on JSON escaped in a string | laid out as D-089; **only whitespace changed**: the shown text with whitespace removed equals the logged message's payload with whitespace removed (script over `capture-pane` and `kubectl logs`), the one-level unescape excepted |
+| J-2 | P0 | `O` on a Logbook body (**the body is a field of the line, `http.body`; D-089 read the message only, so this case failed until `O` also read the body the exchange rules map: D-093**), on Hibernate SQL with `format_sql`, with `use_sql_comments`, on JSON escaped in a string | laid out as D-089; **only whitespace changed**: the shown text with whitespace removed equals the logged message's payload with whitespace removed (script over `capture-pane` and `kubectl logs`), the one-level unescape excepted |
 | J-3 | P0 | Zoom: `JSON` / `SQL` sections always shown | same check as J-2 |
 | J-4 | P0 | Invalid UTF-8 and ANSI inside a body | bytes kept as the line shows them, no escape reaches the terminal (PTY capture scanned, L-13) |
 | J-5 | P1 | 300 KB body; 4 payloads in one message; more than 40 rows | bounded as documented; `R` closes all; frame cost N-23 |
@@ -317,7 +321,7 @@ The cases of [M22 §7](M22-gke-full-qa.md) are re-run, with **R-1 (race) and R-4
 | R-10 | Network cut (proxy `cut`) during a correlation search, during a request tree while following | the search reports the containers it could not finish as notices and ends; the tree keeps its lines; recovery without restart; descriptors and threads back to the start (N-4 method) |
 | R-11 | `throttle` fault at 10 % and 50 % during a search at `max_parallel` 32 | the search slows and completes; no error storm on screen; the pool does not grow while throttled (D-087's gain test) |
 | R-12 | A pod of the plan deleted mid-read; a namespace deleted mid-search | that container ends as a notice; the others finish; no panic |
-| R-13 | More matches than `logs.buffer_lines` (a planted id on 80 000 lines) | capped as documented, said in the view; RSS bounded |
+| R-13 | More matches than `logs.buffer_lines` (a planted id on 60 000 short lines: the most one container keeps) | capped as documented, said in the view; RSS bounded |
 | R-14 | Key mashing at 100 keys/s for 2 000 keys on the request tree, payloads, correlation view and confirmation, plus random pastes | no panic; terminal restored on exit |
 | R-15 | The race binary through X-1…X-14 and H-1…H-10 (search workers, the progress counter, the tree under live batches) | no `DATA RACE`; any report is a P0 |
 | R-16 | Kubeconfig token expiry during a long correlation search (C-9) | the error panel or notice says why; `r` or a new search works once renewed |

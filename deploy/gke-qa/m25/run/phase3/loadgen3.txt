@@ -1,0 +1,8 @@
+worker=1 n=1 fail=- correlation=fce0b872-a9b2-42fc-b2e2-4b7a0e9467a7 status=200
+worker=1 n=2 fail=payment502 correlation=9d25cc07-20d2-4a0b-a4c6-3d84a13e7300 status=502
+worker=1 n=3 fail=retry correlation=25bc2466-3453-4a46-968d-8d5d4f2b3002 status=200
+worker=1 n=4 fail=badbody correlation=ab6fc99e-454d-4e54-a558-b9c8071293d2 status=200
+worker=1 n=5 fail=bigbody correlation=04488b4c-7b3a-49a4-8029-f49da5c83e1e status=200
+worker=1 n=6 fail=exception correlation=3a3806bd-bf01-4c1d-8ce5-01c0cbefbd30 status=500
+worker=1 n=7 fail=- correlation=4266d3db-77a3-48a0-b9b2-0491637ceb39 status=200
+worker=1 n=8 fail=- correlation=69b39a01-6aca-4eb0-9741-768699349617 status=200

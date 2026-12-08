@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # M25: the oracle of the correlation volume fixture. Reads every volume pod's log with kubectl (as
 # huginn-reader: the identity Huginn uses) and counts the lines and the planted ids, per pod and in total.
-# Expected with 15 pods per namespace and LINES=60000 (see volume-emitter.sh):
-#   burst lines 1800000 (C's two lines count as burst lines), A 12, B 3, C 2, D 2, every pod with 60000 burst lines.
+# Expected with 15 pods per namespace and LINES=40000 (see volume-emitter.sh):
+#   burst lines 1200000 (C's two lines count as burst lines), A 12, B 3, C 2, D 2, every pod with 60000 burst lines.
 #
 #   KUBECONFIG=$HOME/m25/kubeconfig CTX=huginn-reader volume-oracle.sh [OUTDIR]
 set -u
 CTX=${CTX:-huginn-reader}
 OUT=${1:-/tmp/m25/volume}
-LINES=${LINES:-60000}
+LINES=${LINES:-40000}
 mkdir -p "$OUT"; : > "$OUT/volume.tsv"
 one() { # ns ord
   local f="$OUT/$1-$2.log"

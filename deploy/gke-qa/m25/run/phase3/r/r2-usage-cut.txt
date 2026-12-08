@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › usage                                                                     kubernetes · error: unreachable · retrying
+ qa-rec  21 pods:  ✓ 19 healthy   ↻ 0 starting   ✗ 2 failing
+ CPU    ░░░░░░░░░│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     0%  5m used · 1.15 requested · 4.55 limit
+ MEMORY █████▎░░░░░░░░░░░░░░░░░│░░░░░░░░░░░░░░░░    13%  368Mi used · 1.6Gi requested · 2.8Gi limit
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ NAMESPACE / SERVICE     STATE                PODS     CPU  of limit          MEMORY  of limit         TREND       NOTE
+ ▾ qa-rec2                                   17/17      4m  ░│░░░░░░     0%    539Mi  █▌░░│░░░    18%  ██
+   ▸ payment-service     ✓ Healthy             1/1      2m  ░░░│░░░░     0%    361Mi  █████▋░│    71%  ██
+   ▸ ledger-stub         ✓ Healthy             1/1      2m  ░░░│░░░░     0%    172Mi  ██▊░░░░│    34%  ██
+   ▸ volume              ✓ Healthy           15/15      0m  ░│░░░░░░     0%      6Mi  ░░░│░░░░     0%  ██          over-provisioned
+ ▾ qa-rec                                    19/21      5m  ░│░░░░░░     0%    368Mi  █░░░│░░░    13%  ██          over-provisioned · 2 pods not reporting
+   ▸ order-orchestrator  ✓ Healthy             1/1      2m  ░░░│░░░░     0%    358Mi  █████▋░│    70%  ██
+   ▸ volume              ✓ Healthy           15/15      1m  ░│░░░░░░     0%      7Mi  ░░░│░░░░     0%  ██          over-provisioned
+   ▸ edge-lines          ✓ Healthy             1/1      2m  ▏░░│░░░░     2%      2Mi  ▏░░│░░░░     2%  ██          over-provisioned
+   ▸ dense               ✓ Healthy             1/1      0m  ░░░│░░░░     0%    392Ki  ░░░│░░░░     0%  ██          over-provisioned
+   ▸ payloads            ✓ Healthy             1/1      0m  ░░░│░░░░     0%    380Ki  ░░░│░░░░     0%  ██          over-provisioned
+   ▸ crash-loop          ✗ CrashLoopBackOff    0/1       —  ░░░░░░░░      —        —  ░░░░░░░░      —              1 pod not reporting
+   ▸ oom                 ✗ OOMKilled           0/1       —  ░░░░░░░░      —        —  ░░░░░░░░      —              1 pod not reporting
+     report-cron         ✓ Healthy             0/0       —  ░░░░░░░░      —        —  ░░░░░░░░      —              2 pods completed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ bar = use ÷ limit  │ = request  ▸ = no limit  ·  yellow from 80%, red from 95% of the limit  ·  averages, not peaks
+ USAGE   stale since 20:55 (1m) · r retries now  ·  sampled 2m ago · 48s window  ·  containers all (sidecars included)  ·  sort memory  ·  view graphic
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? what do these mean

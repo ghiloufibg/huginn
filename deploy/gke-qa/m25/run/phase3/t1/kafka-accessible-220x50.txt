@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › kafka                                                                       kubernetes · watching · synced 00:13:26
+ TOPIC             DIR     PARTS  STATE
+ PRODUCES ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ orders            out         3  ready
+ TOPICS ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ orders-dlq                    3  ready
+ orders-avro                   3  ready
+ orders-json                   3  ready
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ KAFKA   read only  ·  profile 10-orders  ·  4 topics
+ enter records  r reconnect  esc back  ? help

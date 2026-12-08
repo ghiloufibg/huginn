@@ -1,0 +1,24 @@
+ huginn  REC  services › order-orchestrator › logs          watching · 23:58:39
+ pods  all 1   │  pbrm5 ✓ Healthy m25
+ pbrm5 23:58:35.988 DEBUG
+    select
+        oe1_0.id,
+        oe1_0.amount,
+     …
+ pbrm5 23:58:36.002 DEBUG
+    with recent as (select
+        id, amount
+    from
+…
+ pbrm5 23:58:36.003  INFO order 7708 stored: 3825 orders above the average, 106…
+ pbrm5 23:58:36.003 DEBUG POST http://payment-service.qa-rec2.svc.cluster.local…
+ pbrm5 23:58:36.025 DEBUG 200 OK POST http://payment-service.qa-rec2.svc.cluste…
+ pbrm5 23:58:36.026 DEBUG
+    update
+        orders oe1_0
+    set
+        status=…
+ pbrm5 23:58:36.027 DEBUG 200 OK POST http://order-orchestrator:8080/orders
+ pbrm5 23:58:37.152 DEBUG POST http://order-orchestrator:8080/orders
+ LIVE   8 errors  ·  15m  ·  all pods  ·  levels all  ·  cols pod time level m…
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  ? help

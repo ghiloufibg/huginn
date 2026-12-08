@@ -1,0 +1,12 @@
+C-2 --repo+--since 1h	 LIVE 1h · all pods · levels all · oldest first · 78/78 lines · buffer 0% · dropped 0
+C-2 --since tail:50	 LIVE tail · all pods · levels all · oldest first · 50/50 lines · buffer 0% · dropped 0
+C-2 --since head:30	 / filter l levels x mode n/N match f follow space pause t window tab pods c cols C columns z focus enter zoom ? help
+C-2 --from now-90m	 LIVE +77 below Dec 7 12:28:30 → now · all pods · levels all · oldest first · 78/78 lines · buffer 0% · dropped 0
+C-2 --from RFC3339 --to	 RANGE Dec 7 12:00 → 13:30 · all pods · levels all · oldest first · 0/0 lines · buffer 0% · dropped 0
+C-3 --containers all	 LIVE 15m · all pods · levels all · oldest first · 78/78 lines · buffer 0% · dropped 0
+C-3 --theme auto       sgr-lines=40 header= huginn REC gke_huginn-kube-tui_us-east1
+C-3 --theme light      sgr-lines=40 header= huginn REC gke_huginn-kube-tui_us-east1
+C-3 --theme dark       sgr-lines=40 header= huginn REC gke_huginn-kube-tui_us-east1
+C-3 --theme accessible sgr-lines=40 header= huginn REC gke_huginn-kube-tui_us-east1
+C-3 --theme classic    sgr-lines=40 header= huginn REC gke_huginn-kube-tui_us-east1
+C-3 --theme none       sgr-lines=40 header= huginn REC gke_huginn-kube-tui_us-east1

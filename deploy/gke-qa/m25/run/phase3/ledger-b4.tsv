@@ -1,0 +1,20 @@
+item	kind	test_id	evidence	result	reason
+H-10	case	H-10	m25/run/phase3/RESULTS.md	pass (cluster)	
+N-6	case	N-6	m25/run/phase3/RESULTS.md	pass (cluster; one size)	
+N-9	case	N-9	m25/run/phase3/RESULTS.md	pass (cluster; CPU +0.2 to +0.8 point, RSS -29 % under load; watch counts not compared)	
+T-11	case	T-11	m25/run/phase3/RESULTS.md	pass (cluster)	
+T-1	case	T-1	m25/run/phase3/RESULTS.md	pass (cluster; 108 captures, colour not judged)	
+T-10	case	T-10	m25/run/phase3/RESULTS.md	pass (cluster; 90 captures of the new screens, colour not judged)	
+L-13	case	L-13	m25/run/phase3/RESULTS.md	pass (cluster; J-4, edge-lines, the 2,176-case walk, 1.1 MB line, T-5)	
+L-15	case	L-15	m25/run/phase3/RESULTS.md	pass (cluster)	
+P-5	case	P-5	m25/run/phase3/RESULTS.md	pass (cluster; the +n more fold was not reached)	
+S-9	case	S-9	m25/run/phase3/RESULTS.md	pass (cluster; volume spans two namespaces, K marker on the orchestrator)	
+S-8	case	S-8	m25/run/phase3/RESULTS.md	pass (cluster; stale after a cut and an unreadable namespace seen; empty environment not run)	
+N-2	case	N-2	m25/run/phase3/RESULTS.md	pass (cluster; RSS 77 to 95 MB following 50,000-line buffers; the ctrl+s of 50,000 lines not run)	
+N-8	case	N-8	m25/run/phase3/RESULTS.md	pass (cluster; 8 pods = about 7 KB per metrics list, 100 pods not built)	
+N-10	case	N-10	m25/run/phase3/RESULTS.md	pass (cluster; partial: /readyz latency during searches, no node CPU series)	
+N-3	case	N-3	m25/run/phase3/RESULTS.md		not exercised: qa-scale (20 namespaces x 3 pods) was never created, to keep the cluster small and inside the quota; the usage screen cost is measured on 9 pods only (N-22: 1.0 percent of a core)
+L-2	case	L-2	m25/run/phase3/RESULTS.md		not exercised: needs the M15 range-emitter oracle (a numbered log with a known gap), which was not deployed; the range window itself opened in C-2 (--from/--to). P0: the paging oracle remains to be run
+R-9	case	R-9	m25/run/phase3/RESULTS.md		not exercised: setting the WSL clock 5 minutes off needs root and sudo asks for a password (never bypassed)
+T-8	case	T-8	m25/run/phase3/RESULTS.md		not exercised: the 15-minute human look needs a person at the terminal
+U-16	case	U-16	m25/run/phase3/RESULTS.md		not exercised: needs a holder whose memory grows each minute to compare the TREND shape with kubectl top samples

@@ -1,0 +1,14 @@
+wait synced 60
+sleep 1
+key /
+type order-orch
+key enter
+key enter
+wait n/N match 20
+sleep 5
+mark
+sleep 60
+key esc
+key esc
+key q
+quit 6

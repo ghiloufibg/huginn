@@ -1,0 +1,13 @@
+{"n": 1, "kind": "json", "wants": ["{\"id\":42,\"items\":[{\"sku\":\"A1\",\"qty\":2},{\"sku\":\"B2\",\"qty\":1}],\"total\":12.50,\"big\":12345678901234567890}"], "note": "numbers kept as written: 12.50 and a 20-digit integer"}
+{"n": 2, "kind": "json", "wants": ["[{\"a\":1,\"b\":[{\"c\":2}]},{\"a\":3,\"b\":[]}]"], "note": ""}
+{"n": 3, "kind": "json", "wants": ["{\"id\":42,\"tags\":[{\"k\":\"a\"}]}"], "note": "one-level unescape"}
+{"n": 4, "kind": "sql", "wants": ["selecto.id,o.totalfromordersojoincustomersconc.id=o.customer_idwhereo.total>?andc.active=trueorderbyo.idlimit10"], "note": ""}
+{"n": 5, "kind": "sql", "wants": ["/*selectforPaymentEntity*/selectp.idfrompaymentsp--trailingnotewherep.amount>?"], "note": "comments kept"}
+{"n": 6, "kind": "none", "wants": [], "note": ""}
+{"n": 7, "kind": "none", "wants": [], "note": "prose with select/update words"}
+{"n": 8, "kind": "json+sql", "wants": ["{\"x\":1,\"y\":[{\"z\":1}]}", "{\"u\":2,\"v\":[{\"w\":2}]}", "selectafromtwhereb=1", "selectcfromdwheree=2"], "note": "4 payloads"}
+{"n": 9, "kind": "json", "wants": [], "note": "folded to 40 rows; the zoom shows all"}
+{"n": 10, "kind": "json", "wants": [], "note": "300 KB"}
+{"n": 11, "kind": "json", "wants": ["{\"名前\":\"山田太郎\",\"ar\":\"مرحبابالعالم\",\"e\":\"é\",\"emoji\":\"😀\",\"list\":[{\"k\":\"全角ＡＢＣ\"}]}"], "note": ""}
+{"n": 12, "kind": "json", "wants": ["{\"a\":\"\\u001b[31mred\\u001b[0m\",\"b\":[{\"c\":1}]}"], "note": "ESC must not reach the terminal"}
+{"n": 13, "kind": "json", "wants": [], "note": "invalid UTF-8 in a plain-text line"}

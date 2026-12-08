@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs › request 570387d503bb…                            kubernetes · watching · synced 12:24:55
+ REQUEST / CALL                                                                                                                       STATUS      TOOK  0                                         3.03 s
+ in POST http://order-orchestrator:8080/orders                                                                                           504    3.03 s  ███████████████████████████████████████████████
+  ├─ out POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments                                                        no reply            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  └─ ERROR order 18 failed: payment did not answer in time                                                                                     +3.03 s                                                 ◆
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace 570387d503bbebc46a91c16fa6ad8cdb  ·  1 request received  ·  1 call  ·  1 without reply
+ j/k move  enter bodies / zoom  esc back  ? help

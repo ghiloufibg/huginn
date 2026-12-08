@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs                                                    kubernetes · watching · synced 23:22:48
+ pods  all 1   │  pbrm5 ✓ Healthy m25
+  pbrm5 23:22:53.511 DEBUG [nio-8080-exec-3] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+  pbrm5 23:22:53.532 DEBUG [nio-8080-exec-3] org.zalando.logbook.Logbook    : 200 OK POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+  pbrm5 23:22:53.532 DEBUG [nio-8080-exec-3] org.hibernate.SQL              :
+    update
+        orders oe1_0
+    set
+        status=?
+    where
+        oe1_0.id=?
+  pbrm5 23:22:53.534 DEBUG [nio-8080-exec-3] org.zalando.logbook.Logbook    : 200 OK POST http://order-orchestrator:8080/orders
+  pbrm5 23:22:54.690 DEBUG [nio-8080-exec-5] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders
+  pbrm5 23:22:54.691 DEBUG [nio-8080-exec-5] org.hibernate.SQL              :
+    insert
+    into
+        orders
+        (amount, customer, status, id)
+    values
+        (?, ?, ?, ?)
+  pbrm5 23:22:54.691 DEBUG [nio-8080-exec-5] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+  pbrm5 23:22:54.691 DEBUG [nio-8080-exec-5] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+        (?, ?, ?, ?)
+  pbrm5 23:22:54.691 DEBUG [nio-8080-exec-5] org.hibernate.SQL              :
+    select
+        distinct oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        l1_0.order_id,
+        l1_0.id,
+   …
+  pbrm5 23:22:54.692 DEBUG [nio-8080-exec-5] org.hibernate.SQL              :
+    select
+        oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        oe1_0.status
+ SELECT   ▁▁▁▁▁▁▁▁▁▁▁▁███▄▄██▁  selected 7 lines  ·  15m  ·  all pods  ·  levels all  ·  oldest first  ·  9285/9285 lines  ·  buffer 18%  ·  dropped 0
+ y copy  Y copy raw  ctrl+s save  V range  m mark  j/k move  esc clear  ? help

@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › ledger-stub › logs › entry 47                                                kubernetes · watching · synced 12:26:41
+ entry 2 of 6   pod ledger-stub-67866dd555-5bt75   container ledger-stub
+
+ 2026-12-07T12:12:57.360+01:00 ERROR --- [ledger-stub] [nio-8080-exec-4] com.huginnqa.ledger.LedgerController     : ledger could not write the entry for a65574c1-e1f7-45a5-a273-de76bef57995: storage
+ busy
+
+ FIELDS   tab field · = keep · ! exclude
+   trace_id        b8c5779797b2c89dddc709c7750b9d0a
+   appName         ledger-stub
+   correlationId   a65574c1-e1f7-45a5-a273-de76bef57995
+   spanId          521add1d5d65bcc1
+
+ CONTEXT   same pod, 3 entries before and after
+   12:12:53.274 DEBUG [nio-8080-exec-6] org.zalando.logbook.Logbook    : POST http://ledger-stub:8080/entries
+   12:12:53.275  WARN [nio-8080-exec-6] c.h.ledger.LedgerController    : ledger entry for 3f7694c0-e638-42ae-963f-a8816900b6b6 is stuck: no answer will be written
+   12:12:57.359 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://ledger-stub:8080/entries
+   12:12:57.360 ERROR [nio-8080-exec-4] c.h.ledger.LedgerController    : ledger could not write the entry for a65574c1-e1f7-45a5-a273-de76bef57995: storage busy   <- this entry
+   12:12:57.362 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : 500 Internal Server Error POST http://ledger-stub:8080/entries
+   12:12:57.372 DEBUG [nio-8080-exec-9] org.zalando.logbook.Logbook    : POST http://ledger-stub:8080/entries
+   12:12:57.373  INFO [nio-8080-exec-9] c.h.ledger.LedgerController    : ledger entry 277e38fa-9c65-47b2-ad15-c15b776fc20a written for a65574c1-e1f7-45a5-a273-de76bef57995
+
+ [+] hidden fields   2 fields · enter to expand
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ZOOM   structured view  ·  wrap on
+ J/K next/prev entry  j/k scroll  p raw json  tab field  v trace  h request tree  ctrl+g all namespaces  enter hidden fields  esc back  ? help

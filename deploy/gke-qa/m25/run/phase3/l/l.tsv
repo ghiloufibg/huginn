@@ -1,0 +1,13 @@
+L-1a	pass	default window 15m: 434 = oracle 434
+L-1 key 1	FAIL	window 15m: TUI 434, oracle 374
+L-1 key 2	pass	window 30m: 723 = oracle 723
+L-1 key 3	pass	window 40m: 1013 = oracle 1013
+L-1 key 4	pass	window 45m: 1157 = oracle 1157
+L-1 key 5	pass	window 1h: 1592 = oracle 1592
+L-1 key 0	info	tail window: 500 500
+L-4a	pass	/ payments (text, case-insensitive?): 264 = oracle 264
+L-4b	pass	ctrl+r regex 'order [0-9]+ stored': 132 = oracle 132
+L-4c	pass	invalid regex: still running; message: none shown
+L-5a	FAIL	e = errors only: TUI none, oracle 0
+L-5b	FAIL	a = all levels: TUI none, oracle 1641
+L-5c	FAIL	w = warnings and above: TUI none, oracle 0

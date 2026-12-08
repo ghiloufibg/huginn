@@ -1,0 +1,50 @@
+ huginn  USAGE  gke_huginn-kube-tui_us-east1_huginn-qa / qa-usage   services › usage                                                                            kubernetes · watching · synced 21:03:29
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                     No usage for usage: forbidden
+
+                                                              list pod metrics in qa-usage: pods.metrics.k8s.io is forbidden: User
+                                                              "huginn-reader@huginn-kube-tui.iam.gserviceaccount.com" cannot list resource
+                                                              "pods" in API group "metrics.k8s.io" in the namespace "qa-usage": requires
+                                                              one of ["container.pods.list"] permission(s) in Cloud IAM or a Kubernetes
+                                                              RBAC role with verb "list" for resource "pods". (Error ID:
+                                                              CiQwMWEyNTIxZi1kMGVjLTc0Y2UtYmMwNC01MzRjODAzYzFjYWISAA==)
+
+                                                              Ask for read access to pods.metrics.k8s.io in this namespace.
+
+                                                              retrying automatically · press r to retry now
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ USAGE   containers all (sidecars included)  ·  sort memory  ·  view graphic
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers  r reload  f2 keys  esc back  q quit  ? what do these mean

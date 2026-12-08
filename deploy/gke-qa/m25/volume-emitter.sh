@@ -5,7 +5,7 @@
 #
 #   NS       namespace, set by the manifest (downward API)
 #   ORD      the pod's ordinal, from the hostname
-#   LINES    default 60000      SPAN default 600     TRICKLE default 2
+#   LINES    default 40000      SPAN default 600     TRICKLE default 300
 #
 # Planted lines (ordinals 0..14 in each of qa-rec and qa-rec2):
 #   A aaaaaaaa-1111-4111-8111-000000000001  field traceId       ord%5==0, lines 1000 and 30000
@@ -18,9 +18,9 @@
 #                                           => 2 lines, found through correlation.id_fields
 ORD=${HOSTNAME##*-}
 NS=${NS:-unknown}
-LINES=${LINES:-60000}
+LINES=${LINES:-40000}
 SPAN=${SPAN:-600}
-TRICKLE=${TRICKLE:-2}
+TRICKLE=${TRICKLE:-300}
 now=$(date +%s)
 
 awk -v ord="$ORD" -v ns="$NS" -v n="$LINES" -v span="$SPAN" -v now="$now" -v chunk="${CHUNK:-5000}" '
@@ -44,9 +44,12 @@ BEGIN {
     trace = hex32(); extra = ""; msg = "v " i
     if (ord % 5 == 0 && (i == 1000 || i == 30000)) trace = "aaaaaaaa-1111-4111-8111-000000000001"
     if (ns == "qa-rec2" && ord == 7 && (i >= n - 2)) trace = "bbbbbbbb-2222-4222-8222-000000000002"
-    if (ns == "qa-rec" && ord == 3 && (i == 5000 || i == 5001)) msg = "retrying order cccccccc-3333-4333-8333-000000000003 after a timeout"
+    # C: the id in the MESSAGE and NO trace_id at all. Huginn counts a line as "mentions the id but no field
+    # maps it" only then (a line with another trace_id is deliberately not a hit), so this is what X-8 needs.
+    if (ns == "qa-rec" && ord == 3 && (i == 5000 || i == 5001)) { msg = "retrying order cccccccc-3333-4333-8333-000000000003 after a timeout"; trace = "" }
     if (ord == 1 && i == 2000) extra = ",\"correlationId\":\"dddddddd-4444-4444-8444-000000000004\""
-    printf "{\"@timestamp\":\"%s.%03dZ\",\"level\":\"%s\",\"message\":\"%s\",\"traceId\":\"%s\"%s}\n", head, ms, lv[i % 10 + 1], msg, trace, extra
+    tid = (trace == "") ? "" : ",\"traceId\":\"" trace "\""
+    printf "{\"@timestamp\":\"%s.%03dZ\",\"level\":\"%s\",\"message\":\"%s\"%s%s}\n", head, ms, lv[i % 10 + 1], msg, tid, extra
     # Paced: the kubelet checks the log size every 10 s and rotates at 10 MiB, and kubectl logs serves
     # what the rotation kept. 33 MB written in 3 s left 7 lines (measured). CHUNK lines, then a second.
     if (i % chunk == 0) { fflush(); system("sleep 1") }

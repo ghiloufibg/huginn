@@ -1,0 +1,12 @@
+item	kind	test_id	evidence	result	reason
+huginn trace --config	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --env	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --from	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --help	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --id-field	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --id-pattern	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --namespace	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --raw	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --since	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --to	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	
+huginn trace --yes	cli	X-*	m25/run/phase3/RESULTS.md	pass (cluster)	

@@ -1,0 +1,36 @@
+n	step	ok	latency_ms	detail
+2	wait synced 60	ok	1514	
+3	key /	ok		
+4	type order-orch	ok		
+5	key enter	ok		
+6	key enter	ok		
+7	wait n/N match 20	ok	30	
+8	sleep 3	ok		
+9	mark	ok		
+10	paste d75209f806967f1059dd82cf74cdccfb\n	ok		
+11	wait filter d75209f8 5	ok	34	
+12	sleep 1	ok		
+13	key esc	ok		
+14	sleep 1	ok		
+15	mark	ok		
+16	absent filter d75209f8 2	ok		
+18	paste qqq\x1b\x03 hello	ok		
+19	sleep 1	ok		
+20	key esc	ok		
+21	sleep 0.5	ok		
+22	key esc	ok		
+23	sleep 0.5	ok		
+25	key ctrl+x	ok		
+26	sleep 0.5	ok		
+27	type 3877a2a4abd4809cce17e9396d7e1975	ok		
+28	key enter	ok		
+29	wait enter search 5	ok	1233	
+30	mark	ok		
+31	paste dropped-text-xyz	ok		
+32	sleep 1	ok		
+33	absent dropped-text-xyz 1	ok		
+34	key esc	ok		
+35	sleep 0.5	ok		
+36	key esc	ok		
+37	key q	ok		
+38	quit 5	ok		

@@ -60,6 +60,9 @@ HELP_TITLE = {"Services": [], "Logs": ["enter"], "Zoom": ["enter", "enter"], "Us
 THEMES = ["auto", "light", "dark", "accessible", "classic", "none"]
 SIZES = ["40x10", "80x24", "120x30", "220x50"]
 NOT_KEYS = {"q", "ctrl+c"}  # tested on their own
+LABEL = "(dry-run, --demo)"  # "(cluster)" when --config is given: the final gate accepts only the second
+EVID = "m25/dry-run/walk.tsv"
+PREFIX = os.environ.get("WALK_PREFIX", "").split()  # keys that put the cursor on the service the screens need (a real cluster has other rows than --demo)
 
 
 def default_keys():
@@ -83,7 +86,7 @@ class Case:
 def tail(reach, marker, last):
     out = ["wait synced 15"]
     for k in reach:
-        out.append(k if k.startswith("wait ") else "key " + k)
+        out.append(k if k.startswith(("wait ", "sleep ")) else "key " + k)
     if marker and reach:
         out.append(f"wait {marker} 6")
     elif reach:
@@ -138,16 +141,26 @@ def build_cases(only):
     actions = default_keys()
     keys = sorted({k for ks in actions.values() for k in ks} - NOT_KEYS)
     for screen, (reach, marker) in SCREENS.items():
-        if only == "matrix" or (only and screen != only):
+        if only in ("matrix", "helpgroups") or (only and screen != only):
             continue
+        if PREFIX and screen not in ("services", "filter", "help", "env picker"):
+            reach = PREFIX + [r for r in reach if not (screen.startswith("kafka") and r == "j")]
+            # a real cluster answers in seconds, not at once: wait longer, and let the lines arrive before
+            # an enter that needs one (the first run reached zoom and the Kafka records in 0 of 306 cases)
+            reach = [re.sub(r" 6$", " 25", r) if r.startswith("wait ") else r for r in reach]
+            if screen in ("zoom", "kafka records", "kafka zoom"):
+                reach = [x for i, r in enumerate(reach) for x in (["sleep 4", r] if r == "enter" and i >= len(PREFIX) else [r])]
         for i, k in enumerate(keys):
             steps = tail(reach, marker, [f"key {k}", "sleep 0.4", "key esc", "key esc", "key esc", "key ctrl+c", "quit 3"])
             cases.append(Case(f"key-{screen.replace(' ', '_')}-{i:03d}", "key", screen, k, steps))
-    if only and only != "matrix":
+    if only and only not in ("matrix", "helpgroups"):
         return cases, actions
-    if not only:
+    if not only or only == "helpgroups":
         for title, reach in HELP_TITLE.items():
-            steps = tail(reach, None, ["key ?", f"wait {title.upper()} 6", "key esc", "key esc", "key ctrl+c", "quit 3"])
+            if PREFIX and title != "Services":
+                reach = PREFIX + [r for r in reach if not (title.startswith("Kafka") and r == "j")]
+                reach = [x for i, r in enumerate(reach) for x in (["sleep 4", r] if r == "enter" and i >= len(PREFIX) else [r])]
+            steps = tail(reach, None, ["key ?", f"wait {title.upper()} {25 if PREFIX else 6}", "key esc", "key esc", "key ctrl+c", "quit 3"])
             cases.append(Case("help-" + title.replace(" ", "_"), "help", title, "?", steps))
     for theme in THEMES:
         for size in SIZES:
@@ -172,6 +185,9 @@ def main():
     ap.add_argument("-e", dest="env")
     a = ap.parse_args()
     base = ["--config", a.config, "-e", a.env] if a.config else ["--demo"]
+    global LABEL, EVID
+    if a.config:
+        LABEL, EVID = "(cluster)", "m25/run/walk-cluster/walk.tsv"
     cases, actions = build_cases(a.only)
     print(f"{len(cases)} cases, {a.jobs} at a time", file=sys.stderr, flush=True)
     done = []
@@ -207,14 +223,14 @@ def merge_previous(work, only, done):
         next(f)
         for line in f:
             kind, screen, key, res, detail = (line.rstrip("\n").split("\t") + [""] * 5)[:5]
-            if (kind == "key" and screen == only) or (kind == "matrix" and only == "matrix"):
+            if (kind == "key" and screen == only) or (kind == "matrix" and only == "matrix") or (kind == "help" and only == "helpgroups") or (kind == "matrix" and only == "helpgroups"):
                 continue
             kept.append((Case("", kind, screen, key, []), res, detail))
     return kept + done
 
 
 def write_updates(work, done, actions):
-    ev = "m25/dry-run/walk.tsv"
+    ev = EVID
     rows = []
     by_screen = {}
     for c, res, detail in done:
@@ -224,9 +240,9 @@ def write_updates(work, done, actions):
         reached = sum(1 for _, r, _ in rs if r != "REACH")
         fails = [k for k, r, _ in rs if r == "FAIL"]
         if reached == 0:
-            rows.append((screen, "screen", "", "", "", "not reached in --demo"))
+            rows.append((screen, "screen", "", "", "", "not reached " + LABEL))
         else:
-            rows.append((screen, "screen", "W-walk", ev, "FAIL" if fails else "pass (dry-run, --demo)", ""))
+            rows.append((screen, "screen", "W-walk", ev, "FAIL" if fails else "pass " + LABEL, ""))
     ok_keys = {k for rs in by_screen.values() for k, r, _ in rs if r == "pass"}
     bad_keys = {k for rs in by_screen.values() for k, r, _ in rs if r == "FAIL"}
     quit_ok = {c.key for c, r, _ in done if c.kind == "quit" and r == "pass"}
@@ -235,12 +251,12 @@ def write_updates(work, done, actions):
         if any(k in bad_keys for k in ks):
             rows.append((name, "action", "W-walk", ev, "FAIL", ""))
         elif got:
-            rows.append((name, "action", "W-walk", ev, "pass (dry-run, --demo)", ""))
+            rows.append((name, "action", "W-walk", ev, "pass " + LABEL, ""))
     for c, res, detail in done:
         if c.kind == "help":
-            rows.append((c.screen, "help", "W-help", ev, "pass (dry-run, --demo)" if res == "pass" else res, ""))  # detail stays in walk.tsv: a reason would exempt the row from the final gate
+            rows.append((c.screen, "help", "W-help", ev, "pass " + LABEL if res == "pass" else res, ""))  # detail stays in walk.tsv: a reason would exempt the row from the final gate
         if c.kind == "matrix":
-            rows.append((c.screen, "matrix", "W-matrix", ev, "pass (dry-run, --demo)" if res == "pass" else res, ""))
+            rows.append((c.screen, "matrix", "W-matrix", ev, "pass " + LABEL if res == "pass" else res, ""))
     with open(os.path.join(work, "updates.tsv"), "w", encoding="utf-8") as f:
         f.write("item\tkind\ttest_id\tevidence\tresult\treason\n")
         for item, kind, tid, evid, result, reason in rows:

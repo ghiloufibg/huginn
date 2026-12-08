@@ -1,0 +1,24 @@
+ huginn  REC  services › order-orchestrator › kafka         watching · 00:18:05
+ TOPIC             DIR     PARTS  STATE
+ PRODUCES ──────────────────────────────────────────────────────────────────────
+ orders            out         3  ready
+ TOPICS ────────────────────────────────────────────────────────────────────────
+ orders-dlq                    3  ready
+ orders-avro                   3  ready
+ orders-json                   3  ready
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ KAFKA   read only  ·  profile 10-orders  ·  4 topics
+ enter records  r reconnect  esc back  ? help

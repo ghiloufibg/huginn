@@ -1,0 +1,24 @@
+  REC  services › order-orchestrator › logs › request aa224249b4c4…  watching …
+ REQUEST / CALL                           STATUS      TOOK  0             110 ms
+ in POST http://order-orchestrator:80…       200    110 ms  ███████████████████
+  └─ out POST http://payment-service.…       200     88 ms     ████████████████
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ REQUEST   trace aa224249b4c4ee3499893324fe586eb2  ·  1 request received  ·  1…
+ j/k move  enter bodies / zoom  esc back  ? help

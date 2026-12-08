@@ -1,0 +1,2 @@
+huginn: notice: 2 lines of qa-rec/volume mention the id but no field maps it (fields.trace_id in its format, or correlation.id_fields)
+huginn: no line carries the id cccccccc-3333-4333-8333-000000000003 in the last 1h (see the notices above; the id must be mapped by trace_id in the log format)

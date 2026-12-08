@@ -1,0 +1,24 @@
+ huginn  REC  services › usage          kubernetes · watching · synced 00:10:02
+ NAMESPACE / SERVICE   PODS     CPU   %LIM   MEMORY   %LIM  NOTE
+ ▾ qa-rec2            17/17     10m     0%    555Mi    19%
+   ▸ payment-service    1/1      6m     1%    374Mi    73%
+   ▸ ledger-stub        1/1      3m     1%    173Mi    34%
+   ▸ volume           15/15      1m     0%      6Mi     0%  over-provisioned
+ ▾ qa-rec             19/23     11m     0%    345Mi    12%  over-provisioned · …
+   ▸ order-orchestr…    1/1      8m     2%    334Mi    65%
+   ▸ volume           15/15      1m     0%      7Mi     0%  over-provisioned
+   ▸ edge-lines         1/1      2m     2%      2Mi     2%  over-provisioned
+   ▸ payloads           1/1      0m     0%    512Ki     0%  over-provisioned
+   ▸ dense              1/1      0m     0%    392Ki     0%  over-provisioned
+   ▸ crash-loop         0/1       —      —        —      —  1 pod not reporting
+   ▸ loadgen            0/1       —      —        —      —  1 pod not reporting
+   ▸ oom                0/1       —      —        —      —  1 pod not reporting
+   ▸ report-cron        0/1       —      —        —      —  1 pod not reporting
+
+
+
+
+
+ Averages over the metrics window: peaks between samples are not shown.
+ USAGE   sampled 32s ago · 47s window  ·  containers all (sidecars included)  …
+ enter expand  L logs  p detail  v view  / filter  s sort  A containers

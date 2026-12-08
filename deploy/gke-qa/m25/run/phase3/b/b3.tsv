@@ -1,0 +1,11 @@
+T-1/T-10	info	198 captures kept in run/phase3/t1/ (0 with fewer than 3 non-empty lines)
+T-1 words none 80x24	pass	services:       3 CrashLoopBackOff       8 Healthy       1 OOMKilled  | tree status words:  200  
+T-1 words none 120x30	pass	services:       2 CrashLoopBackOff       9 Healthy       2 OOMKilled  | tree status words:  200  
+T-1 words none 220x50	pass	services:       2 CrashLoopBackOff       9 Healthy       2 OOMKilled  | tree status words:  200  
+T-1 words accessible 80x24	pass	services:       3 Degraded       8 Healthy       1 OOMKilled  | tree status words:  200  
+T-1 words accessible 120x30	pass	services:       1 CrashLoopBackOff       2 Degraded       8 Healthy       2 OOMKilled  | tree status words:  200  
+T-1 words accessible 220x50	pass	services:       2 CrashLoopBackOff       9 Healthy       2 OOMKilled  | tree status words:  200  
+T-10	pass	panics in 198 captures: 0
+L-15 dark	info	gutter glyphs:      33 ▌  ERROR chip: 22 continuation glyph '↳': 11 sgr colour codes: 424
+L-15 none	info	gutter glyphs:      33 ▌  ERROR chip: 22 continuation glyph '↳': 11 sgr colour codes: 0
+P-5	info	80x24 confirmation: 12 lines, fits: 0 lines wider than 80; notices: ; modal: 1

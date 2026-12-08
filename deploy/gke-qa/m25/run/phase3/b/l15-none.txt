@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › order-orchestrator › logs                                                    kubernetes · watching · synced 00:21:26
+ pods  all 1   │  pbrm5 ✓ Healthy m25
+▌pbrm5 2026-12-07 23:58:00.681 ERROR [nio-8080-exec-9] c.h.o.OrderController          : order 7663 failed: payment answered 502
+▌pbrm5 2026-12-07 23:58:02.747 ERROR [nio-8080-exec-5] c.h.o.OrderController          : order 7668 failed: payment answered 502
+▌pbrm5 2026-12-07 23:58:02.858 ERROR [nio-8080-exec-8] c.h.o.OrderController          : order 7669 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7669   [+65 lines, enter to open]
+▌pbrm5 2026-12-07 23:58:04.934 ERROR [nio-8080-exec-6] c.h.o.OrderController          : order 7674 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7674   [+65 lines, enter to open]
+▌pbrm5 2026-12-07 23:58:11.174 ERROR [io-8080-exec-10] c.h.o.OrderController          : order 7685 failed: payment answered 502
+▌pbrm5 2026-12-07 23:58:13.373 ERROR [nio-8080-exec-4] c.h.o.OrderController          : order 7689 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7689   [+65 lines, enter to open]
+▌pbrm5 2026-12-07 23:58:32.724 ERROR [nio-8080-exec-5] c.h.o.OrderController          : order 7705 failed: payment answered 502
+▌pbrm5 2026-12-07 23:58:34.900 ERROR [nio-8080-exec-4] c.h.o.OrderController          : order 7707 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7707   [+65 lines, enter to open]
+▌pbrm5 2026-12-07 23:59:06.792 ERROR [nio-8080-exec-3] c.h.o.OrderController          : order 7711 failed: payment answered 502
+▌pbrm5 2026-12-07 23:59:08.969 ERROR [nio-8080-exec-8] c.h.o.OrderController          : order 7713 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7713   [+65 lines, enter to open]
+▌pbrm5 2026-12-07 23:59:57.689 ERROR [nio-8080-exec-5] c.h.o.OrderController          : order 7717 failed: payment answered 502
+▌pbrm5 2026-12-07 23:59:59.868 ERROR [nio-8080-exec-4] c.h.o.OrderController          : order 7719 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7719   [+65 lines, enter to open]
+▌pbrm5 00:01:26.595 ERROR [nio-8080-exec-1] c.h.o.OrderController          : order 7723 failed: payment answered 502
+▌pbrm5 00:01:28.778 ERROR [io-8080-exec-10] c.h.o.OrderController          : order 7725 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7725   [+65 lines, enter to open]
+▌pbrm5 00:04:16.590 ERROR [nio-8080-exec-2] c.h.o.OrderController          : order 7729 failed: payment answered 502
+▌pbrm5 00:04:18.768 ERROR [nio-8080-exec-5] c.h.o.OrderController          : order 7731 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7731   [+65 lines, enter to open]
+▌pbrm5 00:09:26.663 ERROR [nio-8080-exec-1] c.h.o.OrderController          : order 7735 failed: payment answered 502
+▌pbrm5 00:09:28.873 ERROR [io-8080-exec-10] c.h.o.OrderController          : order 7737 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7737   [+65 lines, enter to open]
+▌pbrm5 00:14:40.646 ERROR [nio-8080-exec-4] c.h.o.OrderController          : order 7741 failed: payment answered 502
+▌pbrm5 00:14:42.867 ERROR [nio-8080-exec-1] c.h.o.OrderController          : order 7743 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7743   [+65 lines, enter to open]
+▌pbrm5 00:20:17.955 ERROR [nio-8080-exec-4] c.h.o.OrderController          : order 7747 failed: payment answered 502
+▌pbrm5 00:20:20.226 ERROR [nio-8080-exec-9] c.h.o.OrderController          : order 7749 failed while reserving stock
+▌  ↳ java.lang.IllegalStateException: warehouse eu-west answered 'no stock' for order 7749   [+65 lines, enter to open]
+
+
+
+
+
+
+
+
+
+
+
+
+
+ LIVE   22 errors  ·  30m  ·  all pods  ·  levels all  ·  filter failed  ·  oldest first  ·  22/2948 lines  ·  buffer 5%  ·  dropped 0
+ / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help

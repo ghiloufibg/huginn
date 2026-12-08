@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services › correlation › aaaaaaaa-111…                                                  kubernetes · watching · synced 12:54:06
+ path qa-rec/volume → qa-rec2/volume
+     +0 ms qa-rec/volume  volume-0 12:33:14.000  INFO v 1000
+     +0 ms qa-rec/volume  volume-10 12:33:14.000  INFO v 1000
+    +8.0 s qa-rec/volume  volume-5 12:33:22.000  INFO v 1000
+   +17.0 s qa-rec2/volume volume-0 12:33:31.000  INFO v 1000
+   +24.0 s qa-rec2/volume volume-10 12:33:38.000  INFO v 1000
+   +33.0 s qa-rec2/volume volume-5 12:33:47.000  INFO v 1000
+ +7 m 15 s qa-rec/volume  volume-0 12:40:29.000  INFO v 30000
+ +7 m 15 s qa-rec/volume  volume-10 12:40:29.000  INFO v 30000
+ +7 m 23 s qa-rec/volume  volume-5 12:40:37.000  INFO v 30000
+ +7 m 32 s qa-rec2/volume volume-0 12:40:46.000  INFO v 30000
+ +7 m 39 s qa-rec2/volume volume-10 12:40:53.000  INFO v 30000
+ +7 m 48 s qa-rec2/volume volume-5 12:41:02.000  INFO v 30000
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ CORRELATION   id aaaaaaaa-111…  ·  12 lines · 2 services · 2 namespaces · 6 pods · +7 m 48 s  ·  1h  ·  oldest first  ·  12/12 lines  ·  buffer 0%  ·  dropped 0
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

@@ -1,0 +1,50 @@
+ huginn  REC  gke_huginn-kube-tui_us-east1_huginn-qa / qa-rec,qa-rec2   services                                                                                                    kubernetes · watching · synced 00:16:08
+ REPO                  WL   PODS  STATUS▾             RST  LAST  VERSION         AGE  WHY                                           │ crash-loop ───────────────────────────────────────────────────────────────────────────
+ FAILING 1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────│ WORKLOADS
+ oom                    1    0/1  ✗ OOMKilled         172    2m  1.36            15h  oom: OOMKilled exit 137, 2m ago · limit 52Mi …│   Deployment crash-loop  0/1 ready  1/1 updated  1.36
+ DEGRADED/PENDING 2 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────│ DEPLOYED
+ crash-loop             1    0/1  ▲ Degraded          179    6m  1.36            15h  1 of 1 pods not ready · last exit 1 (Error) 6…│   crash-loop  Dec 7 08:55  15h ago
+ loadgen                1    0/1  ▲ Degraded            8    6m  1.36            15h  1 of 1 pods not ready · last exit 0 (Complete…│ PODS
+ HEALTHY 8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────│   s7qmz  Degraded  0/1 ready  179 restarts  last: Error exit 1, 6m ago  gk3-huginn-qa-
+ dense                  1    1/1  ✓ Healthy             0     -  1.36             8h                                                │ WARNINGS
+ edge-lines             1    1/1  ✓ Healthy             0     -  1.36            15h                                                │   4m  BackOff (x772)
+ ledger-stub            1    1/1  ✓ Healthy             0     -  m25             15h                                                │     Back-off restarting failed container crash-loop in pod crash-loop-58b96bb674-
+ order-orchestrator K   1    1/1  ✓ Healthy             0     -  m25             15h                                                │     s7qmz_qa-rec(2da36018-f67d-41fc-bed5-69ecdde4a9bf)
+ payloads               1    1/1  ✓ Healthy             0     -  1.36            10h                                                │
+ payment-service        1    1/1  ✓ Healthy             0     -  m25             15h                                                │
+ report-cron            1    0/0  ✓ Healthy             0     -  1.36            15h                                                │
+ volume                 2  30/30  ✓ Healthy             0     -  1.36            15h                                                │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+                                                                                                                                    │
+ SERVICES   1 failing · 2 degraded/pending · 8 healthy · 11 repos  ·  sort status
+ enter logs  u usage  / filter  s sort  p preview  r resync  ctrl+e env  f2 keys  q quit  ? help

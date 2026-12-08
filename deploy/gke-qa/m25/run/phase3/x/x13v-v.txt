@@ -1,0 +1,49 @@
+ path qa-rec/order-orchestrator → qa-rec2/payment-service → qa-rec2/ledger-stub
+     +0 ms qa-rec/order-orchestrator 7np7c 12:38:49.098 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://order-orchestrator:8080/orders
+     +2 ms qa-rec/order-orchestrator 7np7c 12:38:49.101 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        orders
+        (amount, customer, status, id)
+    values
+    …
+     +3 ms qa-rec/order-orchestrator 7np7c 12:38:49.102 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+     …
+     +3 ms qa-rec/order-orchestrator 7np7c 12:38:49.102 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    insert
+    into
+        order_lines
+        (order_id, qty, sku, id)
+    values
+     …
+     +5 ms qa-rec/order-orchestrator 7np7c 12:38:49.104 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    select
+        distinct oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+      …
+     +7 ms qa-rec/order-orchestrator 7np7c 12:38:49.106 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    select
+        oe1_0.id,
+        oe1_0.amount,
+        oe1_0.customer,
+        oe1_0.s…
+     +9 ms qa-rec/order-orchestrator 7np7c 12:38:49.108 DEBUG [nio-8080-exec-4] org.hibernate.SQL              :
+    with recent as (select
+        id, amount
+    from
+        orders
+    order by
+      …
+    +11 ms qa-rec/order-orchestrator 7np7c 12:38:49.109  INFO [nio-8080-exec-4] c.h.o.OrderController          : order 65 stored: 35 orders above the average, 157.75 in the last five
+    +13 ms qa-rec/order-orchestrator 7np7c 12:38:49.111 DEBUG [nio-8080-exec-4] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+    +17 ms qa-rec2/payment-service   h68t9 12:38:49.116 DEBUG [nio-8080-exec-3] org.zalando.logbook.Logbook    : POST http://payment-service.qa-rec2.svc.cluster.local:8080/payments
+    +20 ms qa-rec2/payment-service   h68t9 12:38:49.119 DEBUG [nio-8080-exec-3] org.hibernate.SQL              :
+    /* insert for
+ this view already shows every line of the id   CORRELATION   id d8b8525d-b70…  ·  50 lines · 3 services · 2 namespaces · 3 pods · +1.2 s  ·  scanning 25/40 containers · 750.4k lines read  ·  1h  · …
+ esc back  enter zoom  / filter  >/< error  t window  o order  ? help

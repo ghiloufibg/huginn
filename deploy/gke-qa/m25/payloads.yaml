@@ -1,0 +1,25 @@
+# M25 J fixture (docs/plan/M25-gke-full-qa.md §4.4): messages that CARRY payloads, because D-089 looks in the
+# message only (Logbook's body is a field: see run/phase3/RESULTS.md F-6). The lines come from payloads-gen.py
+# through the ConfigMap payloads-lines: `cat` writes them once at start and again every 10 minutes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payloads
+  namespace: qa-rec
+  labels: {app.kubernetes.io/part-of: payloads, m25/fixture: small}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: payloads}}
+  template:
+    metadata:
+      labels: {app: payloads, app.kubernetes.io/part-of: payloads, m25/fixture: small}
+    spec:
+      containers:
+        - name: payloads
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do cat /p/lines.txt; sleep 600; done"]
+          volumeMounts: [{name: lines, mountPath: /p}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {cpu: 100m, memory: 128Mi}}
+      volumes:
+        - name: lines
+          configMap: {name: payloads-lines}
