@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -223,7 +224,7 @@ func (s *CorrelationSearches) plan(ctx context.Context, q ports.CorrelationQuery
 		ns := namespaces[i]
 		if r.err != nil {
 			failed = errors.Join(failed, r.err)
-			p.notices = append(p.notices, ports.LogNotice{Text: fmt.Sprintf("namespace %s not searched: %v", nsLabel(ns), r.err)})
+			p.notices = append(p.notices, ports.LogNotice{Text: fmt.Sprintf("namespace %s not searched: %v", nsLabel(ns), r.err), Unread: true, Name: nsLabel(ns)})
 			continue
 		}
 		p.namespaces = append(p.namespaces, ns)
@@ -390,6 +391,12 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 	dirty := true
 	unmapped := map[string]int{}
 	kept, capped := 0, false
+	var unread []string // containers (and namespaces) whose lines are missing from the result
+	for _, n := range p.notices {
+		if n.Unread {
+			unread = append(unread, n.Name)
+		}
+	}
 	for prog.ContainersDone < total {
 		var send chan<- ports.CorrelationBatch
 		if dirty {
@@ -427,6 +434,11 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 			prog.Matches = uint64(kept)
 			pending.Entries = append(pending.Entries, r.entries...)
 			pending.Notices = append(pending.Notices, r.notices...)
+			for _, n := range r.notices {
+				if n.Unread {
+					unread = append(unread, n.Name)
+				}
+			}
 			pending.Progress = prog
 			if r.unmapped > 0 {
 				unmapped[r.target.Origin.String()] += r.unmapped
@@ -441,6 +453,9 @@ func (s *CorrelationSearches) run(ctx context.Context, q ports.CorrelationQuery,
 		pending.Notices = append(pending.Notices, ports.LogNotice{
 			Text: fmt.Sprintf("%d lines of %s mention the id but no field maps it (fields.trace_id in its format, or correlation.id_fields)", unmapped[key], key),
 		})
+	}
+	if len(unread) > 0 {
+		pending.Notices = append(pending.Notices, ports.LogNotice{Text: PartialSummary(len(unread), total, unread)})
 	}
 	pending.Progress, pending.Done = prog, true
 	select {
@@ -468,7 +483,7 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 	var counted uint64
 	defer func() { read.Add(res.lines - counted) }()
 	defer recovered(s.logger(), "correlation scan of "+t.Pod.Name+"/"+t.Container, func(err error) {
-		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: err.Error()})
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: err.Error(), Unread: true, Name: t.Pod.Namespace + "/" + t.Pod.Name + "/" + t.Container})
 	})
 	limit := s.maxLines()
 	req := ports.LogRequest{Scope: scope, Namespace: t.Pod.Namespace, Pod: t.Pod.Name, Container: t.Container, Window: q.Window}
@@ -529,9 +544,9 @@ func (s *CorrelationSearches) scan(ctx context.Context, q ports.CorrelationQuery
 	}
 	switch {
 	case truncated && rng:
-		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("read only the first %d lines of the range of %s/%s", res.lines, t.Pod.Name, t.Container)})
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("read only the first %d lines of the range of %s/%s/%s", res.lines, t.Pod.Namespace, t.Pod.Name, t.Container)})
 	case truncated:
-		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("read only the newest %d lines of %s/%s: the window may hold more", res.lines, t.Pod.Name, t.Container)})
+		res.notices = append(res.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("read only the newest %d lines of %s/%s/%s: the window may hold more", res.lines, t.Pod.Namespace, t.Pod.Name, t.Container)})
 	case !stopped:
 		if err := st.Err(); err != nil && ctx.Err() == nil {
 			res.addReadError(t, err)
@@ -546,5 +561,19 @@ func (r *corrResult) addReadError(t ports.CorrelationTarget, err error) {
 	if errors.Is(err, domain.ErrNotFound) || errors.Is(err, domain.ErrNotStarted) {
 		return
 	}
-	r.notices = append(r.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("%s/%s/%s not read: %v", t.Pod.Namespace, t.Pod.Name, t.Container, err)})
+	r.notices = append(r.notices, ports.LogNotice{Pod: t.Pod.Name, Text: fmt.Sprintf("%s/%s/%s not read: %v", t.Pod.Namespace, t.Pod.Name, t.Container, err), Unread: true, Name: t.Pod.Namespace + "/" + t.Pod.Name + "/" + t.Container})
+}
+
+// PartialSummary says how many of the containers a search could not read, and which: the lines of those are not in
+// the result, so a line that is not found there may be in one of them. At most five are named; the notices before
+// it name every one with its reason (M25 F-10: the exit code and the view used to hide the share).
+func PartialSummary(unread, total int, names []string) string {
+	shown := slices.Clone(names)
+	slices.Sort(shown)
+	more := ""
+	if len(shown) > 5 {
+		more = fmt.Sprintf(", +%d more", len(shown)-5)
+		shown = shown[:5]
+	}
+	return fmt.Sprintf("%s%d of %d containers not read (%s%s): the lines of these are missing", ports.PartialPrefix, unread, total, strings.Join(shown, ", "), more)
 }

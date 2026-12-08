@@ -121,7 +121,11 @@ func traceCorrelation(ctx context.Context, search ports.CorrelationSearch, q por
 		return err
 	}
 	noticed := len(plan.Notices)
+	var unread []string // the containers whose lines are missing: the result is partial (exit 3)
 	for _, n := range plan.Notices {
+		if n.Unread {
+			unread = append(unread, n.Name)
+		}
 		fmt.Fprintln(errw, "huginn: notice:", domain.EscapeControls(n.Text))
 	}
 	if plan.Containers > 0 && !yes && (g.production || plan.Containers > g.above) {
@@ -140,6 +144,9 @@ func traceCorrelation(ctx context.Context, search ports.CorrelationSearch, q por
 		entries = append(entries, b.Entries...)
 		noticed += len(b.Notices)
 		for _, n := range b.Notices {
+			if n.Unread {
+				unread = append(unread, n.Name)
+			}
 			fmt.Fprintln(errw, "huginn: notice:", domain.EscapeControls(n.Text))
 		}
 	}
@@ -147,9 +154,13 @@ func traceCorrelation(ctx context.Context, search ports.CorrelationSearch, q por
 		return err
 	}
 	if len(entries) == 0 {
-		hint := "the id must be mapped by trace_id in the log format"
+		hint := "the id must be mapped by trace_id in the log format, or be in a field of correlation.id_fields"
 		if noticed > 0 {
 			hint = "see the notices above; " + hint
+		}
+		if len(unread) > 0 {
+			// Nothing found, but not everything was read: the id may be in a container that could not be.
+			return &PartialError{Unread: len(unread), Total: plan.Containers, Lines: 0}
 		}
 		return fmt.Errorf("no line carries the id %s in the last %s (%s)", q.ID, q.Window.Label(), hint)
 	}
@@ -168,7 +179,25 @@ func traceCorrelation(ctx context.Context, search ports.CorrelationSearch, q por
 			return err
 		}
 	}
+	if len(unread) > 0 {
+		// The lines found are printed; the exit code says that others may be missing.
+		return &PartialError{Unread: len(unread), Total: plan.Containers, Lines: len(entries)}
+	}
 	return nil
+}
+
+// PartialError ends a search that read only part of its containers: the lines found were printed, and the lines of
+// the containers that could not be read are missing, so a script must not take the output for the whole answer
+// (exit code ExitPartial). The notices above name each container and say why.
+type PartialError struct {
+	Unread, Total, Lines int
+}
+
+func (e *PartialError) Error() string {
+	if e.Lines == 0 {
+		return fmt.Sprintf("partial result: no line found, but %d of %d containers could not be read (see the notices above), so the id may be in one of them", e.Unread, e.Total)
+	}
+	return fmt.Sprintf("partial result: %d of %d containers could not be read (see the notices above); the %d lines printed are those of the others", e.Unread, e.Total, e.Lines)
 }
 
 // traceLine is one line of the text output: time, namespace/service, pod,

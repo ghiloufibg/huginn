@@ -1601,8 +1601,11 @@ func (l *logsScreen) statusLeft(m *Model) string {
 	}
 	scope := l.scopeLabel()
 	order := "oldest first"
-	if l.newestTop {
+	switch {
+	case l.newestTop:
 		order = "newest first"
+	case l.corr != nil && l.corr.byService: // M25 F-4: the order of "o" was not named
+		order = "by service, oldest first"
 	}
 	window := l.window.Label()
 	switch {

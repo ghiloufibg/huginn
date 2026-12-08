@@ -158,3 +158,33 @@ func TestRequestTreeNeedsATraceAndOneService(t *testing.T) {
 		t.Fatalf("empty tree:\n%s", out)
 	}
 }
+
+// M25 H-8: a request whose lines are pushed out of the buffer by newer ones. The tree used to say "describe the
+// lines of your HTTP filter in the format", which sent the user to the wrong place.
+func TestRequestTreeSaysWhenItsLinesLeftTheBuffer(t *testing.T) {
+	m, l := openLogs(t)
+	l.buf = domain.NewLogBuffer(40) // small, so that 60 newer lines push the request out
+	feed(m, l, requestBatch())
+	render(m, 140, 24)
+	press(m, "G")
+	press(m, "k")
+	press(m, "h")
+	if plain := ansi.Strip(render(m, 140, 24)); !strings.Contains(plain, "in POST /v1/payments") {
+		t.Fatalf("the tree should show the request first:\n%s", plain)
+	}
+	// Newer lines of another trace fill the whole buffer of the screen.
+	var more []domain.LogEntry
+	for i := range 60 {
+		e := logEntry(-10, podA, domain.LevelInfo, "i.g.p.PaymentController", "newer "+strings.Repeat("x", i%3))
+		e.TraceID = "0000aaaa"
+		more = append(more, e)
+	}
+	feed(m, l, ports.LogBatch{Entries: more})
+	plain := ansi.Strip(render(m, 140, 24))
+	if !strings.Contains(plain, "left the buffer") || !strings.Contains(plain, "logs.buffer_lines") {
+		t.Fatalf("the tree must say its lines left the buffer:\n%s", plain)
+	}
+	if strings.Contains(plain, "describe the lines of your HTTP filter") {
+		t.Fatalf("it must not blame the format:\n%s", plain)
+	}
+}

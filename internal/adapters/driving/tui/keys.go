@@ -19,7 +19,6 @@ const (
 	ActHelp          Action = "help"
 	ActBack          Action = "back"
 	ActSwitchEnv     Action = "switch_env"
-	ActFindService   Action = "find_service"
 	ActUp            Action = "up"
 	ActDown          Action = "down"
 	ActPageUp        Action = "page_up"
@@ -71,9 +70,7 @@ const (
 	ActPrevEntry     Action = "prev_entry"
 	ActJSONView      Action = "json_view"
 	ActViewTrace     Action = "view_trace"
-	ActDiagnostics   Action = "diagnostics"
 	ActPreviousLogs  Action = "previous_logs"
-	ActErrorGroups   Action = "error_groups"
 	ActPodScope      Action = "pod_scope"
 	ActPodSelector   Action = "pod_selector"
 	ActFullscreen    Action = "fullscreen"
@@ -89,7 +86,6 @@ const (
 	ActMark          Action = "mark"
 	ActCopy          Action = "copy"
 	ActSave          Action = "save"
-	ActBugReport     Action = "bug_report"
 	ActFieldNext     Action = "field_next"
 	ActFieldPrev     Action = "field_prev"
 	ActFieldKeep     Action = "field_keep"
@@ -119,8 +115,8 @@ const (
 // AZERTY characters.
 var defaultKeys = map[Action][]string{
 	ActQuit: {"q", "ctrl+c"}, ActHelp: {"?", "f1"}, ActBack: {"esc"},
-	ActSwitchEnv: {"ctrl+e"}, ActFindService: {"ctrl+p"},
-	ActUp: {"k", "up"}, ActDown: {"j", "down"}, ActPageUp: {"pgup", "ctrl+b"}, ActPageDown: {"pgdown", "ctrl+d"},
+	ActSwitchEnv: {"ctrl+e"},
+	ActUp:        {"k", "up"}, ActDown: {"j", "down"}, ActPageUp: {"pgup", "ctrl+b"}, ActPageDown: {"pgdown", "ctrl+d"},
 	ActTop: {"g", "home"}, ActBottom: {"G", "end"}, ActOpen: {"enter"},
 	ActFilter: {"/", "ctrl+f"}, ActSort: {"s"}, ActPreview: {"p"}, ActRefresh: {"r"},
 	ActWindowNext: {"t"}, ActWindowPick: {"T"},
@@ -133,10 +129,10 @@ var defaultKeys = map[Action][]string{
 	ActNextMatch: {"n"}, ActPrevMatch: {"N"}, ActNextError: {">"}, ActPrevError: {"<"},
 	ActPanLeft: {"left"}, ActPanRight: {"right"}, ActPanLeftHalf: {"H"}, ActPanRightHalf: {"L"},
 	ActNextEntry: {"J"}, ActPrevEntry: {"K"},
-	ActJSONView: {"p"}, ActViewTrace: {"v"}, ActCorrelationFromLine: {"ctrl+g"}, ActCorrelationSearch: {"ctrl+x"}, ActDiagnostics: {"d"}, ActPreviousLogs: {"P"},
-	ActErrorGroups: {"E"}, ActPodScope: {"tab"}, ActPodSelector: {"S"}, ActFullscreen: {"F"},
+	ActJSONView: {"p"}, ActViewTrace: {"v"}, ActCorrelationFromLine: {"ctrl+g"}, ActCorrelationSearch: {"ctrl+x"}, ActPreviousLogs: {"P"},
+	ActPodScope: {"tab"}, ActPodSelector: {"S"}, ActFullscreen: {"F"},
 	ActWrap: {"W"}, ActPayload: {"O"}, ActRequestTree: {"h"}, ActTimestamps: {"ctrl+t"}, ActCycleColumns: {"c"}, ActResetDisplay: {"R"}, ActPodID: {"I"}, ActMark: {"m"}, ActAllContainers: {"A"},
-	ActCopy: {"y", "ctrl+y"}, ActCopyRaw: {"Y"}, ActSelect: {"V"}, ActSave: {"ctrl+s"}, ActBugReport: {"B"},
+	ActCopy: {"y", "ctrl+y"}, ActCopyRaw: {"Y"}, ActSelect: {"V"}, ActSave: {"ctrl+s"},
 	ActFieldNext: {"tab"}, ActFieldPrev: {"shift+tab"}, ActFieldKeep: {"="}, ActFieldExclude: {"!"},
 	ActUsage: {"u"}, ActUsageLogs: {"L"}, ActUsageView: {"v"}, ActKafka: {"M"}, ActIsolation: {"i"}, ActRawRecords: {"D"},
 	ActShowMuted: {"M"}, // logs screen; M is Kafka on the services screen

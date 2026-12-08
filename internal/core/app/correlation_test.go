@@ -114,6 +114,7 @@ type found struct {
 	last     ports.CorrelationBatch
 	batches  int
 	progress []ports.CorrelationProgress
+	all      []ports.CorrelationBatch // every batch, with its notices as the port gives them
 }
 
 func (f found) messages() []string {
@@ -152,6 +153,7 @@ func collectCorrelation(t *testing.T, ch <-chan ports.CorrelationBatch) found {
 				return out
 			}
 			out.batches++
+			out.all = append(out.all, b)
 			out.entries = append(out.entries, b.Entries...)
 			out.progress = append(out.progress, b.Progress)
 			for _, n := range b.Notices {
@@ -407,8 +409,8 @@ func TestCorrelationTellsWhenAContainerWasCut(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := collectCorrelation(t, ch)
-	if !got.noticeContaining("newest 2 lines of gateway-0/gateway") {
-		t.Errorf("want a truncation notice for gateway-0, notices = %q", got.notices)
+	if !got.noticeContaining("newest 2 lines of ns-a/gateway-0/gateway") {
+		t.Errorf("want a truncation notice naming the namespace of gateway-0 (M25 F-1), notices = %q", got.notices)
 	}
 	if !slices.Contains(got.messages(), "three trace="+corrUUID) {
 		t.Error("the newest lines are the ones kept")
@@ -528,8 +530,50 @@ func TestCorrelationReportsAContainerItCannotRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := collectCorrelation(t, ch)
-	if len(got.notices) != 4 || !got.noticeContaining("ns-a/gateway-0/gateway not read") {
-		t.Errorf("want one notice per unreadable container, got %q", got.notices)
+	// one notice per unreadable container, then the summary that counts and names them (M25 F-10)
+	if len(got.notices) != 5 || !got.noticeContaining("ns-a/gateway-0/gateway not read") {
+		t.Errorf("want one notice per unreadable container and a summary, got %q", got.notices)
+	}
+	last := got.notices[len(got.notices)-1]
+	if !strings.HasPrefix(last, ports.PartialPrefix+"4 of 4 containers not read (") || !strings.Contains(last, "ns-a/gateway-0/gateway") {
+		t.Errorf("the summary comes last, counts the containers and names them, got %q", last)
+	}
+	var unread int
+	for _, b := range got.all {
+		for _, n := range b.Notices {
+			if n.Unread {
+				unread++
+				if n.Name == "" {
+					t.Errorf("an unread notice names what was not read: %+v", n)
+				}
+			}
+		}
+	}
+	if unread != 4 {
+		t.Errorf("4 notices are marked Unread, got %d", unread)
+	}
+}
+
+// A container that is cut at its line limit was read; one that is gone is not a problem of the search: neither makes the
+// result partial (M25 F-10).
+func TestCorrelationCutAndGoneContainersAreNotPartial(t *testing.T) {
+	f := newCorrFixture(t)
+	f.cluster.PutPod(appPod("ns-a", "gateway-1", "gateway", false)) // no lines set: gone
+	ch, err := planOpen(f.s, t.Context(), f.query())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := collectCorrelation(t, ch)
+	if got.noticeContaining(ports.PartialPrefix) {
+		t.Errorf("nothing was unreadable, notices %q", got.notices)
+	}
+}
+
+func TestPartialSummaryNamesAtMostFive(t *testing.T) {
+	names := []string{"d/p/c", "a/p/c", "b/p/c", "c/p/c", "e/p/c", "f/p/c", "g/p/c"}
+	got := PartialSummary(7, 40, names)
+	if !strings.HasPrefix(got, "partial result: 7 of 40 containers not read (a/p/c, b/p/c, c/p/c, d/p/c, e/p/c, +2 more)") {
+		t.Errorf("sorted, five named, the rest counted: %q", got)
 	}
 }
 

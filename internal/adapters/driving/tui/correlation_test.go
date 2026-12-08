@@ -502,3 +502,43 @@ func TestCorrelationProgressShowsTheLinesRead(t *testing.T) {
 		}
 	}
 }
+
+// M25 F-2: with many cut containers, the status line must still show the notice
+// that asks for an action.
+func TestHeadlineNoticeSkipsCuts(t *testing.T) {
+	cut := "read only the newest 20000 lines of qa-rec/volume-1/volume: the window may hold more"
+	forbidden := "qa-restricted/restricted-blocked-0/restricted-blocked not read: forbidden"
+	unmapped := "2 lines of qa-rec/volume mention the id but no field maps it"
+	for _, tc := range []struct {
+		name string
+		in   []string
+		want string
+	}{
+		{"none", nil, ""},
+		{"only cuts: the first", []string{cut, "read only the newest 20000 lines of qa-rec/volume-2/volume: x"}, cut},
+		{"a refusal after 30 cuts wins over the last one", append(append([]string{}, repeat(cut, 30)...), forbidden, cut), forbidden},
+		{"the first non-cut in the order said", []string{cut, unmapped, forbidden}, unmapped},
+	} {
+		if got := headlineNotice(tc.in); got != tc.want {
+			t.Errorf("%s: headlineNotice = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+func repeat(s string, n int) []string {
+	out := make([]string, n)
+	for i := range out {
+		out[i] = s
+	}
+	return out
+}
+
+// M25 F-10: when containers could not be read, the status line says the result is partial before any single notice.
+func TestHeadlineNoticeShowsThePartialSummaryFirst(t *testing.T) {
+	cut := "read only the newest 20000 lines of qa-rec/volume-1/volume: the window may hold more"
+	one := "qa-rec2/volume-9/volume not read: Unauthorized"
+	sum := ports.PartialPrefix + "9 of 41 containers not read (a, b): the lines of these are missing"
+	if got := headlineNotice([]string{cut, one, sum}); got != sum {
+		t.Errorf("headlineNotice = %q, want the summary", got)
+	}
+}

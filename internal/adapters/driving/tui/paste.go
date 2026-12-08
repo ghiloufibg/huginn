@@ -102,3 +102,21 @@ func skipEscape(s string, i int) int {
 	}
 	return i + 2
 }
+
+// unquoteToken drops the quotes of a pasted single token: "3f2a91c4-..." copied
+// from a JSON line or a shell command is the id, and a filter or a search for
+// the text with its quotes would match no line (M25). Only one token is
+// unquoted: a quoted phrase with spaces may be what the person means to find.
+func unquoteToken(s string) string {
+	t := strings.TrimRight(strings.TrimSpace(s), ",;")
+	if len(t) < 2 {
+		return s
+	}
+	if q := t[0]; (q == '"' || q == '\'' || q == '`') && t[len(t)-1] == q {
+		inner := strings.TrimSpace(t[1 : len(t)-1])
+		if inner != "" && !strings.ContainsAny(inner, " \t\"'`") {
+			return inner
+		}
+	}
+	return s
+}

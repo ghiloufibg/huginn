@@ -236,7 +236,7 @@ func (l *logsScreen) paste(m *Model, text string) (bool, tea.Cmd) {
 		l.startEditing()
 		l.input.Clear()
 	}
-	l.input.insert(text)
+	l.input.insert(unquoteToken(text))
 	l.setTexts()
 	return true, l.schedule()
 }

@@ -124,3 +124,38 @@ func TestPasteInServicesFilter(t *testing.T) {
 		t.Errorf("a paste in the services filter, got %q", s.filter.String())
 	}
 }
+
+// M25: an id copied out of a JSON line or a shell command keeps its quotes. The quotes are not part of the id, and a
+// search or a filter for them finds no line.
+func TestPastedQuotedIDLosesItsQuotes(t *testing.T) {
+	for _, in := range []string{`"` + corrTestID + `"`, `'` + corrTestID + `'`, "`" + corrTestID + "`", `"` + corrTestID + `",`} {
+		m, _ := openLogs(t)
+		m.opts.Correlation = &fakeCorrelation{plan: smallPlan}
+		press(m, "ctrl+x")
+		pasteMsg(m, in)
+		p, ok := m.popup.(*correlationPrompt)
+		if !ok || p.id.String() != corrTestID {
+			t.Fatalf("paste %q: the prompt must hold the bare id, got %#v", in, m.popup)
+		}
+	}
+	m, l := openLogs(t)
+	feed(m, l, traceBatch())
+	press(m, "/")
+	typeText(m, "old")
+	press(m, "enter")
+	pasteMsg(m, `"t2"`)
+	settle(m, l)
+	if l.input.String() != "t2" {
+		t.Fatalf("a quoted id pasted on the logs filters on the bare id, got %q", l.input.String())
+	}
+}
+
+func TestPastedQuotedPhraseKeepsItsQuotes(t *testing.T) {
+	m, l := openLogs(t)
+	feed(m, l, traceBatch())
+	pasteMsg(m, `"request completed"`)
+	settle(m, l)
+	if l.input.String() != `"request completed"` {
+		t.Fatalf("a quoted phrase is text the person may mean to find, got %q", l.input.String())
+	}
+}

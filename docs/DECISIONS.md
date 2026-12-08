@@ -859,7 +859,8 @@ Context: messages often carry a payload on one line: a request body, a serialize
 - **SQL comments are kept as written**: `/* … */` (Hibernate's `use_sql_comments`, also just before the statement, which then starts at the comment) and `--` up to the end of its line; nothing in a comment is laid out, colored as SQL or taken as the end of the statement.
 - **Bound values are not filled in** (owner's choice): Hibernate logs them on other lines (`binding parameter (1:VARCHAR) <- [...]`), which cannot be paired with their statement with certainty when requests run concurrently. The `?` stay as logged.
 - **The demo** logs a query and a request body, so `--demo` shows both.
-- **Left out:** payloads in field values other than the message, XML, SQL dialect specifics, and a statement split over several log lines (with JSON logs, `format_sql=true` keeps it in one message, which works).
+- **Also the body of the exchange** (D-093, M25 F-6): a Logbook line carries its body in a field (`http.body`), not in its message. When an `exchanges` rule recognized the line, `O` and the zoom also read the field the rule maps as `body` (key order and numbers as logged), marked `↳ json · body`; a body already in the message is offered once. No other field is read.
+- **Left out:** payloads in field values other than the exchange body, XML, SQL dialect specifics, and a statement split over several log lines (with JSON logs, `format_sql=true` keeps it in one message, which works).
 
 Status: accepted.
 
@@ -907,5 +908,26 @@ Context: the owner asked for quick wins that make the TUI look better, from a re
 - **One set of state symbols** (`statusMark`): the usage screen used `● ▲ ◌ ✖` where the services screen used `✓ ▲ ↻ ○ ✗`. Both now use the services set, rolling out (`↻`) apart from degraded (`▲`).
 - **Usage.** A bar without a limit has no empty track after its fill, so its open end `▸` reads before `no lim`. The namespace row repeats its hottest pod's memory note dim: the service row under it says the same in colour.
 - **Help** is laid out in two columns when the terminal is wide enough for both, cut at a section (a top-level one, such as GLOBAL, when both columns then fit the screen). The move keys say what they do ("move up one line", "go to the top") where they repeated the key's name.
+
+Status: accepted.
+
+## D-093 Fixes found by the M25 session on a real cluster
+
+Context: M25 ran the correlation search, the request tree and the payloads against a real GKE cluster for the first time ([`deploy/gke-qa/m25/run/phase3/RESULTS.md`](../deploy/gke-qa/m25/run/phase3/RESULTS.md)). Each fix below has a test; none changes a default.
+
+- **A cut container names its namespace** (F-1). "read only the newest N lines of volume-1/volume" was the same text for `qa-rec` and `qa-rec2` (pod names repeat across namespaces): it reads `qa-rec/volume-1/volume` now.
+- **The status line of the correlation view shows a notice that asks for an action** (F-2). It showed only the last notice; with 30 cut containers and one forbidden pod, the forbidden one could not be read. `headlineNotice` shows the first notice that is not a cut, in the order the search said them, and a cut only when nothing else was said.
+- **The "by service" order is named** (F-4): the status line said `oldest first`.
+- **`huginn trace` says `correlation.id_fields` too** (F-5) when nothing is found: the hint named only `trace_id`.
+- **A request whose lines left the buffer is said to** (H-8). The tree showed "describe the lines of your HTTP filter in the format" once newer lines pushed the request out of `logs.buffer_lines`, which sent the user to the exchange rules. It says the lines left the buffer and names `logs.buffer_lines`; a tree whose oldest buffered line is the request's own says `partial: older lines left the buffer`.
+- **SIGHUP restores the terminal** (T-5). Only `os.Interrupt` and `SIGTERM` were caught, so `kill -HUP` left the terminal in the alternate screen with mouse reporting on (a closed terminal needs nothing, a live one needs `reset`). `shutdownSignals` adds it.
+- **Prose is not SQL when it has a comma or ends with a period** (J-6). `sqlLike` counted any `,` or `.` of the statement as the punctuation of a query, so "cannot select node from pool, please retry." was offered `O sql`. Only the select list can carry them now (`select a, b from t`, `select o.id from …`, `select count(*) from …`); `=` and `?` still count anywhere. A query with none of that and no clause (`select id from t`) is still not a payload, as D-089 says.
+
+**The owner's decisions on the M25 findings**, done:
+- **`O` reads the body of the exchange** (F-6). A line an `exchanges` rule recognized offers `O json`/`O sql` on the body field it maps, and the zoom has a section for it that says so (D-089 updated). Nothing else changes: no other field is read.
+- **A pasted id loses its quotes.** Searched with them, `"3f2a..."` could never match, and what is copied from a JSON line or a shell command is meant as the id. `ParseCorrelationID` drops one pair of `"`, `'` or a backtick (and the comma a JSON field leaves); the correlation prompt and the logs filter drop the quotes of a pasted single token, and keep those of a quoted phrase with spaces (it may be the text to find). D-083 updated by this entry.
+- **A search reads every container it can and says which it could not** (F-10). A container or a namespace that cannot be read (forbidden, unreachable, an expired credential) is a notice with `Unread` and the name `namespace/pod/container`; the search goes on, ends with one summary notice (`partial result: 9 of 41 containers not read (…): the lines of these are missing`, at most five names, the notices before it name all with their reason), which the correlation view shows first. `huginn trace` prints the lines it found, then exits **3** (`ExitPartial`), also when it found nothing, because the id may be in an unread container. A container cut at its line limit, or gone, is not unread. A script that needs the whole answer tests for `0`.
+- **Four bound keys with no feature behind them were removed** (the crosscheck findings). `ctrl+p` find service (deferred to M5 and never built), `d` diagnostics, `E` error groups and `B` bug report had default keys and no handler: pressed in the demo they did nothing, and they were in no help group. The actions and their keys are removed; they come back with their features. The six real keys the README tables lacked (`u`, `home`, `end`, `ctrl+b`, `ctrl+d`, `ctrl+y`) are now in them. This also withdraws two M25 results (L-11 and S-7), which had passed on screens where nothing had opened.
+- **The plans are corrected** (M22 and M25): the exit codes (an unknown environment and a bad flag value exit **1**), the keys that do not exist, the 200,000-line fixture the node cannot keep, J-2's Logbook body, and a new case X-17 for the partial result.
 
 Status: accepted.

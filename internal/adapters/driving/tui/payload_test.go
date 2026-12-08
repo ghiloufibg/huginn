@@ -19,12 +19,19 @@ func TestFindPayloads(t *testing.T) {
 		{`request failed body={"orderId":"ord_1","items":[{"qty":2}]} status=500`, []string{`json: {"orderId":"ord_1","items":[{"qty":2}]}`}},
 		{`batch [{"id":1},{"id":2}] stored`, []string{`json: [{"id":1},{"id":2}]`}},
 		{`sent "{\"event\":\"created\",\"id\":42}" to the topic`, []string{`json: {"event":"created","id":42}`}},
+		// A select list with commas, a period or a function is a query without a where.
+		{`select a.id, b.name from accounts a, banks b`, []string{`sql: select a.id, b.name from accounts a, banks b`}},
+		{`select count(*) from audit_log`, []string{`sql: select count(*) from audit_log`}},
 		{`select u.id from users u where u.email=?`, []string{`sql: select u.id from users u where u.email=?`}},
 		{`statement [SELECT count(*) FROM t WHERE (a = 1)]; took 3ms`, []string{`sql: SELECT count(*) FROM t WHERE (a = 1)`}},
 		{`query: delete from sessions where expires_at < now(); deleted 3`, []string{`sql: delete from sessions where expires_at < now()`}},
 		{`slow select x.id from orders x where x.total > 10 payload={"a":1}`, []string{`sql: select x.id from orders x where x.total > 10`, `json: {"a":1}`}},
 		// Not payloads.
 		{`cannot select a node from the pool`, nil},
+		// M25 J-6: prose that ends with a period or has a comma after "from" is not a query.
+		{`cannot select node from pool, please retry.`, nil},
+		{`select the best option from the menu, then update the settings.`, nil},
+		{`select a node from the pool. Retry later, please.`, nil},
 		{`[exec-1] started [1, 2] {}`, nil},
 		{`map {a=1, b=2} and {"broken": }`, nil},
 		{"colored \x1b[31m{\"a\":1}\x1b[0m", []string{`json: {"a":1}`}},
@@ -256,4 +263,52 @@ func FuzzFindSQLMatchesTheRegex(f *testing.F) {
 			t.Fatalf("%q: regex %v, sqlStartIndex %v", msg, want, got)
 		}
 	})
+}
+
+// M25 F-6: a Logbook line carries its body in a field, not in its message. The exchange the rules recognized holds
+// it, and O reads it from there.
+func TestPayloadOfAnExchangeBodyIsOfferedAndOpened(t *testing.T) {
+	m, l := openLogs(t)
+	feed(m, l, requestBatch())
+	render(m, 140, 24)
+	press(m, "g")
+	for range 40 { // to the request line: its message is "incoming request", its body is JSON
+		if e, ok := l.entryAt(l.displayCursor()); ok && e.Message == "incoming request" {
+			break
+		}
+		press(m, "j")
+	}
+	if got := l.cursorPayload(); got != "json" {
+		t.Fatalf("the key bar offers O json on a line whose exchange has a JSON body, got %q", got)
+	}
+	press(m, "O")
+	plain := ansi.Strip(render(m, 140, 40))
+	for _, want := range []string{"↳ json · body", `"orderId": "ord_8f91a2"`, `"currency": "EUR"`} {
+		if !strings.Contains(plain, want) {
+			t.Fatalf("O opens the body of the exchange: missing %q:\n%s", want, plain)
+		}
+	}
+	press(m, "R")
+	press(m, "enter")
+	zoom := ansi.Strip(render(m, 140, 40))
+	if !strings.Contains(zoom, "JSON") || !strings.Contains(zoom, "pretty printed from the body of the exchange") {
+		t.Fatalf("the zoom has a JSON section that says where it comes from:\n%s", zoom)
+	}
+}
+
+func TestPayloadOfABodyAlreadyInTheMessageIsOfferedOnce(t *testing.T) {
+	body := `{"a":1,"b":[{"c":2}]}`
+	e := logEntry(-5, podA, domain.LevelInfo, "i.g.Http", "request body="+body)
+	e.Exchange = &domain.ExchangePart{Body: body}
+	if got := entryPayloads(&e); len(got) != 1 || got[0].fromBody {
+		t.Fatalf("the same JSON in the message and in the body is one payload from the message, got %+v", got)
+	}
+	e.Message = "request done"
+	if got := entryPayloads(&e); len(got) != 1 || !got[0].fromBody || got[0].text != body {
+		t.Fatalf("a body only in the exchange is a payload from the body, got %+v", got)
+	}
+	e.Exchange.Body = "plain text, not JSON"
+	if got := entryPayloads(&e); len(got) != 0 {
+		t.Fatalf("a body that is not a payload offers nothing, got %+v", got)
+	}
 }

@@ -25,6 +25,9 @@ type payload struct {
 	// text is the payload as found; for JSON escaped in a string
 	// ({\"a\":1}), unescaped.
 	text string
+	// fromBody: found in the body field of the line's exchange (the field an exchanges rule maps as body), not in
+	// its message. A Logbook line carries its body there (M25 F-6).
+	fromBody bool
 }
 
 type payloadKind int
@@ -324,9 +327,18 @@ func sqlLike(stmt string) bool {
 	case "insert", "update", "delete", "with":
 		return true // their start is already specific
 	}
-	// select … from: also a where, a join… or the punctuation of a query.
-	return clauses > 0 || strings.ContainsAny(stmt, "*=?,.")
+	// select … from: also a where, a join…, or the punctuation of a query. A comma or a period
+	// anywhere in the statement is not that: prose ends with a period and has commas ("cannot
+	// select node from pool, please retry."), and M25 found it taken for SQL. Only the select
+	// list (between select and from) can carry them; the rest counts for = and ?.
+	list := stmt
+	if i := sqlFromWord.FindStringIndex(stmt); i != nil {
+		list = stmt[:i[0]]
+	}
+	return clauses > 0 || strings.ContainsAny(list, "*,.(") || strings.ContainsAny(stmt, "=?")
 }
+
+var sqlFromWord = regexp.MustCompile(`(?i)\sfrom\s`)
 
 // prettyLines returns the payload pretty printed, one string per line,
 // colored by the inks of k.
@@ -660,7 +672,25 @@ func (l *logsScreen) cursorPayload() string {
 	if !ok {
 		return ""
 	}
-	return payloadKinds(findPayloads(e.Message))
+	return payloadKinds(entryPayloads(e))
+}
+
+// entryPayloads are the payloads of a line: those of its message, then those of the body of its exchange when an
+// exchanges rule recognized it (the body is a field of the line, which findPayloads, reading a message, never sees).
+// A body already in the message is not offered twice.
+func entryPayloads(e *domain.LogEntry) []payload {
+	ps := findPayloads(e.Message)
+	if e.Exchange == nil || e.Exchange.Body == "" {
+		return ps
+	}
+	for _, p := range findPayloads(e.Exchange.Body) {
+		if slices.ContainsFunc(ps, func(q payload) bool { return q.text == p.text }) {
+			continue
+		}
+		p.fromBody = true
+		ps = append(ps, p)
+	}
+	return ps
 }
 
 func payloadKinds(ps []payload) string {
@@ -683,7 +713,7 @@ func (l *logsScreen) togglePayload(m *Model) {
 		delete(l.opened, e.Seq)
 		return
 	}
-	if len(findPayloads(e.Message)) == 0 {
+	if len(entryPayloads(e)) == 0 {
 		m.flash("no JSON or SQL in this line")
 		return
 	}
@@ -698,9 +728,13 @@ func (l *logsScreen) togglePayload(m *Model) {
 func (l *logsScreen) payloadRows(m *Model, e *domain.LogEntry, gutter string, w int) []string {
 	k := m.payloadInks()
 	var rows []string
-	for _, p := range findPayloads(e.Message) {
+	for _, p := range entryPayloads(e) {
 		lines := p.prettyLines(k)
-		rows = append(rows, ansi.Truncate(gutter+"  "+m.dim().paint(fmt.Sprintf("↳ %s · %s", p.kind, plural(len(lines), "line"))), w, "…"))
+		origin := ""
+		if p.fromBody {
+			origin = " · body"
+		}
+		rows = append(rows, ansi.Truncate(gutter+"  "+m.dim().paint(fmt.Sprintf("↳ %s%s · %s", p.kind, origin, plural(len(lines), "line"))), w, "…"))
 		for i, line := range lines {
 			if i == payloadMaxRows {
 				more := len(lines) - payloadMaxRows

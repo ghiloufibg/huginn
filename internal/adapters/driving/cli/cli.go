@@ -214,7 +214,11 @@ func traceCommand(h Handlers) *cobra.Command {
 			"Filtering is done here: nothing is searched or written on the cluster. Notices (a container cut, a namespace\n" +
 			"that cannot be read, lines that mention the id but have no mapped trace_id) go to stderr.\n\n" +
 			"A production environment, or a search over many containers (correlation.confirm_above_containers), is\n" +
-			"refused unless --yes is given, as the TUI asks first.",
+			"refused unless --yes is given, as the TUI asks first.\n\n" +
+			"Containers it cannot read (forbidden, unreachable, an expired credential) do not stop the search: the others are\n" +
+			"read and their lines printed, each failure is named on stderr, and the exit code says the result is partial.\n" +
+			"Exit codes: 0 every container read and a line found; 1 no line found (or another error); 2 config or no terminal;\n" +
+			"3 partial: some containers could not be read, so lines may be missing (when nothing was found, the id may be in one).",
 		Example: "  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 -e rec\n" +
 			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 -e prd --since 30m --yes\n" +
 			"  huginn trace 3f2a91c4-1b7e-4d0a-9c55-0e6a7d8b2f10 --raw | jq .\n" +

@@ -68,7 +68,7 @@ Flags
       --version
 ```
 
-Exit codes: `0` success, `1` runtime error or a bad argument (an unknown environment, an invalid flag value), `2` config folder missing or invalid (every problem is printed with its `file:line:column`), or no interactive terminal.
+Exit codes: `0` success, `1` runtime error or a bad argument (an unknown environment, an invalid flag value), `2` config folder missing or invalid (every problem is printed with its `file:line:column`), or no interactive terminal, `3` a `huginn trace` that read only part of its containers (see the correlation search below).
 
 Kafka from a shell (with a `kafka/` folder; no TUI, no Kubernetes needed, read only like the screens):
 
@@ -96,7 +96,7 @@ huginn trace <id> [-e env]                         the lines of the id in time o
       --raw                                        the lines as received, one per line (for jq)
 ```
 
-It reads the logs of the environment's containers and filters here (nothing is searched on the cluster). Without `--yes` a search in a `production: true` environment is refused, as the TUI asks first. Notices (a container cut, a namespace that cannot be read, lines that mention the id without a mapped `trace_id`) go to standard error; no line found exits with `1`.
+It reads the logs of the environment's containers and filters here (nothing is searched on the cluster). Without `--yes` a search in a `production: true` environment is refused, as the TUI asks first. Notices (a container cut, a namespace or a container that cannot be read, lines that mention the id without a mapped `trace_id`) go to standard error; no line found exits with `1`. **A container that cannot be read does not stop the search**: the others are read and their lines printed, each failure is named on standard error with its reason, the last notice counts them (`partial result: 9 of 41 containers not read (…)`), and the exit code is `3`, also when nothing was found (the id may be in a container that could not be read). A script that needs the whole answer tests for `0`.
 
 Environment variables: `HUGINN_ENV`, `HUGINN_CONFIG`, `HUGINN_THEME`, `NO_COLOR` (forces the `none` theme), `HUGINN_DEBUG=1` (diagnostic log in the user cache directory, never on screen), `HUGINN_CPUPROFILE=<file>` (CPU profile of the session for `go tool pprof`).
 
@@ -114,8 +114,9 @@ Pods that no known workload owns are listed too, grouped by owner: a bare pod sh
 
 | Key | Action |
 |---|---|
-| `j` `k` `↑` `↓` `pgup` `pgdn` `g` `G`, mouse wheel | move |
+| `j` `k` `↑` `↓` `pgup` `pgdn` `g` `G`, mouse wheel | move (`ctrl+b` / `ctrl+d` also page up / down, `home` / `end` also top / bottom) |
 | `enter` | open the repository |
+| `u` | resource usage (CPU and memory) per namespace and service, from the Metrics API (see Resource usage screen) |
 | `M` | Kafka topics of the repository, read only (repositories marked `K`; only with a `kafka/` folder) |
 | `/` or `ctrl+f` | filter by name (enter keeps, esc clears) |
 | `s` | sort: status, name, restarts, age |
@@ -139,17 +140,17 @@ The pod strip shows each pod's state: a container that is not running says `wait
 
 | Key | Action |
 |---|---|
-| `j` `k` `pgup` `pgdn` `g` `G`, mouse wheel | move (`G` returns to the live tail) |
+| `j` `k` `pgup` `pgdn` `g` `G`, mouse wheel | move (`G` returns to the live tail; `ctrl+b` / `ctrl+d` also page up / down, `home` / `end` also top / bottom) |
 | `>` `<` | next / previous ERROR |
 | `V` / `m` | select lines: `V` starts a range at the cursor (move to extend, `V` again to end it), `m` marks single lines. The gutter shows `▌` for the range and `*` for marks; `esc` clears the selection |
-| `y` / `Y` | copy the selected lines, or the cursor line, **as shown** (uncolored, never cut, with whole stack traces) or **raw** (the line as received, e.g. the JSON). Only displayed lines are copied. Also in zoom. See `clipboard` in `ui.yaml` |
+| `y` (also `ctrl+y`) / `Y` | copy the selected lines, or the cursor line, **as shown** (uncolored, never cut, with whole stack traces) or **raw** (the line as received, e.g. the JSON). Only displayed lines are copied. Also in zoom. See `clipboard` in `ui.yaml` |
 | `ctrl+s` | save the selected lines, or every displayed line, to a file (`save.dir` in `ui.yaml`), in the form of the last copy; `redact` patterns hide secrets in copies and saves |
 | mouse | click moves the cursor, `shift`+click selects from the cursor, drag selects lines, wheel scrolls; `mouse: false` in `ui.yaml` leaves the mouse to the terminal |
 | `v` | trace view: every line of the service with the same `trace_id`, on all pods, ordered by their own time, with the time since the first one. Filters, levels and pod scope are set aside and come back with `esc`. Also from zoom |
 | `ctrl+g` | every line with this line's `trace_id` (or with the id in a field of `correlation.id_fields`, each line once; see [docs/CONFIG.md](docs/CONFIG.md#correlation-id-fields)) in every namespace of the environment, in time order (reads the logs of every container; asks first in production, or above `correlation.confirm_above_containers`). In zoom too. There `o` cycles oldest first, newest first and grouped by service, the strip above names the services in the order the request went through them, and `y` copies each line with its `namespace/service`. |
 | `ctrl+x` | the same for an id you type or paste, from any screen. Pasting an id on a screen without an open prompt (services, usage, zoom…) opens this prompt with it: paste, then `enter`. |
 | `enter` | zoom on the entry (`J`/`K` next/previous, `p` raw JSON, `enter` hidden fields, `tab`/`shift+tab` select a field, then `=` keep or `!` hide the lines whose field has exactly this value) |
-| `O` | open/close, under the line, the JSON or SQL found in its message, pretty printed and colored (a request body, an event, a query an ORM logged; also JSON escaped in a string). The key bar shows `O json` or `O sql` when the line has one. The zoom always shows them |
+| `O` | open/close, under the line, the JSON or SQL found in its message (or in the body of its exchange, for a line an `exchanges` rule recognized: a Logbook body is a field), pretty printed and colored (a request body, an event, a query an ORM logged; also JSON escaped in a string). The key bar shows `O json` or `O sql` when the line has one. The zoom always shows them |
 | `h` | request tree of the line's request, **in this service only** (the cross-service view is `ctrl+g`): the request it received, the calls it made for it, their status and duration as a waterfall, and its warnings and errors in time order. `enter` on a call shows its request and its reply, when and on which pod each was logged, and their bodies (JSON pretty printed); on a line, zooms on it. Needs `trace_id` and the format's `exchanges` ([docs/CONFIG.md](docs/CONFIG.md#exchanges-the-request-tree)). In zoom too |
 | `f` | follow on/off |
 | `space` | pause / resume (the screen keeps its lines; new ones wait, up to the buffer size, and the lines dropped beyond are counted) |

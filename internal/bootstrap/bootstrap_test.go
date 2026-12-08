@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -204,6 +206,15 @@ func TestBackgroundGuess(t *testing.T) {
 	for v, want := range map[string]string{"": "dark", "15;0": "dark", "0;15": "light", "0;default;7": "light", "12;8": "dark", "garbage": "dark"} {
 		if got := BackgroundGuess(env(map[string]string{"COLORFGBG": v})); got != want {
 			t.Errorf("COLORFGBG=%q: %s, want %s", v, got, want)
+		}
+	}
+}
+
+// M25 T-5: SIGHUP ends the program through the same path as SIGTERM, so that the terminal is restored.
+func TestShutdownSignalsRestoreTheTerminalOnHangup(t *testing.T) {
+	for _, want := range []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGHUP} {
+		if !slices.Contains(shutdownSignals, want) {
+			t.Errorf("shutdownSignals lacks %v: the terminal would not be restored", want)
 		}
 	}
 }

@@ -271,7 +271,7 @@ func (l *logsScreen) corrSummary() []string {
 	if !c.done && c.progress.Containers > 0 {
 		out = append(out, c.scanning())
 	} else if c.done && len(c.notices) > 0 {
-		out = append(out, fmt.Sprintf("%s: %s", plural(len(c.notices), "notice"), strings.TrimSpace(c.notices[len(c.notices)-1])))
+		out = append(out, fmt.Sprintf("%s: %s", plural(len(c.notices), "notice"), headlineNotice(c.notices)))
 	}
 	if len(l.filter.Texts) > 0 {
 		var extra []string
@@ -338,7 +338,7 @@ func (p *correlationPrompt) update(m *Model, k tea.KeyPressMsg) tea.Cmd {
 
 // paste puts a pasted id in the prompt.
 func (p *correlationPrompt) paste(_ *Model, text string) (bool, tea.Cmd) {
-	p.id.insert(text)
+	p.id.insert(unquoteToken(text))
 	p.err = ""
 	return true, nil
 }
@@ -479,4 +479,28 @@ func (l *logsScreen) pathStrip(m *Model, w int) string {
 		parts = append(parts, m.podInk(l.podColor[originKey(o)]).paint(o.String()))
 	}
 	return ansi.Truncate(strings.Join(parts, ""), w, "…")
+}
+
+// headlineNotice is the notice the status line shows when a search ended with
+// several. A container cut at its line limit is the commonest and the least
+// urgent ("read only the newest N lines"); with 30 of them the single
+// unreadable namespace, the one the user must act on, was hidden because the
+// line showed only the last notice (M25 F-2). A notice that is not a cut comes
+// first, in the order the search said them, and a cut is shown only when
+// nothing else was said.
+func headlineNotice(notices []string) string {
+	for _, n := range notices {
+		if strings.HasPrefix(n, ports.PartialPrefix) {
+			return strings.TrimSpace(n) // the share of the containers not read comes before any single one
+		}
+	}
+	for _, n := range notices {
+		if !strings.HasPrefix(n, "read only the ") {
+			return strings.TrimSpace(n)
+		}
+	}
+	if len(notices) == 0 {
+		return ""
+	}
+	return strings.TrimSpace(notices[0])
 }

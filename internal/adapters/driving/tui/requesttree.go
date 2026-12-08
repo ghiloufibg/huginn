@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -23,6 +24,8 @@ type requestScreen struct {
 	traceID string
 
 	tree     domain.RequestTree
+	seen     bool      // the tree had lines once: when it has none now, they left the buffer (M25 H-8)
+	cut      bool      // the oldest line of the buffer is this trace's, and older ones were dropped: the tree may be partial
 	cacheKey [3]uint64 // buffer length, first sequence, dropped: when they change, the tree is built again
 
 	open   map[uint64]bool // exchanges showing their bodies, by the sequence of their first line
@@ -74,6 +77,8 @@ func (s *requestScreen) build() {
 		}
 	}
 	s.tree = domain.BuildRequestTree(lines)
+	s.seen = s.seen || len(s.tree.Inbound)+len(s.tree.Outbound) > 0
+	s.cut = b.Dropped() > 0 && len(lines) > 0 && lines[0].Seq == b.FirstSeq()
 }
 
 func (s *requestScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
@@ -209,6 +214,13 @@ func (s *requestScreen) view(m *Model, w, h int) string {
 		s.rows = nil
 		msg := t.Dim.Render("no request or reply line with trace_id "+s.traceID+" in the loaded lines") + "\n" +
 			t.Dim.Render("describe the lines of your HTTP filter and clients with exchanges in the format (docs/CONFIG.md)")
+		if s.seen {
+			// It had lines: newer ones pushed them out of the buffer. That is not a fault of the format
+			// (M25 H-8: the old text sent the user to the exchange rules).
+			msg = t.Dim.Render("the lines of this request left the buffer: "+plural(s.logs.buf.Len(), "newer line")+" held, "+
+				strconv.FormatUint(s.logs.buf.Dropped(), 10)+" dropped") + "\n" +
+				t.Dim.Render("raise logs.buffer_lines, or open the request again from a shorter window")
+		}
 		return centered(msg, w, h)
 	}
 	head, rows := s.layout(m, w)
@@ -487,6 +499,9 @@ func (s *requestScreen) statusLeft(m *Model) string {
 	}
 	if measured {
 		out += bar.Render("  ·  ~ measured between lines")
+	}
+	if s.cut {
+		out += bar.Render("  ·  ") + t.Warn.Inherit(bar).Render("partial: older lines left the buffer")
 	}
 	return out
 }

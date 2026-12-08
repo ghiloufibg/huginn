@@ -32,11 +32,18 @@ import (
 const (
 	ExitError  = 1 // runtime error
 	ExitConfig = 2 // the config folder is missing or invalid, or no terminal to run in
+	// ExitPartial: huginn trace printed what it found, but some containers could not be read (M25 F-10).
+	ExitPartial = 3
 )
+
+// shutdownSignals end the program the way q does: the screens leave the alternate screen, the mouse and paste modes
+// and show the cursor. SIGHUP is one of them: a kill -HUP from outside (the terminal and its user still there)
+// killed the process with the terminal left in the alternate screen with the mouse on (M25 T-5).
+var shutdownSignals = []os.Signal{os.Interrupt, syscall.SIGTERM, syscall.SIGHUP}
 
 // Main runs Huginn with the given arguments and returns the exit code.
 func Main(args []string, stdout, stderr io.Writer) int {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(context.Background(), shutdownSignals...)
 	defer stop()
 	cmd := cli.NewRootCommand(cli.Handlers{Run: run, KafkaCheck: kafkaCheckCommand, KafkaRead: kafkaReadCommand, Trace: traceCommand}, buildinfo.String())
 	cmd.SetArgs(args)
@@ -44,14 +51,24 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	cmd.SetErr(stderr)
 	if err := cmd.ExecuteContext(ctx); err != nil {
 		fmt.Fprintln(stderr, "huginn:", err)
-		var ce *config.Error
-		var nc noConfigError
-		if errors.As(err, &ce) || errors.As(err, &nc) || errors.Is(err, tui.ErrNoTerminal) {
-			return ExitConfig
-		}
-		return ExitError
+		return exitCode(err)
 	}
 	return 0
+}
+
+// exitCode maps an error to the documented exit code: 2 for a config problem or no terminal, 3 for a search that
+// read only part of its containers, 1 for anything else (a runtime error, a bad argument).
+func exitCode(err error) int {
+	var ce *config.Error
+	var nc noConfigError
+	var pe *PartialError
+	switch {
+	case errors.As(err, &pe):
+		return ExitPartial
+	case errors.As(err, &ce), errors.As(err, &nc), errors.Is(err, tui.ErrNoTerminal):
+		return ExitConfig
+	}
+	return ExitError
 }
 
 // App is everything run needs, resolved from options and configuration.

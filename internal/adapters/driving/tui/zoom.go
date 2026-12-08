@@ -291,12 +291,15 @@ func (z *zoomScreen) structured(m *Model, e *domain.LogEntry) []string {
 		}
 		out = append(out, "")
 	}
-	if ps := findPayloads(e.Message); len(ps) > 0 {
+	if ps := entryPayloads(e); len(ps) > 0 {
 		k := m.payloadInks()
 		for _, p := range ps {
 			title, note := "JSON", "   pretty printed from the message"
 			if p.kind == payloadSQL {
 				title, note = "SQL", "   laid out from the message, one clause a line"
+			}
+			if p.fromBody {
+				note = "   pretty printed from the body of the exchange"
 			}
 			out = append(out, sec(title, note))
 			for _, line := range p.prettyLines(k) {

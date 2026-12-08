@@ -85,7 +85,17 @@ type PodState struct {
 type LogNotice struct {
 	Pod  string
 	Text string
+	// Unread marks a notice of a correlation search that a container, or a whole namespace, could not be read: its
+	// lines are missing from the result, which is then partial. A container cut at its line limit is not unread (it was
+	// read, up to the limit), and neither is one that is gone.
+	// Name is what was not read, "namespace/pod/container" or "namespace".
+	Unread bool
+	Name   string
 }
+
+// PartialPrefix starts the summary notice of a correlation search some containers of which could not be read: the
+// views show it first, since it says that the result is not the whole answer.
+const PartialPrefix = "partial result: "
 
 // LogBatch is what a log session delivers, at most about 30 times a
 // second. Entries are ordered by domain.LogEntry.OrderTime and follow the

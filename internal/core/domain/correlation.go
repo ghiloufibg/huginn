@@ -25,11 +25,17 @@ type CorrelationID struct {
 }
 
 // ParseCorrelationID validates what the user typed or a line carried: spaces
-// around it, the braces of {uuid} and a urn:uuid: prefix are dropped. It
+// around it, one pair of quotes (" ' or a backtick) with the comma a JSON field
+// leaves after it, the braces of {uuid} and a urn:uuid: prefix are dropped. It
 // rejects empty text, text with white space inside and text shorter than 8
 // characters.
+//
+// The quotes are dropped because an id never holds one: searched with them, a
+// pasted "3f2a..." could not match any line, and the person who copies an id
+// out of a JSON line or a shell command means the id (M25 found the search
+// finding nothing for a quoted paste).
 func ParseCorrelationID(s string) (CorrelationID, error) {
-	s = strings.TrimSpace(s)
+	s = unquoteToken(strings.TrimSpace(s))
 	const urn = "urn:uuid:"
 	if len(s) >= len(urn) && strings.EqualFold(s[:len(urn)], urn) {
 		s = strings.TrimSpace(s[len(urn):])
@@ -112,4 +118,18 @@ func CompareCorrelated(a, b *LogEntry) int {
 // CompareCorrelated, keeping the order of equal ones.
 func SortCorrelated(entries []LogEntry) {
 	slices.SortStableFunc(entries, func(a, b LogEntry) int { return CompareCorrelated(&a, &b) })
+}
+
+// unquoteToken drops one pair of matching quotes around s, after a trailing
+// comma or semicolon (a JSON field, a shell argument list), and the spaces
+// inside the pair. Text with a quote that has no match is left alone.
+func unquoteToken(s string) string {
+	s = strings.TrimRight(s, ",;")
+	s = strings.TrimSpace(s)
+	if len(s) >= 2 {
+		if q := s[0]; (q == '"' || q == '\'' || q == '`') && s[len(s)-1] == q {
+			return strings.TrimSpace(s[1 : len(s)-1])
+		}
+	}
+	return s
 }

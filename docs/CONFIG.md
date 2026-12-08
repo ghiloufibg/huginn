@@ -157,7 +157,7 @@ correlation:
 - `huginn trace --id-field NAME` (repeatable) adds names for one run; `--id-pattern` replaces the pattern.
 - No name is built in: they depend on your applications.
 
-**The correlation search from a shell.** `huginn trace <id> [-e env]` prints the lines of one correlation id across the namespaces of an environment, in time order (the aggregated view of `ctrl+g`, without the TUI). It uses the `correlation:` section above and the `trace_id` field of each format (`fields.trace_id`). Flags: `--since` or `--from`/`--to` (default `correlation.default_window`), `--namespace` (repeatable), `--containers app|all`, `--raw` (lines as received, for `jq`), and `--yes`, needed for a `production: true` environment or more than `correlation.confirm_above_containers` containers. Notices go to standard error; no line found exits with `1`. See the README.
+**The correlation search from a shell.** `huginn trace <id> [-e env]` prints the lines of one correlation id across the namespaces of an environment, in time order (the aggregated view of `ctrl+g`, without the TUI). It uses the `correlation:` section above and the `trace_id` field of each format (`fields.trace_id`). Flags: `--since` or `--from`/`--to` (default `correlation.default_window`), `--namespace` (repeatable), `--containers app|all`, `--raw` (lines as received, for `jq`), and `--yes`, needed for a `production: true` environment or more than `correlation.confirm_above_containers` containers. Notices go to standard error; no line found exits with `1`. A container that cannot be read does not stop the search: the others are read, each failure is named on standard error, and the exit code is `3` (partial result). See the README.
 
 ## 4. `environments.yaml`
 
