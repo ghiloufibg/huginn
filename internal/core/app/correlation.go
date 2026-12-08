@@ -241,7 +241,7 @@ func (s *CorrelationSearches) plan(ctx context.Context, q ports.CorrelationQuery
 	if err != nil {
 		return nil, err
 	}
-	p.addTargets(s.Filter, q.Containers, pods, workloads, repoOf)
+	p.addTargets(s.Filter, q.Containers, pods, workloads, repoOf, q.Repo)
 	return p, nil
 }
 
@@ -274,7 +274,9 @@ func (s *CorrelationSearches) repoNames(ctx context.Context, env domain.Env, ws 
 
 // addTargets turns the pods into the containers to read, each with the
 // service it belongs to.
-func (p *corrPlan) addTargets(f domain.ContainerFilter, mode domain.ContainerMode, pods []domain.Pod, ws []domain.Workload, repoOf map[domain.WorkloadRef]string) {
+// only, when set, keeps the pods of that service (the repository name the logs screens use): the fetch of one
+// call of the service journal reads its service and no other (M26 phase 3).
+func (p *corrPlan) addTargets(f domain.ContainerFilter, mode domain.ContainerMode, pods []domain.Pod, ws []domain.Workload, repoOf map[domain.WorkloadRef]string, only string) {
 	slices.SortFunc(pods, func(a, b domain.Pod) int {
 		if a.Namespace != b.Namespace {
 			return cmpString(a.Namespace, b.Namespace)
@@ -300,6 +302,9 @@ func (p *corrPlan) addTargets(f domain.ContainerFilter, mode domain.ContainerMod
 		}
 		if service == "" {
 			service = pod.Name
+		}
+		if only != "" && service != only {
+			continue
 		}
 		key := domain.Origin{Namespace: pod.Namespace, Service: service, Workload: workload}
 		origin := origins[key]

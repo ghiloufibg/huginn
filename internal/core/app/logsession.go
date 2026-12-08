@@ -225,6 +225,9 @@ func (s *LogSessions) formatFor(q ports.LogQuery, container string) ports.LogFor
 	if q.NoMute {
 		f.Mute = nil
 	}
+	if q.CallsOnly { // the service journal over a long window keeps the calls, not their lines
+		f.Mute = f.Mute.WithCallsOnly()
+	}
 	return f
 }
 

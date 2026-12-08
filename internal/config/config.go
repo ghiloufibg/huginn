@@ -10,6 +10,7 @@ package config
 import (
 	"fmt"
 	"regexp"
+	"slices"
 
 	"go.yaml.in/yaml/v3"
 
@@ -231,10 +232,15 @@ type Format struct {
 type Exchange struct {
 	Name         string            `yaml:"name" doc:"Shown in the request tree, e.g. http in." required:"true"`
 	Direction    string            `yaml:"direction" doc:"inbound: requests the service receives; outbound: calls it makes." enum:"inbound,outbound" required:"true"`
-	Request      ExchangeLines     `yaml:"request" doc:"Which lines are the requests." required:"true"`
-	Response     ExchangeLines     `yaml:"response" doc:"Which lines are the replies." required:"true"`
+	Request      ExchangeLines     `yaml:"request" doc:"Which lines are the requests. With response and pair_by, for a library that logs the request and the reply apart; or describe one-line exchanges with line."`
+	Response     ExchangeLines     `yaml:"response" doc:"Which lines are the replies."`
+	Line         ExchangeLines     `yaml:"line" doc:"Which lines are a whole exchange: an access log that writes the method, the target, the status and the duration of a call on one line, after it ended. Its named groups method, target, status, duration, caller and body give the values. Use line, or request with response and pair_by, never both."`
 	Fields       ExchangeFieldsMap `yaml:"fields" doc:"Where the values of an exchange are: fields of the line (JSON paths, regex groups, extracted fields). A group of the lines' pattern with the same name (method, target, status, duration, body) wins."`
-	PairBy       []string          `yaml:"pair_by" doc:"Fields whose values are the same on a request and its reply and tell it from the other exchanges in flight: an id written on both, or thread for a client making one call at a time. A reply is paired with the latest unpaired request of the same pod with these values; lines missing one are never paired." required:"true"`
+	PairBy       []string          `yaml:"pair_by" doc:"Fields whose values are the same on a request and its reply and tell it from the other exchanges in flight: an id written on both, or thread for a client making one call at a time. A reply is paired with the latest unpaired request of the same pod with these values; lines missing one are never paired."`
+	Skip         []string          `yaml:"skip" doc:"Globs on the target, without its query string, of the calls the service journal (J) leaves out: health probes, metrics. * does not cross a /; dir/** is dir and everything under it. The journal says how many it left out."`
+	LinesBy      []string          `yaml:"lines_by" doc:"How the service journal (J) finds the lines of a call: [trace_id] (default), or [trace_id, thread], which also gives a call that has no trace the lines of its thread between its request and its reply. Inferred, marked as such on screen, and refused when two calls ran on the thread at once or the call has no reply."`
+	Routes       []string          `yaml:"routes" doc:"Route templates for the journal's grouping by endpoint (E), e.g. /v1/users/{name}/orders: a segment {x} matches any one segment. A target no template matches has its numeric, UUID and hexadecimal segments replaced by {id}, {uuid} and {hex}."`
+	Query        string            `yaml:"query" doc:"What the journal does with the query string of a target: dim (default: dim, cut first, still redacted), hide, or show." enum:"dim,hide,show"`
 	DurationUnit string            `yaml:"duration_unit" doc:"Unit of a duration logged as a bare number. Default ms. A duration with a unit (148ms, 1.2s) is read as written." enum:"ns,us,ms,s"`
 }
 
@@ -246,11 +252,13 @@ type ExchangeLines struct {
 
 // ExchangeFieldsMap names the fields holding the values of an exchange.
 type ExchangeFieldsMap struct {
-	Method   string `yaml:"method" doc:"HTTP method or operation, from the request line (else the reply)."`
-	Target   string `yaml:"target" doc:"URL, path or destination, from the request line (else the reply)."`
-	Status   string `yaml:"status" doc:"Status of the reply, e.g. an HTTP status: 5xx is drawn as failed, 4xx as rejected."`
-	Duration string `yaml:"duration" doc:"Duration logged on the reply; without it, the time between the request and reply lines is shown."`
-	Body     string `yaml:"body" doc:"Body of each line: the request's on the request, the reply's on the reply. An object is kept as JSON."`
+	Method   string            `yaml:"method" doc:"HTTP method or operation, from the request line (else the reply)."`
+	Target   string            `yaml:"target" doc:"URL, path or destination, from the request line (else the reply)."`
+	Status   string            `yaml:"status" doc:"Status of the reply, e.g. an HTTP status: 5xx is drawn as failed, 4xx as rejected."`
+	Duration string            `yaml:"duration" doc:"Duration logged on the reply; without it, the time between the request and reply lines is shown."`
+	Body     string            `yaml:"body" doc:"Body of each line: the request's on the request, the reply's on the reply. An object is kept as JSON."`
+	Caller   string            `yaml:"caller" doc:"Who sent the request: a remote address, a client id. Shown in the service journal."`
+	Extra    map[string]string `yaml:"extra" doc:"Audit fields, at most 4, as label: field (user: userId, tenant: tenantId). Read from the request and reply lines of a call, the request first; shown in the call's header, searchable in the journal, and part of its audit text. A group of the pattern named like the label wins."`
 }
 
 // Rule returns the exchange as a rule of the core.
@@ -258,16 +266,28 @@ func (e Exchange) Rule() (domain.ExchangeRule, error) {
 	dir := map[string]domain.ExchangeDirection{"inbound": domain.Inbound, "outbound": domain.Outbound}[e.Direction]
 	r := domain.ExchangeRule{
 		Name: e.Name, Direction: dir, PairBy: e.PairBy, DurationUnit: e.DurationUnit,
+		Skip: e.Skip, Query: e.Query, LinesBy: e.LinesBy, Routes: e.Routes,
 		Fields: domain.ExchangeFields{
 			Method: e.Fields.Method, Target: e.Fields.Target, Status: e.Fields.Status,
-			Duration: e.Fields.Duration, Body: e.Fields.Body,
+			Duration: e.Fields.Duration, Body: e.Fields.Body, Caller: e.Fields.Caller,
 		},
+	}
+	labels := make([]string, 0, len(e.Fields.Extra))
+	for l := range e.Fields.Extra {
+		labels = append(labels, l)
+	}
+	slices.Sort(labels) // a map has no order: the header's has
+	for _, l := range labels {
+		r.Fields.Extra = append(r.Fields.Extra, domain.ExtraField{Label: l, Field: e.Fields.Extra[l]})
 	}
 	var err error
 	if r.Request, err = e.Request.matcher("request"); err != nil {
 		return r, err
 	}
 	if r.Response, err = e.Response.matcher("response"); err != nil {
+		return r, err
+	}
+	if r.Line, err = e.Line.matcher("line"); err != nil {
 		return r, err
 	}
 	return r, r.Validate()

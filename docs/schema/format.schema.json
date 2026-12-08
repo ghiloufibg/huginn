@@ -42,9 +42,20 @@
                 "description": "Body of each line: the request's on the request, the reply's on the reply. An object is kept as JSON.",
                 "type": "string"
               },
+              "caller": {
+                "description": "Who sent the request: a remote address, a client id. Shown in the service journal.",
+                "type": "string"
+              },
               "duration": {
                 "description": "Duration logged on the reply; without it, the time between the request and reply lines is shown.",
                 "type": "string"
+              },
+              "extra": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Audit fields, at most 4, as label: field (user: userId, tenant: tenantId). Read from the request and reply lines of a call, the request first; shown in the call's header, searchable in the journal, and part of its audit text. A group of the pattern named like the label wins.",
+                "type": "object"
               },
               "method": {
                 "description": "HTTP method or operation, from the request line (else the reply).",
@@ -61,6 +72,31 @@
             },
             "type": "object"
           },
+          "line": {
+            "additionalProperties": false,
+            "description": "Which lines are a whole exchange: an access log that writes the method, the target, the status and the duration of a call on one line, after it ended. Its named groups method, target, status, duration, caller and body give the values. Use line, or request with response and pair_by, never both.",
+            "properties": {
+              "pattern": {
+                "description": "Go regular expression the message must match. Its named groups method, target, status, duration and body give those values, and a group named like a pair_by field gives its value.",
+                "type": "string"
+              },
+              "when": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Field to glob: every field must be present with a matching value, e.g. {type: request, origin: remote}.",
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "lines_by": {
+            "description": "How the service journal (J) finds the lines of a call: [trace_id] (default), or [trace_id, thread], which also gives a call that has no trace the lines of its thread between its request and its reply. Inferred, marked as such on screen, and refused when two calls ran on the thread at once or the call has no reply.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "name": {
             "description": "Shown in the request tree, e.g. http in.",
             "type": "string"
@@ -72,9 +108,18 @@
             },
             "type": "array"
           },
+          "query": {
+            "description": "What the journal does with the query string of a target: dim (default: dim, cut first, still redacted), hide, or show.",
+            "enum": [
+              "dim",
+              "hide",
+              "show"
+            ],
+            "type": "string"
+          },
           "request": {
             "additionalProperties": false,
-            "description": "Which lines are the requests.",
+            "description": "Which lines are the requests. With response and pair_by, for a library that logs the request and the reply apart; or describe one-line exchanges with line.",
             "properties": {
               "pattern": {
                 "description": "Go regular expression the message must match. Its named groups method, target, status, duration and body give those values, and a group named like a pair_by field gives its value.",
@@ -107,14 +152,25 @@
               }
             },
             "type": "object"
+          },
+          "routes": {
+            "description": "Route templates for the journal's grouping by endpoint (E), e.g. /v1/users/{name}/orders: a segment {x} matches any one segment. A target no template matches has its numeric, UUID and hexadecimal segments replaced by {id}, {uuid} and {hex}.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "skip": {
+            "description": "Globs on the target, without its query string, of the calls the service journal (J) leaves out: health probes, metrics. * does not cross a /; dir/** is dir and everything under it. The journal says how many it left out.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
           "name",
-          "direction",
-          "request",
-          "response",
-          "pair_by"
+          "direction"
         ],
         "type": "object"
       },

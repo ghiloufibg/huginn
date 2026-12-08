@@ -830,3 +830,69 @@ func BenchmarkSessionLive(b *testing.B) {
 		time.Sleep(100 * time.Microsecond)
 	}
 }
+
+// callDecoder decodes "in:<id>" lines as the request of an inbound call, "out:<id>" as a call the service makes, and
+// the others as plain lines.
+type callDecoder struct{}
+
+func (callDecoder) Decode(r domain.RawLine) domain.LogEntry {
+	e := passthrough{}.Decode(r)
+	e.Logger, e.Structured = "app", true
+	switch {
+	case strings.HasPrefix(r.Text, "in:"):
+		e.Exchange = &domain.ExchangePart{Role: domain.ExchangeRequest, Direction: domain.Inbound, Method: "GET", Target: "/x"}
+	case strings.HasPrefix(r.Text, "out:"):
+		e.Exchange = &domain.ExchangePart{Role: domain.ExchangeRequest, Direction: domain.Outbound}
+	}
+	return e
+}
+
+type callDecoders struct{}
+
+func (callDecoders) For(string, string) ports.LogFormat {
+	return ports.LogFormat{Decoder: callDecoder{}}
+}
+
+func TestCallsOnlySessionKeepsTheCallsAndCountsTheRest(t *testing.T) {
+	f := newFixture(t)
+	f.s.Decoders = callDecoders{}
+	f.logs.SetLines("ns", "api-1", "api", []domain.RawLine{
+		line("api-1", t0.Add(-5*time.Minute), "in:1"), line("api-1", t0.Add(-4*time.Minute), "insert into x"),
+		line("api-1", t0.Add(-3*time.Minute), "out:1"), line("api-1", t0.Add(-2*time.Minute), "in:2"),
+		line("api-1", t0.Add(-1*time.Minute), "an error"),
+	}, nil)
+	r, cancel := f.open(t, ports.LogQuery{Follow: true, CallsOnly: true})
+	defer cancel()
+	r.until(20*time.Millisecond, func() bool { return r.history && r.muted >= 3 })
+	for _, e := range r.entries {
+		if !strings.HasPrefix(e, "in:") && !strings.HasPrefix(e, "b") { // the fixture's own second pod, if any
+			t.Errorf("a line that is not a call was kept: %q", e)
+		}
+	}
+	if !slices.Contains(r.entries, "in:1") || !slices.Contains(r.entries, "in:2") {
+		t.Fatalf("both calls kept: %v", r.entries)
+	}
+	if r.mutedBy[domain.CallsOnlyPattern] < 3 || r.muted < 3 {
+		t.Errorf("the lines that are not calls are counted: muted %d by %v", r.muted, r.mutedBy)
+	}
+	// and what comes live is cut the same way
+	r.until(10*time.Millisecond, func() bool { return f.logs.Following("ns", "api-1", "api") == 1 })
+	f.logs.Push("ns", "api-1", line("api-1", t0.Add(100*time.Millisecond), "a live line"))
+	f.logs.Push("ns", "api-1", line("api-1", t0.Add(200*time.Millisecond), "in:3"))
+	r.until(20*time.Millisecond, func() bool { return slices.Contains(r.entries, "in:3") })
+	if slices.Contains(r.entries, "a live line") {
+		t.Errorf("a live line that is not a call was kept: %v", r.entries)
+	}
+}
+
+func TestCallsOnlyOnTopOfMutedLoggers(t *testing.T) {
+	f := newFixture(t)
+	f.s.Decoders = callDecoders{}
+	f.logs.SetLines("ns", "api-1", "api", []domain.RawLine{line("api-1", t0.Add(-time.Minute), "in:1"), line("api-1", t0.Add(-time.Second), "x")}, nil)
+	r, cancel := f.open(t, ports.LogQuery{CallsOnly: true, NoMute: true}) // NoMute shows muted loggers; it does not show non-calls
+	defer cancel()
+	r.until(10*time.Millisecond, func() bool { return r.history })
+	if slices.Contains(r.entries, "x") {
+		t.Errorf("NoMute does not undo calls only: %v", r.entries)
+	}
+}

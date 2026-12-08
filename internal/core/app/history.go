@@ -13,12 +13,6 @@ import (
 	"github.com/ghiloufibg/huginn/internal/core/ports"
 )
 
-// muteBudget is how many more lines than the buffer a container whose
-// format mutes loggers reads, and the history keeps undecoded: muted
-// lines are known only once decoded, and they must not use up the room of
-// the lines shown.
-const muteBudget = 2
-
 // histItem is a history line, kept undecoded until the window is cut.
 type histItem struct {
 	line   domain.RawLine
@@ -177,18 +171,16 @@ func (c *historyCollector) admits(t time.Time) bool {
 }
 
 // offer adds lines of one container, read after those it offered before.
-// muting tells that its format mutes loggers: the collector then keeps
-// muteBudget times more lines. It returns false, keeping nothing, once
+// budget is the times more lines than the buffer its format makes it read
+// (domain.LoggerMute.Budget): the collector then keeps that many. It returns false, keeping nothing, once
 // the collector is closed.
-func (c *historyCollector) offer(q *histQueue, items []histItem, muting bool) bool {
+func (c *historyCollector) offer(q *histQueue, items []histItem, budget int) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
 		return false
 	}
-	if muting {
-		c.size = c.limit * muteBudget
-	}
+	c.size = max(c.size, c.limit*budget)
 	for _, it := range items {
 		if c.n >= c.size && c.beyond(&it) { // would be evicted at once
 			c.evicted++

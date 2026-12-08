@@ -108,3 +108,39 @@ func BenchmarkLoggerMute(b *testing.B) {
 		})
 	}
 }
+
+func TestCallsOnlyKeepsOnlyInboundExchanges(t *testing.T) {
+	in := &LogEntry{Logger: "http", Level: LevelInfo, Exchange: &ExchangePart{Direction: Inbound, Role: ExchangeRequest}}
+	out := &LogEntry{Logger: "client", Level: LevelInfo, Exchange: &ExchangePart{Direction: Outbound, Role: ExchangeRequest}}
+	plain := &LogEntry{Logger: "app", Level: LevelInfo}
+	failure := &LogEntry{Logger: "app", Level: LevelError}
+	noLogger := &LogEntry{Level: LevelInfo}
+	var none *LoggerMute
+	m := none.WithCallsOnly()
+	if m == nil || !m.CallsOnly() || m.Patterns() != nil {
+		t.Fatalf("a nil mute becomes a mute of the non-calls only: %+v", m)
+	}
+	for name, e := range map[string]*LogEntry{"plain": plain, "an error line": failure, "no logger": noLogger, "outbound": out} {
+		if p, ok := m.Match(e); !ok || p != CallsOnlyPattern {
+			t.Errorf("%s is not a call: %q %v", name, p, ok)
+		}
+	}
+	if _, ok := m.Match(in); ok {
+		t.Error("an inbound exchange line is a call")
+	}
+	// it composes with a mute of loggers and leaves the original alone
+	base, err := NewLoggerMute([]string{"pool"}, []Level{LevelError})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := base.WithCallsOnly()
+	if base.CallsOnly() || !c.CallsOnly() || len(c.Patterns()) != 1 {
+		t.Errorf("the copy is calls only with the patterns, the original unchanged: %v %v %v", base.CallsOnly(), c.CallsOnly(), c.Patterns())
+	}
+	if _, ok := c.Match(in); ok {
+		t.Error("calls only does not hide the calls")
+	}
+	if got := [...]int{none.Budget(), base.Budget(), c.Budget()}; got != [3]int{1, MuteBudget, CallsOnlyBudget} {
+		t.Errorf("budgets %v", got)
+	}
+}

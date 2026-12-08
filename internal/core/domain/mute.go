@@ -25,6 +25,47 @@ type LoggerMute struct {
 	prefixes map[string]string
 	lengths  []int
 	keep     LevelSet // levels shown even from a muted logger
+	// callsOnly hides every line that is not an inbound exchange: the calls-only session of the service journal
+	// (M26 phase 3), which keeps the calls and not the lines they caused.
+	callsOnly bool
+}
+
+// CallsOnlyPattern is what the lines hidden by a calls-only session are counted under.
+const CallsOnlyPattern = "(not a call)"
+
+// Budgets: how many times the buffer's lines a container is read when its format hides some. Muted lines are
+// known only once decoded, and they must not use up the room of the lines shown; a calls-only session hides most
+// of what it reads (a call is a dozen lines), so it reads more. Four, not more: the history holds what it reads
+// undecoded, about 350 bytes a line, so the budget bounds the memory of the first load (8 times held 135 MB at the
+// default buffer, 4 times about 70 MB).
+const (
+	MuteBudget      = 2
+	CallsOnlyBudget = 4
+)
+
+// WithCallsOnly returns m that also hides every line that is not an inbound exchange (a nil m is a mute of
+// nothing else). m is not changed.
+func (m *LoggerMute) WithCallsOnly() *LoggerMute {
+	if m == nil {
+		return &LoggerMute{callsOnly: true}
+	}
+	c := *m
+	c.callsOnly = true
+	return &c
+}
+
+// CallsOnly reports a mute that keeps only the calls.
+func (m *LoggerMute) CallsOnly() bool { return m != nil && m.callsOnly }
+
+// Budget is how many times the lines of the buffer a container with this mute is read: 1 for none.
+func (m *LoggerMute) Budget() int {
+	switch {
+	case m == nil:
+		return 1
+	case m.callsOnly:
+		return CallsOnlyBudget
+	}
+	return MuteBudget
 }
 
 // NewLoggerMute compiles patterns; entries of a level in keep are never
@@ -90,6 +131,9 @@ func (m *LoggerMute) Mutes(e *LogEntry) bool {
 // configured. An exact name wins over a prefix, and a longer prefix over
 // a shorter one.
 func (m *LoggerMute) Match(e *LogEntry) (pattern string, ok bool) {
+	if m != nil && m.callsOnly && (e.Exchange == nil || e.Exchange.Direction != Inbound) {
+		return CallsOnlyPattern, true
+	}
 	if m == nil || e.Logger == "" || m.keep[e.Level] {
 		return "", false
 	}

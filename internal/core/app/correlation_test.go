@@ -838,3 +838,35 @@ func TestCorrelationReadsANamespaceNamedTwiceOnce(t *testing.T) {
 		})
 	}
 }
+
+// M26 phase 3: the fetch of one call of the service journal reads its service and no other, and reads nothing when
+// no pod belongs to it.
+func TestCorrelationRestrictedToOneService(t *testing.T) {
+	f := newCorrFixture(t)
+	q := f.query()
+	q.Repo = "orders"
+	plan, err := f.s.Plan(t.Context(), q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.Containers != 2 || plan.Pods != 2 || plan.Services != 1 {
+		t.Fatalf("plan = %+v, want the 2 pods of orders only", plan)
+	}
+	ch, err := f.s.Open(t.Context(), plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := collectCorrelation(t, ch)
+	if len(got.entries) != 2 {
+		t.Fatalf("orders holds 2 matching lines, got %q", got.messages())
+	}
+	for _, e := range got.entries {
+		if e.Origin.Service != "orders" {
+			t.Errorf("a line of %s came from a service that was not asked for", e.Origin)
+		}
+	}
+	q.Repo = "nobody"
+	if plan, err := f.s.Plan(t.Context(), q); err != nil || plan.Containers != 0 {
+		t.Errorf("a service with no pod reads no container: %+v, %v", plan, err)
+	}
+}

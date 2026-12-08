@@ -134,3 +134,27 @@ func BenchmarkDecodeWithExchanges(b *testing.B) {
 		})
 	}
 }
+
+// M26: an access log writes the whole call on one line, after it ended (the reference screen of the journal is
+// Gitea's). A regex decoder tags it as a complete exchange, with its caller, and a skip glob marks a probe.
+func TestRegexDecoderRecognizesOneLineExchanges(t *testing.T) {
+	rule := domain.ExchangeRule{
+		Name: "http access", Direction: domain.Inbound, Skip: []string{"/health"}, Query: "dim",
+		Line:   domain.ExchangeMatcher{Pattern: regexp.MustCompile(`^completed (?P<method>[A-Z]+) (?P<target>\S+) for (?P<caller>\S+), (?P<status>\d{3}) .* in (?P<duration>[\d.]+ms)`)},
+		Fields: domain.ExchangeFields{},
+	}
+	d := NewRegex(RegexProfile{Name: "gitea", Pattern: regexp.MustCompile(`^(?P<time>\S+ \S+) (?P<message>.*)$`), TimeFormat: "2006/01/02 15:04:05", Exchanges: []domain.ExchangeRule{rule}})
+	e := d.Decode(domain.RawLine{Text: "2025/12/25 08:04:30 completed GET /api/v1/repos/search?access_token=19d5d3b for 172.18.0.1:51824, 200 OK in 1076.2ms @ repo/repo.go:43"})
+	p := e.Exchange
+	if p == nil || p.Role != domain.ExchangeComplete || p.Method != "GET" || p.Target != "/api/v1/repos/search?access_token=19d5d3b" ||
+		p.Status != "200" || p.Duration != "1076.2ms" || p.Caller != "172.18.0.1:51824" || p.Key != "" || p.Skip || p.Query != "dim" {
+		t.Fatalf("a whole exchange: %+v", p)
+	}
+	e = d.Decode(domain.RawLine{Text: "2025/12/25 08:04:31 completed GET /health for 10.0.0.1:1, 200 OK in 0.1ms"})
+	if p := e.Exchange; p == nil || !p.Skip {
+		t.Fatalf("a probe the rule skips: %+v", p)
+	}
+	if e := d.Decode(domain.RawLine{Text: "2025/12/25 08:04:32 something else"}); e.Exchange != nil {
+		t.Errorf("another line is not an exchange: %+v", e.Exchange)
+	}
+}

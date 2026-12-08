@@ -65,6 +65,10 @@ type LogQuery struct {
 	Previous bool
 	// NoMute shows the lines of the loggers the log formats mute.
 	NoMute bool
+	// CallsOnly keeps only the lines an inbound exchange rule of the format recognizes (the service journal over
+	// a long window, M26 phase 3): the rest is counted as muted, not kept. A container is then read up to
+	// domain.CallsOnlyBudget times the buffer's lines, so the buffer holds calls and not the lines they caused.
+	CallsOnly bool
 }
 
 // PodState is a pod of a log session as the pod strip shows it.
@@ -170,6 +174,10 @@ type CorrelationQuery struct {
 	// empty means all of them. Namespaces outside the environment are an
 	// error: a search never reads another environment.
 	Namespaces []string
+	// Repo, when set, restricts the search to the pods of that service (the repository name of the services
+	// screen): the lines of one call in the service journal are read from its own service, not from the
+	// environment. Empty: every service.
+	Repo string
 	// Containers says which containers are read: application containers
 	// (default) or all of them.
 	Containers domain.ContainerMode

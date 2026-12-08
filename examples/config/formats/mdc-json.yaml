@@ -50,8 +50,12 @@ exchanges:
     direction: inbound
     request:  { when: { http.type: request,  http.origin: remote } }
     response: { when: { http.type: response, http.origin: local } }
-    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, body: http.body, caller: http.remote }
     pair_by: [http.correlation]
+    skip: ["/actuator/**"]       # probes are not calls of the journal (the lines stay in the logs)
+    # query: dim                 # dim (default), hide or show the query string of a target
+    # routes: ["/v1/users/{name}/orders"]   # templates for the endpoints view (E); ids are templated by shape
+    # lines_by: [trace_id, thread]          # opt-in: a call with no trace gets its thread's lines (inferred, marked)
   - name: http out
     direction: outbound
     request:  { when: { http.type: request,  http.origin: local } }

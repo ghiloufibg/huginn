@@ -489,11 +489,113 @@ layout: basic
 		"request.pattern: error parsing regexp",
 		`exchanges[1].name: "a" is already exchanges[0]`,
 		`invalid exchange rule "a": response needs when or pattern`,
-		`missing required key "pair_by"`,
+		`pair_by needs at least one field`,
 		"exchanges: exchanges are for the json and regex decoders",
 	} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("missing %q in:\n%s", want, msg)
+		}
+	}
+}
+
+// M26: a rule may describe one-line exchanges (an access log), with skip, query and caller.
+func TestExchangeLineRule(t *testing.T) {
+	fsys := valid()
+	fsys["formats/app.yaml"].Data = []byte(`version: 1
+decoder: regex
+pattern: '^(?P<time>\S+) (?P<level>\w+) (?P<message>.*)$'
+exchanges:
+  - name: http access
+    direction: inbound
+    line: {pattern: '^completed (?P<method>[A-Z]+) (?P<target>\S+) for (?P<caller>\S+), (?P<status>\d{3})'}
+    fields: {caller: caller}
+    skip: ["/actuator/**", "/health"]
+    query: hide
+layout: basic
+`)
+	c, msg := load(t, fsys)
+	if msg != "" {
+		t.Fatal(msg)
+	}
+	r, err := c.Formats[0].Exchanges[0].Rule()
+	if err != nil || r.Line.Pattern == nil || r.Fields.Caller != "caller" || r.Query != "hide" || len(r.Skip) != 2 || r.PairBy != nil {
+		t.Fatalf("rule %+v, %v", r, err)
+	}
+
+	fsys["formats/app.yaml"].Data = []byte(`version: 1
+decoder: regex
+pattern: '^(?P<message>.*)$'
+exchanges:
+  - name: both
+    direction: inbound
+    line: {pattern: 'x'}
+    request: {when: {a: b}}
+    response: {when: {a: c}}
+    pair_by: [id]
+  - name: bad query
+    direction: inbound
+    line: {pattern: 'x'}
+    query: loud
+  - name: bad skip
+    direction: inbound
+    line: {pattern: 'x'}
+    skip: ["["]
+layout: basic
+`)
+	_, msg = load(t, fsys)
+	for _, want := range []string{
+		"line is a whole exchange on one line: it cannot be combined with request, response or pair_by",
+		`query: "loud" is not one of: dim, hide, show`,
+		`invalid skip glob "["`,
+	} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("missing %q in:\n%s", want, msg)
+		}
+	}
+}
+
+// M26 phase 2: audit fields, the routes of the endpoint grouping, and the opt-in thread attribution.
+func TestExchangeAuditRoutesAndLinesBy(t *testing.T) {
+	fsys := valid()
+	fsys["formats/app.yaml"].Data = []byte(`version: 1
+decoder: regex
+pattern: '^(?P<time>\S+) (?P<level>\w+) (?P<message>.*)$'
+exchanges:
+  - name: http access
+    direction: inbound
+    line: {pattern: '^completed (?P<method>[A-Z]+) (?P<target>\S+) (?P<status>\d{3})'}
+    fields: {extra: {user: userId, tenant: tenantId}}
+    lines_by: [trace_id, thread]
+    routes: ["/v1/users/{name}/orders"]
+layout: basic
+`)
+	c, msg := load(t, fsys)
+	if msg != "" {
+		t.Fatal(msg)
+	}
+	r, err := c.Formats[0].Exchanges[0].Rule()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Fields.Extra) != 2 || r.Fields.Extra[0].Label != "tenant" || r.Fields.Extra[1] != (domain.ExtraField{Label: "user", Field: "userId"}) {
+		t.Errorf("extra is read in label order, so the header's order does not depend on a map: %+v", r.Fields.Extra)
+	}
+	if len(r.LinesBy) != 2 || len(r.Routes) != 1 {
+		t.Errorf("lines_by %v routes %v", r.LinesBy, r.Routes)
+	}
+	for name, body := range map[string]string{
+		"five extras":    `fields: {extra: {a: a, b: b, c: c, d: d, e: e}}`,
+		"thread alone":   `lines_by: [thread]`,
+		"unknown by":     `lines_by: [trace_id, time]`,
+		"relative route": `routes: ["users/{x}"]`,
+	} {
+		fsys["formats/app.yaml"].Data = []byte("version: 1\ndecoder: regex\npattern: '^(?P<message>.*)$'\nexchanges:\n  - name: x\n    direction: inbound\n    line: {pattern: 'x'}\n    " + body + "\nlayout: basic\n")
+		c, msg := load(t, fsys)
+		if msg != "" {
+			continue // refused while loading: also fine
+		}
+		if _, err := c.Formats[0].Exchanges[0].Rule(); err == nil {
+			t.Errorf("%s must be refused", name)
 		}
 	}
 }

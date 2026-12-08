@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -46,11 +47,11 @@ func collect(c *historyCollector, f *ports.LogFormat, containers [][]domain.RawL
 				}
 				batch = append(batch, histItem{line: l, format: f, seq: uint64(i)})
 				if len(batch) == historyOfferBatch {
-					c.offer(q, batch, f.Mute != nil)
+					c.offer(q, batch, f.Mute.Budget())
 					batch = batch[:0]
 				}
 			}
-			c.offer(q, batch, f.Mute != nil)
+			c.offer(q, batch, f.Mute.Budget())
 		})
 	}
 	wg.Wait()
@@ -161,7 +162,7 @@ func TestHistoryWithoutSourceTimesStaysBounded(t *testing.T) {
 func TestHistoryRefusesOnceClosed(t *testing.T) {
 	c := newHistoryCollector(10, false)
 	c.close()
-	if c.offer(c.newQueue(), []histItem{{line: domain.RawLine{Time: histAt}}}, false) || !c.isClosed() {
+	if c.offer(c.newQueue(), []histItem{{line: domain.RawLine{Time: histAt}}}, 1) || !c.isClosed() {
 		t.Fatal("a closed collector accepted lines")
 	}
 }
@@ -199,7 +200,7 @@ func TestHistoryQueuesGiveMemoryBack(t *testing.T) {
 			for j, l := range lines[i:min(i+historyOfferBatch, len(lines))] {
 				batch = append(batch, histItem{line: l, format: f, seq: uint64(i + j)})
 			}
-			c.offer(q, batch, false)
+			c.offer(q, batch, 1)
 		}
 	}
 	capacity := 0
@@ -209,4 +210,47 @@ func TestHistoryQueuesGiveMemoryBack(t *testing.T) {
 	if capacity > 3*10000 {
 		t.Fatalf("queues hold %d lines of capacity for a 10 000-line buffer", capacity)
 	}
+}
+
+// A calls-only session reads more lines than the buffer holds, because most of what it reads is not kept: a call is
+// a dozen lines, and the buffer should hold calls.
+func TestHistoryCallsOnlyReadsFourTimesTheBuffer(t *testing.T) {
+	f := &ports.LogFormat{Decoder: loggerDecoder{}, Mute: (*domain.LoggerMute)(nil).WithCallsOnly()}
+	c := newHistoryCollector(100, false)
+	collect(c, f, interleaved(2, 2000, func(_, i int) string { return "app line" }))
+	items, _ := c.close()
+	if len(items) != 100*domain.CallsOnlyBudget {
+		t.Fatalf("%d lines kept undecoded, want %d (four times the buffer)", len(items), 100*domain.CallsOnlyBudget)
+	}
+}
+
+// TestHistoryCallsOnlyMemory: what the history holds undecoded while a calls-only session reads a service, at the
+// default buffer. It is the transient cost of the session's first load, and it is bounded by the budget.
+func TestHistoryCallsOnlyMemory(t *testing.T) {
+	if testing.Short() {
+		t.Skip("holds hundreds of thousands of lines")
+	}
+	const limit = 50000
+	heap := func() uint64 {
+		runtime.GC()
+		var ms runtime.MemStats
+		runtime.ReadMemStats(&ms)
+		return ms.HeapAlloc
+	}
+	line := strings.Repeat("x", 240) // a JSON access log line is a few hundred bytes
+	f := &ports.LogFormat{Decoder: loggerDecoder{}, Mute: (*domain.LoggerMute)(nil).WithCallsOnly()}
+	before := heap()
+	c := newHistoryCollector(limit, false)
+	collect(c, f, interleaved(4, limit*domain.CallsOnlyBudget, func(_, i int) string { return "app " + line }))
+	items, _ := c.close()
+	held := int64(heap()) - int64(before)
+	t.Logf("%d lines held undecoded: %.0f MB (%.0f bytes a line)", len(items), float64(held)/(1<<20), float64(held)/float64(len(items)))
+	if len(items) != limit*domain.CallsOnlyBudget {
+		t.Errorf("%d lines kept, want %d", len(items), limit*domain.CallsOnlyBudget)
+	}
+	// 8 times the buffer held 135 MB (354 bytes a line): too much for a first load. The budget is what bounds it.
+	if held > 100<<20 {
+		t.Errorf("a calls-only history holds %d MB undecoded, budget 100 MB", held>>20)
+	}
+	runtime.KeepAlive(items)
 }

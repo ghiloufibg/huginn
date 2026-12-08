@@ -102,9 +102,7 @@ func (t *tailer) request() ports.LogRequest {
 	req := ports.LogRequest{Scope: t.scope, Namespace: t.ns, Pod: t.name, Container: t.container, Window: t.q.Window, Previous: t.q.Previous}
 	if w := t.q.Window; w.IsHead() { // the first lines, of the previous instance too
 		req.Window.Head = min(w.Head, limit)
-		if t.logFormat().Mute != nil {
-			req.Window.Head *= muteBudget
-		}
+		req.Window.Head *= t.logFormat().Mute.Budget()
 		return req
 	}
 	if t.q.Window.IsRange() && !t.q.Previous {
@@ -113,10 +111,8 @@ func (t *tailer) request() ports.LogRequest {
 		return req
 	}
 	req.Limit = limit
-	if t.logFormat().Mute != nil { // muted lines must not use up the room
-		req.Limit *= muteBudget
-	}
-	if t.q.Previous { // the whole instance, up to the limit
+	req.Limit *= t.logFormat().Mute.Budget() // muted lines must not use up the room
+	if t.q.Previous {                        // the whole instance, up to the limit
 		req.Window = domain.TimeWindow{}
 	}
 	return req
@@ -242,7 +238,7 @@ func (t *tailer) history(ctx context.Context) (historyResult, error) {
 	shown := 0       // lines kept by a head
 	var batch []histItem
 	flush := func() {
-		if len(batch) > 0 && !own && !hc.offer(q, batch, f.Mute != nil) {
+		if len(batch) > 0 && !own && !hc.offer(q, batch, f.Mute.Budget()) {
 			own = true // the history was cut meanwhile
 		}
 		if own {
