@@ -34,7 +34,10 @@ func (f *fakeCorrelation) Open(ctx context.Context, _ ports.CorrelationPlan) (<-
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.ctxs = append(f.ctxs, ctx)
-	return make(chan ports.CorrelationBatch), nil
+	// as the real search: the channel closes when the search is cancelled
+	ch := make(chan ports.CorrelationBatch)
+	go func() { <-ctx.Done(); close(ch) }()
+	return ch, nil
 }
 
 func (f *fakeCorrelation) opened() int {

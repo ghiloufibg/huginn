@@ -88,6 +88,9 @@ type logsScreen struct {
 	// (M switches); muted counts the lines hidden in this session, and
 	// mutedBy per pattern of mute.loggers (help shows them).
 	showMuted bool
+	// callsOnly keeps only the calls of the service (the journal's `c`, M26 phase 3): the buffer then holds calls
+	// and not the lines they caused, so a long window fits in it; a call's lines are read when it is opened.
+	callsOnly bool
 	muted     uint64
 	mutedBy   map[string]uint64
 	// skipped counts entries the session left out because more arrived
@@ -154,6 +157,9 @@ type logsScreen struct {
 	// id across the namespaces (correlation.go); it shows the trace view's
 	// rows, time ordered. originWidth is the width of its origin column.
 	corr *corrState
+	// owner is the screen that reads this one for its own use and shows nothing of it (the call screen of a
+	// calls-only journal); nil for a screen that is shown.
+	owner screen
 	// zoom is the zoom opened over this screen, if any: it follows its entry
 	// when the buffer is renumbered.
 	zoom        *zoomScreen
@@ -226,7 +232,7 @@ func (l *logsScreen) open(m *Model) tea.Cmd {
 		win.From = page.Time
 	}
 	l.more = nil
-	q := ports.LogQuery{Env: domain.Env(m.env.Name), Repo: l.repo, Window: win, Page: page, Follow: l.follow && !l.window.IsHead() && !l.window.Closed(), Previous: l.previous, Containers: l.containerMode, NoMute: l.showMuted}
+	q := ports.LogQuery{Env: domain.Env(m.env.Name), Repo: l.repo, Window: win, Page: page, Follow: l.follow && !l.window.IsHead() && !l.window.Closed(), Previous: l.previous, Containers: l.containerMode, NoMute: l.showMuted, CallsOnly: l.callsOnly}
 	return func() tea.Msg {
 		ch, err := sessions.Open(ctx, q)
 		return logStartedMsg{screen: l, gen: gen, ch: ch, err: err}
@@ -921,6 +927,8 @@ func (l *logsScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		l.togglePayload(m)
 	case keys.Is(key, ActRequestTree):
 		return true, l.openRequestTree(m)
+	case keys.Is(key, ActJournal):
+		return true, l.openJournal(m)
 	default:
 		return false, nil
 	}
@@ -1713,7 +1721,7 @@ func (l *logsScreen) fullHints(m *Model) []hint {
 	return []hint{
 		m.h(ActFilter, "filter"), m.h(ActFilterMode, "filter/highlight"), m.pair(ActNextMatch, ActPrevMatch, "match"),
 		m.h(ActContext, "context"), m.h(ActLevels, "levels"), m.h(ActErrorsOnly, "errors"), m.h(ActWarnAndError, "warn+"),
-		m.h(ActAllLevels, "all"), m.pair(ActNextError, ActPrevError, "error"), m.h(ActOpen, "zoom"), m.h(ActPayload, "json/sql"), m.h(ActRequestTree, "request tree"),
+		m.h(ActAllLevels, "all"), m.pair(ActNextError, ActPrevError, "error"), m.h(ActOpen, "zoom"), m.h(ActPayload, "json/sql"), m.h(ActRequestTree, "request tree"), m.h(ActJournal, "journal"),
 		m.h(ActFollow, "follow"), m.h(ActPause, "pause"), m.h(ActWindowNext, "window"), m.h(ActWindowPick, "windows"),
 		{m.label(ActWindow1) + "…" + m.label(ActWindow7) + " " + m.label(ActWindowTail), "15m…2d tail"},
 		m.h(ActPodScope, "pods"), m.h(ActPodSelector, "select pods/containers"), m.h(ActAllContainers, "all containers"), m.h(ActShowMuted, "muted loggers"), m.h(ActCycleColumns, "hide next column"), m.h(ActColumns, "columns"),

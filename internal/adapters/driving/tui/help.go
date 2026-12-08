@@ -32,7 +32,7 @@ type helpLine struct {
 func helpActions(s screen) (string, []Action) {
 	switch s.(type) {
 	case *servicesScreen:
-		return "Services", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActKafka, ActUsage, ActFilter, ActSort, ActPreview, ActRefresh}
+		return "Services", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActKafka, ActUsage, ActJournal, ActFilter, ActSort, ActPreview, ActRefresh}
 	case *usageScreen:
 		return "Usage", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActUsageLogs, ActUsageView, ActPause, ActPanLeft, ActPanRight, ActPreview, ActFilter, ActSort, ActAllContainers, ActRefresh}
 	case *kafkaTopicsScreen:
@@ -50,9 +50,13 @@ func helpActions(s screen) (string, []Action) {
 			ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActNextError, ActPrevError,
 			ActFollow, ActPause, ActPreviousLogs, ActWindowNext, ActWindowPick, ActWindow1, ActWindow2, ActWindow3, ActWindow4, ActWindow5, ActWindow6, ActWindow7, ActWindowTail, ActWindowHead, ActWindowRange, ActPageNext, ActPagePrev,
 			ActFilter, ActFilterMode, ActRegex, ActAddFilter, ActContext, ActNextMatch, ActPrevMatch, ActLevels, ActErrorsOnly, ActWarnAndError, ActAllLevels,
-			ActOpen, ActPayload, ActRequestTree, ActViewTrace, ActCorrelationFromLine, ActCorrelationSearch, ActSelect, ActMark, ActCopy, ActCopyRaw, ActSave, ActPodScope, ActPodSelector, ActAllContainers, ActShowMuted,
+			ActOpen, ActPayload, ActRequestTree, ActJournal, ActViewTrace, ActCorrelationFromLine, ActCorrelationSearch, ActSelect, ActMark, ActCopy, ActCopyRaw, ActSave, ActPodScope, ActPodSelector, ActAllContainers, ActShowMuted,
 			ActOrder, ActCycleColumns, ActTimestamps, ActPodID, ActColumns, ActFocus, ActResetDisplay, ActWrap, ActPanLeft, ActPanRight, ActPanLeftHalf, ActPanRightHalf, ActFullscreen,
 		}
+	case *journalScreen:
+		return "Journal", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActFilter, ActGroup, ActCallsOnly, ActErrorsOnly, ActWarnAndError, ActAllLevels, ActSort, ActOrder, ActCopy, ActCopyRaw, ActSave, ActCorrelationFromLine, ActWindowNext, ActWindowPick, ActWindow1, ActWindowTail, ActWindowRange, ActPodScope, ActPodSelector, ActFollow, ActPause, ActTimestamps}
+	case *callScreen:
+		return "Call", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActPayload, ActErrorsOnly, ActAllLevels, ActCorrelationFromLine, ActCopy, ActCopyRaw, ActSave}
 	case *zoomScreen:
 		return "Zoom", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActNextEntry, ActPrevEntry, ActJSONView, ActOpen, ActViewTrace, ActRequestTree, ActCorrelationFromLine, ActCopy, ActCopyRaw, ActFieldNext, ActFieldPrev, ActFieldKeep, ActFieldExclude}
 	case *podSelector:

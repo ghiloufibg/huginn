@@ -36,6 +36,12 @@ type Theme struct {
 	// WarnText colors the message of a WARN line, lighter than Warn (not
 	// bold): the level word stays the loudest part.
 	WarnText lipgloss.Style
+	// Badges draw the HTTP verb and the status of a call in the service journal (M26, D-094) as filled
+	// rectangles. Verb badges say what the verb can do to the data (read: quiet, write: accent, delete: magenta),
+	// status badges how the call ended (2xx green, 3xx cyan, 4xx yellow, 5xx red, none outlined): two meanings that
+	// never share a color. Under the none theme they keep a shape (brackets) and an attribute instead.
+	VerbRead, VerbWrite, VerbDelete, VerbOther             lipgloss.Style
+	Status2xx, Status3xx, Status4xx, Status5xx, StatusNone lipgloss.Style
 	// ErrorBadge draws the ERROR level word of a log line as a chip, the
 	// first thing the eye finds when it scans a page of logs.
 	ErrorBadge lipgloss.Style
@@ -150,6 +156,7 @@ var darkPalette = palette{
 func paletteTheme(p palette) Theme {
 	s := lipgloss.NewStyle
 	chip := s().Bold(true).Padding(0, 1)
+	badge := s().Padding(0, 1)
 	pods := make([]lipgloss.Style, len(p.pods))
 	for i, col := range p.pods {
 		pods[i] = s().Bold(true).Foreground(col)
@@ -190,6 +197,15 @@ func paletteTheme(p palette) Theme {
 		WarnText:     s().Foreground(p.warn),
 		Stack:        s().Foreground(p.errText),
 		ErrorBadge:   s().Bold(true).Background(p.bad).Foreground(p.onBad),
+		VerbRead:     badge.Background(p.rule).Foreground(p.text),
+		VerbWrite:    badge.Bold(true).Background(p.accent).Foreground(p.onColor),
+		VerbDelete:   badge.Bold(true).Background(p.pid).Foreground(p.onColor),
+		VerbOther:    badge.Background(p.chip).Foreground(p.chipText),
+		Status2xx:    badge.Background(p.ok).Foreground(p.onColor),
+		Status3xx:    badge.Background(p.info).Foreground(p.onColor),
+		Status4xx:    badge.Bold(true).Background(p.warn).Foreground(p.onColor),
+		Status5xx:    badge.Bold(true).Background(p.bad).Foreground(p.onBad),
+		StatusNone:   badge.Bold(true).Foreground(p.bad).Underline(true),
 		Rule:         s().Foreground(p.rule),
 		Separator:    s().Foreground(p.sep),
 		ErrorRow:     s().Background(p.errRow),
@@ -240,6 +256,15 @@ func ansiTheme(fg, bar, warn color.Color) Theme {
 		WarnText:     lipgloss.NewStyle().Foreground(warn),
 		Stack:        lipgloss.NewStyle().Foreground(lipgloss.Red),
 		ErrorBadge:   lipgloss.NewStyle().Bold(true).Background(lipgloss.Red).Foreground(white),
+		VerbRead:     lipgloss.NewStyle().Padding(0, 1).Background(lipgloss.BrightBlack).Foreground(white),
+		VerbWrite:    lipgloss.NewStyle().Padding(0, 1).Bold(true).Background(lipgloss.Blue).Foreground(white),
+		VerbDelete:   lipgloss.NewStyle().Padding(0, 1).Bold(true).Background(lipgloss.Magenta).Foreground(white),
+		VerbOther:    lipgloss.NewStyle().Padding(0, 1).Background(lipgloss.BrightBlack).Foreground(white),
+		Status2xx:    lipgloss.NewStyle().Padding(0, 1).Background(lipgloss.Green).Foreground(lipgloss.Black),
+		Status3xx:    lipgloss.NewStyle().Padding(0, 1).Background(lipgloss.Cyan).Foreground(lipgloss.Black),
+		Status4xx:    lipgloss.NewStyle().Padding(0, 1).Bold(true).Background(warn).Foreground(lipgloss.Black),
+		Status5xx:    lipgloss.NewStyle().Padding(0, 1).Bold(true).Background(lipgloss.Red).Foreground(white),
+		StatusNone:   lipgloss.NewStyle().Padding(0, 1).Bold(true).Foreground(lipgloss.Red).Underline(true),
 		Rule:         lipgloss.NewStyle().Foreground(lipgloss.BrightBlack),
 		Separator:    lipgloss.NewStyle().Foreground(lipgloss.BrightBlack),
 		Highlight:    lipgloss.NewStyle().Background(lipgloss.Yellow).Foreground(lipgloss.Black).Underline(true),
@@ -281,6 +306,9 @@ func monoTheme() Theme {
 		Popup: plain.Border(lipgloss.RoundedBorder()).Padding(0, 1), PopupTitle: bold,
 		Timestamp: plain, Thread: plain, Logger: plain, PID: plain, ErrorText: bold, WarnText: plain, Stack: plain,
 		ErrorBadge: rev.Bold(true), Rule: plain.Faint(true), Separator: plain.Faint(true),
+		// Without color a badge is a shape and an attribute: the brackets come from badgeText.
+		VerbRead: plain, VerbWrite: bold, VerbDelete: rev, VerbOther: plain,
+		Status2xx: plain, Status3xx: plain, Status4xx: bold, Status5xx: rev.Bold(true), StatusNone: rev.Bold(true),
 		Highlight: rev.Underline(true),
 		Pods:      []lipgloss.Style{bold},
 	}

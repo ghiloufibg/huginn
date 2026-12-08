@@ -11,6 +11,7 @@
      /  ctrl+f        filter as you type                                                            
    Inspect                                                                                          
      enter            open / zoom / apply                                                           
+     J                journal: the calls this service received, one row each; enter shows what each 
    Services                                                                                         
      u                resource usage (CPU, memory) per namespace and service                        
      s                sort: status, name, restarts, age                                             
@@ -23,7 +24,6 @@
      esc              back, close, exit fullscreen, clear the last filter                           
      ctrl+e           switch environment                                                            
      q  ctrl+c        quit                                                                          
-                                                                                                    
                                                                                                     
                                                                                                     
  HELP   keys follow keymap in ui.yaml                                                               

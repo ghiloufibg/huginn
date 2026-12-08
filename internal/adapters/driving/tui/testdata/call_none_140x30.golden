@@ -1,0 +1,30 @@
+ huginn  REC  gke_acme_europe-west1_main / …   services › payment-service › journal › POST /v1/payments   demo · watching · synced 19:14:02 
+ [ POST  ] /v1/payments                                                                                                    [502 ]    93 ms  
+ at 19:04:06.000   caller 10.45.1.2   pod x4k2p   trace T5   lines by trace_id · 5 lines                                                    
+ DID  ◇ call POST vault /v1/tokens → 504 (30 ms)  ✗ 1 error                                                                                 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     +0 ms → request [ POST  ] /v1/payments                                                                                                 
+     +5 ms ⇢ call    [ POST  ] http://vault/v1/tokens                                                                                       
+    +25 ms ⇠ reply   [504 ]    30 ms                                                                                                        
+    +40 ms ← reply   [502 ]    93 ms                                                                                                        
+    +60 ms▌ERROR PaymentService   token creation failed: vault timed out                                                                    
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+ sort name   CALL   5 lines  ·  1 call made  ·  1 error                                                                                     
+ j/k move  enter zoom  O payload  e errors  ctrl+g all services  y copy audit  Y raw  ctrl+s save  esc back  ? help                         

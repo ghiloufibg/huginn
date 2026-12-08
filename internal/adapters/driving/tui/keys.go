@@ -77,6 +77,9 @@ const (
 	ActWrap          Action = "wrap"
 	ActPayload       Action = "payload"
 	ActRequestTree   Action = "request_tree"
+	ActJournal       Action = "journal"
+	ActGroup         Action = "journal_group"
+	ActCallsOnly     Action = "journal_calls_only"
 	ActTimestamps    Action = "timestamps"
 	ActCycleColumns  Action = "columns_cycle"
 	ActResetDisplay  Action = "reset_display"
@@ -131,7 +134,7 @@ var defaultKeys = map[Action][]string{
 	ActNextEntry: {"J"}, ActPrevEntry: {"K"},
 	ActJSONView: {"p"}, ActViewTrace: {"v"}, ActCorrelationFromLine: {"ctrl+g"}, ActCorrelationSearch: {"ctrl+x"}, ActPreviousLogs: {"P"},
 	ActPodScope: {"tab"}, ActPodSelector: {"S"}, ActFullscreen: {"F"},
-	ActWrap: {"W"}, ActPayload: {"O"}, ActRequestTree: {"h"}, ActTimestamps: {"ctrl+t"}, ActCycleColumns: {"c"}, ActResetDisplay: {"R"}, ActPodID: {"I"}, ActMark: {"m"}, ActAllContainers: {"A"},
+	ActWrap: {"W"}, ActPayload: {"O"}, ActRequestTree: {"h"}, ActJournal: {"J"}, ActGroup: {"E"}, ActCallsOnly: {"c"}, ActTimestamps: {"ctrl+t"}, ActCycleColumns: {"c"}, ActResetDisplay: {"R"}, ActPodID: {"I"}, ActMark: {"m"}, ActAllContainers: {"A"},
 	ActCopy: {"y", "ctrl+y"}, ActCopyRaw: {"Y"}, ActSelect: {"V"}, ActSave: {"ctrl+s"},
 	ActFieldNext: {"tab"}, ActFieldPrev: {"shift+tab"}, ActFieldKeep: {"="}, ActFieldExclude: {"!"},
 	ActUsage: {"u"}, ActUsageLogs: {"L"}, ActUsageView: {"v"}, ActKafka: {"M"}, ActIsolation: {"i"}, ActRawRecords: {"D"},

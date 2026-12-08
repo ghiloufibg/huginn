@@ -220,6 +220,11 @@ func (s *servicesScreen) key(m *Model, k tea.KeyPressMsg, rows []domain.ServiceS
 		if len(rows) > 0 && m.kafkaRepos[rows[s.tbl.cursor].Repo] {
 			return true, m.push(newKafkaTopicsScreen(rows[s.tbl.cursor].Repo))
 		}
+	case keys.Is(key, ActJournal):
+		if len(rows) > 0 {
+			l := newLogsScreen(m, rows[s.tbl.cursor].Repo)
+			return true, tea.Batch(m.push(l), m.push(newJournalScreen(l)))
+		}
 	case keys.Is(key, ActUsage):
 		if m.opts.Usage == nil {
 			m.flash("no usage metrics for this cluster")
@@ -511,6 +516,7 @@ func (s *servicesScreen) hints(m *Model) []hint {
 	}
 	if m.opts.Usage != nil {
 		hs = append(hs, m.h(ActUsage, "usage"))
+		hs = append(hs, m.h(ActJournal, "journal"))
 	}
 	return append(hs,
 		m.h(ActFilter, "filter"), m.h(ActSort, "sort"), m.h(ActPreview, "preview"), m.h(ActRefresh, "resync"),

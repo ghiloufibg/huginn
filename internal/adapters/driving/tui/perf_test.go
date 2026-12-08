@@ -239,3 +239,229 @@ func TestLogsScreenMemoryFollowsItsLines(t *testing.T) {
 	}
 	t.Logf("20 logs screens of 10 lines hold %.1f MB", float64(grown)/(1<<20))
 }
+
+// journalLogs is a service that received 4 000 calls of 12 lines each (the request, ten lines it caused, the reply)
+// in a buffer of 50 000 lines, with its journal open (M26).
+func journalLogs(tb testing.TB) (*Model, *journalScreen) {
+	tb.Helper()
+	m, l := openLogs(tb)
+	l.buf = domain.NewLogBuffer(50000)
+	const calls = 4000
+	var batch []domain.LogEntry
+	flush := func() {
+		feed(m, l, ports.LogBatch{Entries: batch})
+		batch = nil
+	}
+	for i := range calls {
+		trace := fmt.Sprintf("T%05d", i)
+		req, rep := callParts(fmt.Sprintf("c%d", i), []string{"GET", "POST", "PUT", "DELETE"}[i%4], fmt.Sprintf("/v1/payments/%d?page=%d", i, i%7), []string{"200", "201", "404", "502"}[i%4], "40", "10.45.1.2")
+		base := i * 10
+		batch = append(batch, jEntry(base, trace, domain.LevelInfo, "i.g.p.HttpLogger", "incoming request", req))
+		for k := range 10 {
+			lvl := domain.LevelDebug
+			if i%97 == 0 && k == 3 {
+				lvl = domain.LevelError
+			}
+			batch = append(batch, jEntry(base+k, trace, lvl, "org.hibernate.SQL", "select id, amount from payments where id = ?", nil))
+		}
+		batch = append(batch, jEntry(base+9, trace, domain.LevelInfo, "i.g.p.HttpLogger", "incoming response", rep))
+		if len(batch) >= 2000 {
+			flush()
+		}
+	}
+	flush()
+	press(m, "J")
+	j, ok := m.top().(*journalScreen)
+	if !ok {
+		tb.Fatalf("the journal is not open: %T", m.top())
+	}
+	_ = m.View()
+	return m, j
+}
+
+// BenchmarkJournalFrame is one frame of the journal of 4 000 calls (the journal is built once).
+func BenchmarkJournalFrame(b *testing.B) {
+	m, _ := journalLogs(b)
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = m.View()
+	}
+}
+
+// BenchmarkJournalRebuild is a frame of the journal built again from the 50 000 lines of the buffer: what each
+// batch of a live stream costs while the journal is open.
+func BenchmarkJournalRebuild(b *testing.B) {
+	m, j := journalLogs(b)
+	b.ReportAllocs()
+	for b.Loop() {
+		j.cacheKey = [3]uint64{}
+		_ = m.View()
+	}
+}
+
+// BenchmarkBuildJournal is the domain's share of the rebuild: pairing and attributing the lines of 4 000 calls.
+func BenchmarkBuildJournal(b *testing.B) {
+	_, j := journalLogs(b)
+	entries := make([]*domain.LogEntry, 0, j.logs.buf.Len())
+	for i := range j.logs.buf.Len() {
+		entries = append(entries, j.logs.buf.At(i))
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = domain.BuildJournal(entries)
+	}
+}
+
+// TestJournalStaysCheapAndFast: a frame of the journal costs about what the logs' do, and a rebuild from 50 000
+// lines stays well under a frame's time (budgets as in TestFramesStayFast: a regression of the algorithm fails, a
+// slower machine does not).
+func TestJournalStaysCheapAndFast(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds a buffer of 50 000 lines")
+	}
+	m, j := journalLogs(t)
+	if len(j.rows) != 4000 {
+		t.Fatalf("4 000 calls, got %d", len(j.rows))
+	}
+	if got := testing.AllocsPerRun(20, func() { _ = m.View() }); got > 3000 {
+		t.Errorf("a frame of the journal: %.0f allocations, budget 3000", got)
+	} else {
+		t.Logf("a frame of the journal: %.0f allocations", got)
+	}
+	const n = 20
+	start := time.Now()
+	for range n {
+		j.cacheKey = [3]uint64{}
+		_ = m.View()
+	}
+	if per := time.Since(start) / n; per > 130*time.Millisecond {
+		t.Errorf("the journal read again from 50 000 lines: %v a frame", per)
+	} else {
+		t.Logf("the journal read again from 50 000 lines: %v a frame", per)
+	}
+}
+
+// TestJournalLeavesNothingBehind: opening and closing the journal and a call 300 times over 50 000 lines must not
+// grow the heap or the goroutines: the screens are dropped on esc, the call's snapshot with them, and the logs
+// screen keeps nothing of them but the payloads the user opened (M26).
+func TestJournalLeavesNothingBehind(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds a buffer of 50 000 lines")
+	}
+	m, j := journalLogs(t)
+	logs := j.logs
+	heap := func() uint64 {
+		runtime.GC()
+		runtime.GC()
+		var ms runtime.MemStats
+		runtime.ReadMemStats(&ms)
+		return ms.HeapAlloc
+	}
+	cycle := func() {
+		press(m, "g", "enter") // a call
+		_ = m.View()
+		press(m, "esc", "esc") // back to the logs
+		press(m, "J")          // a new journal, built from the buffer
+		_ = m.View()
+		j, _ = m.top().(*journalScreen)
+	}
+	for range 20 {
+		cycle() // warm up: caches, pools
+	}
+	g0, h0 := runtime.NumGoroutine(), heap()
+	for range 300 {
+		cycle()
+	}
+	g1, h1 := runtime.NumGoroutine(), heap()
+	if g1 > g0+2 {
+		t.Errorf("goroutines %d → %d after 300 openings", g0, g1)
+	}
+	if grown := int64(h1) - int64(h0); grown > 8<<20 {
+		t.Errorf("heap grew %.1f MB over 300 openings", float64(grown)/(1<<20))
+	} else {
+		t.Logf("heap %+.2f MB, goroutines %d → %d over 300 openings", float64(grown)/(1<<20), g0, g1)
+	}
+	if n := len(logs.opened); n != 0 {
+		t.Errorf("the logs screen keeps %d opened payloads nobody opened", n)
+	}
+	runtime.KeepAlive(logs)
+}
+
+// BenchmarkJournalGroupedFrame is one frame of the endpoints view over 4 000 calls (grouped once).
+func BenchmarkJournalGroupedFrame(b *testing.B) {
+	m, _ := journalLogs(b)
+	press(m, "E")
+	_ = m.View()
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = m.View()
+	}
+}
+
+// BenchmarkJournalGroupedRebuild is the grouped view rebuilt from the buffer: what each batch of a live stream costs
+// while the endpoints are on screen (the calls are built again, then grouped by route).
+func BenchmarkJournalGroupedRebuild(b *testing.B) {
+	m, j := journalLogs(b)
+	press(m, "E")
+	b.ReportAllocs()
+	for b.Loop() {
+		j.cacheKey = [3]uint64{}
+		_ = m.View()
+	}
+}
+
+// TestJournalGroupedStaysCheapAndFast: the endpoints view costs about a frame of the calls, and the rebuild with the
+// grouping stays within the budget of the plain rebuild.
+func TestJournalGroupedStaysCheapAndFast(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds a buffer of 50 000 lines")
+	}
+	m, j := journalLogs(t)
+	press(m, "E")
+	_ = m.View()
+	if got := testing.AllocsPerRun(20, func() { _ = m.View() }); got > 3000 {
+		t.Errorf("a frame of the endpoints: %.0f allocations, budget 3000", got)
+	} else {
+		t.Logf("a frame of the endpoints: %.0f allocations", got)
+	}
+	const n = 20
+	start := time.Now()
+	for range n {
+		j.cacheKey = [3]uint64{}
+		_ = m.View()
+	}
+	if per := time.Since(start) / n; per > 130*time.Millisecond {
+		t.Errorf("the endpoints rebuilt from 50 000 lines: %v a frame", per)
+	} else {
+		t.Logf("the endpoints rebuilt from 50 000 lines: %v a frame", per)
+	}
+}
+
+// BenchmarkBuildJournalByThread is the domain's share when every call has no trace and its rule asks for its thread's
+// lines: 4 000 calls, 10 lines each, on 50 threads.
+func BenchmarkBuildJournalByThread(b *testing.B) {
+	var es []*domain.LogEntry
+	seq := uint64(0)
+	add := func(ms int, thread string, p *domain.ExchangePart, msg string) {
+		seq++
+		e := &domain.LogEntry{Seq: seq, Time: t0.Add(time.Duration(ms) * time.Millisecond), Pod: podA, Thread: thread, Message: msg, Exchange: p}
+		es = append(es, e)
+	}
+	for i := range 4000 {
+		thread := fmt.Sprintf("exec-%d", i%50)
+		ms := (i / 50) * 100 // the 50 threads work at the same time, each on one call at a time
+		req, rep := callParts(fmt.Sprintf("c%d", i), "GET", fmt.Sprintf("/v1/x/%d", i), "200", "40", "")
+		req.ByThread, rep.ByThread = true, true
+		add(ms*1000+i%50, thread, req, "incoming request")
+		for k := range 8 {
+			add(ms*1000+i%50+k+1, thread, nil, "a line")
+		}
+		add(ms*1000+i%50+9, thread, rep, "incoming response")
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		if j := domain.BuildJournal(es); len(j.Calls) != 4000 || !j.Calls[0].ByThread {
+			b.Fatalf("%d calls, by thread %v", len(j.Calls), j.Calls[0].ByThread)
+		}
+	}
+}

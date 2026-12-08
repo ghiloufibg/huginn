@@ -1,0 +1,30 @@
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services › payment-service › journal                 demo · watching · synced 19:14:02 
+ 14 calls  ▌2xx 8  ▌3xx 0  ▌4xx 3  ▌5xx 2  ○ no reply 1     p50 30 ms · p95 1.24 s · slowest 1.24 s                                         
+ VERB       ROUTE                                                     CALLS   2xx   3xx   4xx   5xx       P50      P95  LAST FAILURE        
+ [  GET  ]  /v1/payments/{id}                                             4     2     0     1     1     30 ms    30 ms  19:04:14 [500 ]     
+ [ POST  ]  /v1/payments                                                  2     1     0     0     1     93 ms   142 ms  19:04:06 [502 ]     
+ [DELETE ]  /v1/payments/{id}                                             1     1     0     0     0     18 ms    18 ms  —                   
+ [  GET  ]  /v1/export                                                    1     1     0     0     0    1.24 s   1.24 s  —                   
+ [OPTIONS]  /v1/payments                                                  1     0     0     1     0      1 ms     1 ms  —                   
+ [ POST  ]  /v1/async/a                                                   1     1     0     0     0     50 ms    50 ms  —                   
+ [ POST  ]  /v1/async/b                                                   1     1     0     0     0     50 ms    50 ms  —                   
+ [ POST  ]  /v1/refunds                                                   1     0     0     0     0         —        —  19:04:07 [none]     
+ [ POST  ]  /v1/settle                                                    1     1     0     0     0     30 ms    30 ms  —                   
+ [  PUT  ]  /v1/payments/{id}/lines/{id}                                  1     0     0     1     0      9 ms     9 ms  19:04:04 [409 ]     
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+ grouped by endpoint: enter shows its calls, E or esc comes back   JOURNAL   payment-service  ·  14 calls  ·  10 endpoints  ·  1 hidden by… 
+ j/k move  enter audit  / filter  E endpoints  e failures  w 4xx+  s sort  T window  esc back  ? help                                       

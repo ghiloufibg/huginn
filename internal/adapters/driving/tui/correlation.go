@@ -36,6 +36,8 @@ type corrState struct {
 	confirming bool
 	// byService groups the rows by service, in time order inside each (o).
 	byService bool
+	// repo restricts the search to one service: the fetch of one call of the service journal (M26 phase 3).
+	repo string
 }
 
 // Messages of the search, tagged with the screen and its generation.
@@ -117,7 +119,7 @@ func (l *logsScreen) openCorrelation(m *Model) tea.Cmd {
 }
 
 func (l *logsScreen) correlationQuery(m *Model) ports.CorrelationQuery {
-	return ports.CorrelationQuery{Env: domain.Env(m.env.Name), ID: l.corr.id, Window: l.window, Containers: l.containerMode}
+	return ports.CorrelationQuery{Env: domain.Env(m.env.Name), ID: l.corr.id, Window: l.window, Containers: l.containerMode, Repo: l.corr.repo}
 }
 
 // needsConfirmation: a production environment always asks, since the search
@@ -142,7 +144,7 @@ func (l *logsScreen) updateCorrelation(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 		}
 		if m.needsConfirmation(msg.plan) {
 			l.corr.confirming = true
-			m.popup = &correlationConfirm{screen: l, gen: l.gen}
+			m.popup = &correlationConfirm{screen: l, gen: l.gen, owner: l.owner}
 			return true, nil
 		}
 		return true, l.startSearch(m)
@@ -376,6 +378,9 @@ const (
 type correlationConfirm struct {
 	screen *logsScreen
 	gen    int
+	// owner is the screen on top while the search runs, when the logs screen is hidden behind it (the fetch of a
+	// call in the service journal): esc leaves it. nil: the logs screen itself.
+	owner screen
 }
 
 func (c *correlationConfirm) update(m *Model, k tea.KeyPressMsg) tea.Cmd {
@@ -388,7 +393,11 @@ func (c *correlationConfirm) update(m *Model, k tea.KeyPressMsg) tea.Cmd {
 		return c.screen.startSearch(m)
 	case "esc":
 		m.popup = nil
-		if m.top() == screen(c.screen) {
+		target := c.owner // the screen that reads for a hidden one: the call of the journal
+		if target == nil {
+			target = c.screen
+		}
+		if m.top() == target {
 			m.pop()
 		}
 	}
