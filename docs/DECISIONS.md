@@ -976,3 +976,11 @@ Context: feedback from the owner on every screen: tables should read as tables, 
 - **The reply to the caller** (the one request received, when its reply's body is JSON) is drawn opened at the end of the tree; the request's own details then point to it instead of drawing the body twice.
 
 Status: accepted.
+
+## D-096 Table heads have their own hue
+
+- The band of a table's column titles was a grey one step from the top header's, so the two read as one; tints of their own (indigo, navy) clashed with the grey bars, and a shade of the bar's grey was neither one nor the other. Owner's decision: the band is the bar's own color (`Header` and `TableHead` share it; `classic` 236, `accessible` its bright-black bar), for simplicity. Titles keep the bar's text color, the sorted column's title is underlined. `none` is unchanged.
+- **No rule after a table's group titles.** The status groups of the services screen (and the Kafka topics groups) are a title alone on its line (`FAILING 3`), not `FAILING 3 ────`: the owner did not want a horizontal line between the groups. The title keeps the count; `sectionRule` still draws the section headers of the preview, usage and help.
+- **No red tint on error rows** (reverses the tint of D-088, `Theme.ErrorRow`): the owner found the red background across an error line heavy. An error line is still found by its `ERROR` badge, the red message text and its gutter bar; `tintRow` and the palettes' `errRow` are gone.
+
+Status: accepted.

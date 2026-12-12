@@ -99,7 +99,7 @@ func TestTableHeadIsABandAndCellsStartTheirColumn(t *testing.T) {
 		if w := textWidth(lines[0]); w != 30 {
 			t.Fatalf("sorted %d: the head is %d cells, want the whole width 30", sorted, w)
 		}
-		if strings.Count(lines[0], "\x1b[") == 0 || !strings.Contains(lines[0], "48;5;238") {
+		if strings.Count(lines[0], "\x1b[") == 0 || !strings.Contains(lines[0], "48;5;237") {
 			t.Fatalf("sorted %d: the head has no band: %q", sorted, lines[0])
 		}
 		plain := ansi.Strip(out)

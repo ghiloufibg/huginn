@@ -54,10 +54,6 @@ type Theme struct {
 	// Separator draws the punctuation between a log line's columns and
 	// its message, softer than the columns.
 	Separator lipgloss.Style
-	// ErrorRow is the background of the rows of an error line, across
-	// the width of the view; only a background (the row's segments keep
-	// their colors), none in themes whose colors are the terminal's.
-	ErrorRow lipgloss.Style
 	// Highlight marks text-filter matches (with underline, so it is
 	// visible without color).
 	Highlight lipgloss.Style
@@ -121,8 +117,6 @@ type palette struct {
 	onColor                  color.Color // text on the ok, warn and accent chips
 	onBad, rule              color.Color // text on the error badge; separator lines
 	sep                      color.Color // punctuation before a log message
-	head, headText           color.Color // table heads: band and titles
-	errRow                   color.Color // background of error rows, a red tint
 	pods                     []color.Color
 }
 
@@ -139,8 +133,8 @@ var lightPalette = palette{
 	selected: c(153), selectedText: c(16),
 	match: c(222), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(231),
-	onBad: c(231), rule: c(250), errRow: c(224), sep: c(246),
-	head: c(252), headText: c(235),
+	onBad: c(231), rule: c(250), sep: c(246),
+
 	pods: []color.Color{c(25), c(127), c(23), c(22), c(58), c(91)},
 }
 
@@ -154,8 +148,8 @@ var darkPalette = palette{
 	selected: c(24), selectedText: c(231),
 	match: c(178), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(16),
-	onBad: c(16), rule: c(239), errRow: c(52), sep: c(242),
-	head: c(238), headText: c(255),
+	onBad: c(16), rule: c(239), sep: c(242),
+
 	pods: []color.Color{c(75), c(176), c(80), c(114), c(215), c(141)},
 }
 
@@ -193,8 +187,8 @@ func paletteTheme(p palette) Theme {
 		Body:         s(),
 		Selected:     s().Background(p.selected).Foreground(p.selectedText),
 		TableHeader:  s().Bold(true).Foreground(p.dim),
-		TableHead:    s().Bold(true).Background(p.head).Foreground(p.headText),
-		TableHeadKey: s().Bold(true).Background(p.head).Foreground(p.accent),
+		TableHead:    s().Bold(true).Background(p.bar).Foreground(p.barText),
+		TableHeadKey: s().Bold(true).Background(p.bar).Foreground(p.accent),
 		Prompt:       chip.Background(p.chip).Foreground(p.chipText),
 		Popup:        s().Border(lipgloss.RoundedBorder()).BorderForeground(p.accent).Padding(0, 1),
 		PopupTitle:   s().Bold(true).Foreground(p.accent),
@@ -217,7 +211,6 @@ func paletteTheme(p palette) Theme {
 		StatusNone:   badge.Bold(true).Foreground(p.bad).Underline(true),
 		Rule:         s().Foreground(p.rule),
 		Separator:    s().Foreground(p.sep),
-		ErrorRow:     s().Background(p.errRow),
 		Highlight:    s().Background(p.match).Foreground(p.matchText).Underline(true),
 		Pods:         pods,
 	}

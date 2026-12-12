@@ -135,14 +135,16 @@ func (t *table) render(n int, get func(i int) []cell, flex, w, h int, th *Theme)
 	return strings.Join(lines, "\n")
 }
 
-// titleLine draws a group title followed by a rule to the end of the
-// line: "FAILING 3 ─────────".
+// titleLine draws a group title alone on its line, no rule after it (the
+// owner did not want a line between the groups): "FAILING 3".
 func (t *table) titleLine(i int, title string, w int, th *Theme) string {
 	style, ok := t.titleStyles[i]
 	if !ok {
 		style = th.TableHeader
 	}
-	return sectionRule(th, style, title, w)
+	title = ansi.Truncate(title, max(w-1, 0), "…")
+	line := " " + style.Render(title)
+	return line + strings.Repeat(" ", max(w-1-textWidth(title), 0))
 }
 
 // sectionRule is the one section header of every screen: a title, then a
