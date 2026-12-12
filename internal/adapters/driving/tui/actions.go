@@ -82,7 +82,7 @@ var actions = map[Action]actionInfo{
 	ActRequestTree:   {"Inspect", "request tree: this line's request in this service, its calls, bodies and replies"},
 	ActCallsOnly:     {"Inspect", "journal: keep only the calls (reloads): a long window fits the buffer, and a call's lines are read from the cluster when you open it"},
 	ActGroup:         {"Inspect", "journal: group the calls by endpoint (verb and route): counts by class, p50, p95, last failure; enter shows the calls of one"},
-	ActJournal:       {"Inspect", "journal: the calls this service received, one row each; enter shows what each one did"},
+	ActJournal:       {"Inspect", "journal: the calls this service received, one row each; enter opens a call with its lines"},
 	ActTimestamps:    {"Display", "time format: local, UTC, relative (never hides it)"},
 	ActCycleColumns:  {"Display", "hide the next column (time, level, thread, class), then show them again"},
 	ActResetDisplay:  {"Display", "reset the display (columns, time format, pan, wrap), keep the filters"},

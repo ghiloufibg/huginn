@@ -50,15 +50,21 @@ func helpActions(s screen) (string, []Action) {
 			ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActNextError, ActPrevError,
 			ActFollow, ActPause, ActPreviousLogs, ActWindowNext, ActWindowPick, ActWindow1, ActWindow2, ActWindow3, ActWindow4, ActWindow5, ActWindow6, ActWindow7, ActWindowTail, ActWindowHead, ActWindowRange, ActPageNext, ActPagePrev,
 			ActFilter, ActFilterMode, ActRegex, ActAddFilter, ActContext, ActNextMatch, ActPrevMatch, ActLevels, ActErrorsOnly, ActWarnAndError, ActAllLevels,
-			ActOpen, ActPayload, ActRequestTree, ActJournal, ActViewTrace, ActCorrelationFromLine, ActCorrelationSearch, ActSelect, ActMark, ActCopy, ActCopyRaw, ActSave, ActPodScope, ActPodSelector, ActAllContainers, ActShowMuted,
+			ActOpen, ActRefresh, ActPayload, ActRequestTree, ActJournal, ActViewTrace, ActCorrelationFromLine, ActCorrelationSearch, ActSelect, ActMark, ActCopy, ActCopyRaw, ActSave, ActPodScope, ActPodSelector, ActAllContainers, ActShowMuted,
 			ActOrder, ActCycleColumns, ActTimestamps, ActPodID, ActColumns, ActFocus, ActResetDisplay, ActWrap, ActPanLeft, ActPanRight, ActPanLeftHalf, ActPanRightHalf, ActFullscreen,
 		}
 	case *journalScreen:
-		return "Journal", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActFilter, ActGroup, ActCallsOnly, ActErrorsOnly, ActWarnAndError, ActAllLevels, ActSort, ActOrder, ActCopy, ActCopyRaw, ActSave, ActCorrelationFromLine, ActWindowNext, ActWindowPick, ActWindow1, ActWindowTail, ActWindowRange, ActPodScope, ActPodSelector, ActFollow, ActPause, ActTimestamps}
+		return "Journal", []Action{
+			ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActFilter, ActGroup, ActCallsOnly, ActErrorsOnly, ActWarnAndError, ActAllLevels, ActSort, ActOrder, ActCopy, ActCopyRaw, ActSave, ActCorrelationFromLine,
+			ActWindowNext, ActWindowPick, ActWindow1, ActWindow2, ActWindow3, ActWindow4, ActWindow5, ActWindow6, ActWindow7, ActWindowTail, ActWindowHead, ActWindowRange, ActPageNext, ActPagePrev,
+			ActPodScope, ActPodSelector, ActAllContainers, ActFollow, ActPause, ActTimestamps,
+		}
 	case *callScreen:
 		return "Call", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActPayload, ActErrorsOnly, ActAllLevels, ActCorrelationFromLine, ActCopy, ActCopyRaw, ActSave}
 	case *zoomScreen:
 		return "Zoom", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActNextEntry, ActPrevEntry, ActJSONView, ActOpen, ActViewTrace, ActRequestTree, ActCorrelationFromLine, ActCopy, ActCopyRaw, ActFieldNext, ActFieldPrev, ActFieldKeep, ActFieldExclude}
+	case *requestScreen:
+		return "Request tree", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen}
 	case *podSelector:
 		return "Pod selector", []Action{ActUp, ActDown, ActAllLevels, ActFilter, ActOpen}
 	}
@@ -99,8 +105,51 @@ func newHelpScreen(m *Model, from screen) *helpScreen {
 			helpLine{keys: "!", desc: "invert (as first character; \\! for a literal !)"},
 			helpLine{keys: "ctrl+a", desc: "stack another filter (AND)"},
 			helpLine{keys: "enter / esc", desc: "keep / cancel the edit"})
+		h.lines = append(h.lines, logsPopupHelp(m, l)...)
+	}
+	if _, ok := from.(*requestScreen); ok {
+		h.lines = append(h.lines, helpLine{}, helpLine{section: "ENTER IN THE TREE"},
+			helpLine{keys: m.label(ActOpen), desc: "on a call: show or hide its request and reply, with their bodies"},
+			helpLine{keys: m.label(ActOpen), desc: "on a line, a body row or the reply to the caller: zoom on the log line"})
+	}
+	if _, ok := from.(*journalScreen); ok {
+		h.lines = append(h.lines, helpLine{}, helpLine{section: "IN THE JOURNAL"},
+			helpLine{keys: m.label(ActErrorsOnly), desc: "failures only (5xx, no reply, error lines)"},
+			helpLine{keys: m.label(ActWarnAndError), desc: "4xx and up"},
+			helpLine{keys: m.label(ActAllLevels), desc: "every call"},
+			helpLine{keys: m.label(ActOpen), desc: "open the call (in the endpoints view: its calls)"},
+			helpLine{keys: "!<text>", desc: "in the filter: the calls that do not contain text"})
 	}
 	return h
+}
+
+// logsPopupHelp lists the keys of the pop-ups the logs screen opens: they draw their own hints, the help lists them
+// all in one place.
+func logsPopupHelp(m *Model, l *logsScreen) []helpLine {
+	out := []helpLine{
+		{},
+		{section: "IN THE LEVEL PICKER (" + m.label(ActLevels) + ")"},
+		{keys: "space", desc: "toggle the level under the cursor"},
+		{keys: m.label(ActErrorsOnly) + " / " + m.label(ActWarnAndError) + " / " + m.label(ActAllLevels), desc: "errors only / warn+ / all"},
+		{keys: m.label(ActOpen) + " / " + m.label(ActBack), desc: "apply / cancel"},
+		{},
+		{section: "IN THE COLUMNS PICKER (" + m.label(ActColumns) + ")"},
+		{keys: "p", desc: "pod"},
+	}
+	for _, c := range l.viewColumns(m) {
+		if c.Key != "" {
+			out = append(out, helpLine{keys: c.Key, desc: c.Name})
+		}
+	}
+	return append(out,
+		helpLine{keys: "f", desc: "time format"}, helpLine{keys: "z", desc: "message only"}, helpLine{keys: "r", desc: "reset"},
+		helpLine{}, helpLine{section: "IN THE WINDOW PICKER (" + m.label(ActWindowPick) + ")"},
+		helpLine{keys: m.label(ActWindow1) + "…" + m.label(ActWindowTail) + " " + m.label(ActWindowHead), desc: "pick a window"},
+		helpLine{keys: m.label(ActWindowRange), desc: "a from/to range"},
+		helpLine{keys: m.label(ActOpen) + " / " + m.label(ActBack), desc: "load / cancel"},
+		helpLine{}, helpLine{section: "IN THE RANGE POP-UP (" + m.label(ActWindowRange) + ")"},
+		helpLine{keys: "tab", desc: "switch between from and to"},
+		helpLine{keys: "enter / esc", desc: "load / cancel"})
 }
 
 // mutedHelp lists the lines hidden per pattern of mute.loggers since the

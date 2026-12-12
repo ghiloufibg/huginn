@@ -11,7 +11,7 @@
      /  ctrl+f        filter as you type                                                            
    Inspect                                                                                          
      enter            open / zoom / apply                                                           
-     J                journal: the calls this service received, one row each; enter shows what each 
+     J                journal: the calls this service received, one row each; enter opens a call wit
    Services                                                                                         
      u                resource usage (CPU, memory) per namespace and service                        
      s                sort: status, name, restarts, age                                             

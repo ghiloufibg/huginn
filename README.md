@@ -112,12 +112,15 @@ Pods that no known workload owns are listed too, grouped by owner: a bare pod sh
 
 ## Keys (services screen)
 
+`?` on any screen lists all its keys, those of its pop-ups included; every action and its default keys, for remapping in `ui.yaml`, are in [docs/CONFIG.md](docs/CONFIG.md#keymap-actions).
+
 | Key | Action |
 |---|---|
 | `j` `k` `↑` `↓` `pgup` `pgdn` `g` `G`, mouse wheel | move (`ctrl+b` / `ctrl+d` also page up / down, `home` / `end` also top / bottom) |
 | `enter` | open the repository |
 | `u` | resource usage (CPU and memory) per namespace and service, from the Metrics API (see Resource usage screen) |
 | `M` | Kafka topics of the repository, read only (repositories marked `K`; only with a `kafka/` folder) |
+| `J` | journal of the service: the calls it received (see the logs keys below) |
 | `/` or `ctrl+f` | filter by name (enter keeps, esc clears) |
 | `s` | sort: status, name, restarts, age |
 | `p` | preview of the selected service on/off |
@@ -152,7 +155,7 @@ The pod strip shows each pod's state: a container that is not running says `wait
 | `enter` | zoom on the entry (`J`/`K` next/previous, `p` raw JSON, `enter` hidden fields, `tab`/`shift+tab` select a field, then `=` keep or `!` hide the lines whose field has exactly this value) |
 | `O` | open/close, under the line, the JSON or SQL found in its message (or in the body of its exchange, for a line an `exchanges` rule recognized: a Logbook body is a field), pretty printed and colored (a request body, an event, a query an ORM logged; also JSON escaped in a string). The key bar shows `O json` or `O sql` when the line has one. The zoom always shows them |
 | `h` | request tree of the line's request, **in this service only** (the cross-service view is `ctrl+g`): the request it received, the calls it made for it, their status and duration as a waterfall, and its warnings and errors in time order. `enter` on a call shows its request and its reply, when and on which pod each was logged, and their bodies (JSON pretty printed); on a line, zooms on it. Needs `trace_id` and the format's `exchanges` ([docs/CONFIG.md](docs/CONFIG.md#exchanges-the-request-tree)). In zoom too |
-| `J` | journal of the service (on the services list or its logs): the calls it received, one row each with the verb and the status as badges (`e` failures, `w` 4xx and up, `/` filter, `s` sort, `o` newest first); `E` groups them by endpoint (calls, 2xx to 5xx, p50, p95, last failure); `c` keeps only the calls (reloads: a long window fits the buffer, and a call's lines are read from the cluster when you open it); `enter` opens a call with every line of its `trace_id` in order and what it did (SQL, calls made, errors, audit fields), `y` copies it, `Y` its raw lines, `ctrl+s` saves it, `ctrl+g` follows its trace through every service. Needs an `exchanges` rule in the format ([docs/CONFIG.md](docs/CONFIG.md#the-journal)) |
+| `J` | journal of the service (on the services list or its logs): the calls it received, one row each with the verb and the status as badges (`e` failures, `w` 4xx and up, `/` filter, `s` sort, `o` newest first); `E` groups them by endpoint (calls, 2xx to 5xx, p50, p95, last failure); `c` keeps only the calls (reloads: a long window fits the buffer, and a call's lines are read from the cluster when you open it); `enter` opens a call with every line of its `trace_id` in order and its audit fields, `y` copies it, `Y` its raw lines, `ctrl+s` saves it, `ctrl+g` follows its trace through every service. Needs an `exchanges` rule in the format ([docs/CONFIG.md](docs/CONFIG.md#the-journal)) |
 | `f` | follow on/off |
 | `space` | pause / resume (the screen keeps its lines; new ones wait, up to the buffer size, and the lines dropped beyond are counted) |
 | `P` | previous instance of the restarted containers (why it crashed, OOM, exit); again for the current logs |

@@ -270,7 +270,7 @@ log_columns: [time, level, logger]
 | `theme` | `auto`, `light`, `dark`, `accessible`, `classic`, `none` | `auto` | `auto` asks the terminal for its background color and picks `light` or `dark`. If the terminal does not answer, it uses `COLORFGBG` when set, else `dark`. `light` is for light terminal backgrounds and `dark` for dark ones. Both use fixed 256-color shades with readable contrast on common terminal palettes (VS Code, JetBrains, xterm, Solarized), whatever the terminal's own 16 colors. `accessible` keeps the terminal's 16 colors, `classic` is a k9s-like dark theme, and `none` uses no color. `--theme`, `NO_COLOR` and `HUGINN_THEME` override it. |
 | `paint_background` | bool | `false` | Paint the theme's own background (`light`: white, `dark`: near black) instead of keeping the terminal's. |
 | `key_bar` | `compact`, `full`, `hidden` | `compact` | Key bar at the bottom (`f2` cycles it). |
-| `keymap` | map action → keys | | Replaces all default keys of an action. The action names are those of the help screen (`?`) and the README; for example `follow`, `filter`, `columns_cycle`, `field_next`, `field_prev`, `field_keep` and `field_exclude` for filtering on a field from zoom, or `select`, `mark`, `copy`, `copy_raw` and `save` for copying and saving lines. |
+| `keymap` | map action → keys | | Replaces all default keys of an action. Every action name is in [Keymap actions](#keymap-actions); for example `follow`, `filter`, `columns_cycle`, `field_next`, `field_prev`, `field_keep` and `field_exclude` for filtering on a field from zoom, or `select`, `mark`, `copy`, `copy_raw` and `save` for copying and saving lines. |
 | `log_columns` | list | | Columns shown when a logs screen opens: `pod` and column names from `layouts/`. Without it, every visible column is shown and narrowed automatically. |
 | `clipboard` | `auto`, `osc52`, `system`, `off` | | Where `y`/`Y` copy. `osc52`: the terminal's clipboard, through the OSC 52 sequence, which works over SSH, in tmux (`set -g set-clipboard on`), Windows Terminal, iTerm2, kitty, WezTerm and IDE terminals. `system`: the first command found among `pbcopy`, `wl-copy`, `xclip`, `xsel` and `clip.exe`. `auto`: the terminal, and the system command when one is installed. `off`: no copying. Default `auto`. |
 | `copy.max_bytes` | int | | Largest copy, in bytes. Terminals cap what OSC 52 carries. Past it, nothing is copied and a message says so. Default `1048576` (1 MiB). |
@@ -282,6 +282,101 @@ log_columns: [time, level, logger]
 | `usage.history` | duration | `15m` | How far back the TREND column reaches. Kept in memory while the screen is open; `0s` keeps none. |
 | `usage.view` | `graphic`, `numbers` | `graphic` | How the screen opens. `graphic`: a bar per resource, the state of each service and a summary of the namespace; `numbers`: the table of percentages. The key `v` switches during a session; a terminal narrower than 100 columns always shows the numbers. |
 | `usage.thresholds.warn` / `.crit` | int | `80` / `95` | Percentage of a limit from which a value is shown as a warning / as critical. `1` to `100`, `warn` below `crit`. |
+
+### Keymap actions
+
+Every shortcut of Huginn is an action. `keymap` takes these names; an entry replaces all the default keys of its action (`follow: [f, ctrl+l]`). A key may serve two actions on different screens (`J` is the journal on a list and the next entry in a zoom; `M` Kafka on the services screen, muted loggers on the logs). The help screen (`?`) lists the keys of the screen it is opened from, with the keymap applied, and the keys of its pop-ups (level, columns and window pickers, range pop-up, filter prompt).
+
+| Action | Default keys | What it does |
+|---|---|---|
+| `bottom` | `G` `end` | move: go to the bottom (on logs: back to the live tail) |
+| `down` | `j` `down` | move: move down one line |
+| `next_error` | `>` | move: next ERROR line |
+| `page_down` | `pgdown` `ctrl+d` | move: page down |
+| `page_up` | `pgup` `ctrl+b` | move: page up |
+| `prev_error` | `<` | move: previous ERROR line |
+| `top` | `g` `home` | move: go to the top |
+| `up` | `k` `up` | move: move up one line |
+| `follow` | `f` | time and stream: follow on/off (in a head or a closed range: back to the default window, following) |
+| `kafka_isolation` | `i` | time and stream: Kafka isolation: every record, or committed records only |
+| `kafka_raw` | `D` | time and stream: Kafka records decoded with the Schema Registry, or as their bytes (reads again) |
+| `page_next` | `]` | time and stream: next page of a range that holds more lines than the buffer |
+| `page_prev` | `[` | time and stream: previous page of a range |
+| `pause` | `space` | time and stream: pause / resume (keeps buffering) |
+| `previous_logs` | `P` | time and stream: previous instance of the restarted containers (why it crashed), again for the current logs |
+| `window_1` | `1` `&` | time and stream: window 15m |
+| `window_2` | `2` `é` | time and stream: window 30m |
+| `window_3` | `3` `"` | time and stream: window 40m |
+| `window_4` | `4` `'` | time and stream: window 45m |
+| `window_5` | `5` `(` | time and stream: window 1h |
+| `window_6` | `6` `-` | time and stream: window 1d |
+| `window_7` | `7` `è` | time and stream: window 2d |
+| `window_head` | `9` `ç` | time and stream: head (first lines of each container; does not follow) |
+| `window_next` | `t` | time and stream: next time window |
+| `window_pick` | `T` | time and stream: pick a time window |
+| `window_range` | `b` | time and stream: from/to: a range between two dates and times (empty end: until now, following) |
+| `window_tail` | `0` `à` | time and stream: tail (last lines) |
+| `add_filter` | `ctrl+a` | filter: stack another filter (AND), in the prompt |
+| `all_levels` | `a` | filter: all levels |
+| `context` | `X` | filter: context lines around matches: 0, 1, 3, 5 |
+| `errors_only` | `e` | filter: errors only |
+| `field_exclude` | `!` | filter: hide the lines whose selected field has this value (zoom) |
+| `field_keep` | `=` | filter: keep the lines whose selected field has this value (zoom) |
+| `filter` | `/` `ctrl+f` | filter: filter as you type |
+| `filter_mode` | `x` | filter: filter (hide) or highlight (keep all) |
+| `levels` | `l` | filter: level picker |
+| `next_match` | `n` | filter: next match |
+| `prev_match` | `N` | filter: previous match |
+| `regex` | `ctrl+r` | filter: regex on/off |
+| `warn_and_error` | `w` | filter: warnings and errors |
+| `all_containers` | `A` | inspect: all containers (sidecars and init) or application containers only |
+| `copy` | `y` `ctrl+y` | inspect: copy the selected lines, or the cursor line, as shown (uncolored, whole, with stack traces) |
+| `copy_raw` | `Y` | inspect: copy the selected lines, or the cursor line, as received (raw JSON) |
+| `correlation_from_line` | `ctrl+g` | inspect: every line with this line's trace_id in every namespace of the environment, in time order (reads the logs of every container) |
+| `correlation_search` | `ctrl+x` | inspect: ask for a correlation id and show its lines in every namespace of the environment |
+| `field_next` | `tab` | inspect: next field of the entry (zoom) |
+| `field_prev` | `shift+tab` | inspect: previous field of the entry (zoom) |
+| `journal` | `J` | inspect: journal: the calls this service received, one row each; enter opens a call with its lines |
+| `journal_calls_only` | `c` | inspect: journal: keep only the calls (reloads): a long window fits the buffer, and a call's lines are read from the cluster when you open it |
+| `journal_group` | `E` | inspect: journal: group the calls by endpoint (verb and route): counts by class, p50, p95, last failure; enter shows the calls of one |
+| `json_view` | `p` | inspect: raw JSON view |
+| `mark` | `m` | inspect: mark or unmark the line (marked lines are copied with the range) |
+| `next_entry` | `J` | inspect: next entry |
+| `open` | `enter` | inspect: open / zoom / apply |
+| `payload` | `O` | inspect: open/close the JSON or SQL of the line, pretty printed |
+| `pod_scope` | `tab` | inspect: pod scope: all, then each pod |
+| `pod_selector` | `S` | inspect: select pods and containers (fullscreen) |
+| `prev_entry` | `K` | inspect: previous entry |
+| `request_tree` | `h` | inspect: request tree: this line's request in this service, its calls, bodies and replies |
+| `save` | `ctrl+s` | inspect: save the selected lines, or every displayed line, to a file, in the form of the last copy |
+| `select` | `V` | inspect: select lines: start a range at the cursor, move to extend, again to end it |
+| `show_muted` | `M` | inspect: show or hide the lines of the loggers muted in formats/ (reloads) |
+| `view_trace` | `v` | inspect: trace view: every line with this line's trace_id, on all pods, with time deltas (esc back) |
+| `columns` | `C` | display: columns: time, pod, level, thread, class |
+| `columns_cycle` | `c` | display: hide the next column (time, level, thread, class), then show them again |
+| `focus` | `z` | display: focus layout: hide pod, thread and class |
+| `fullscreen` | `F` | display: fullscreen |
+| `order` | `o` | display: newest or oldest first |
+| `pan_left` | `left` | display: pan left (wrap off) |
+| `pan_left_half` | `H` | display: pan half a screen left |
+| `pan_right` | `right` | display: pan right (wrap off) |
+| `pan_right_half` | `L` | display: pan half a screen right |
+| `pod_id` | `I` | display: pod id: short, full, hidden |
+| `reset_display` | `R` | display: reset the display (columns, time format, pan, wrap), keep the filters |
+| `timestamps` | `ctrl+t` | display: time format: local, UTC, relative (never hides it) |
+| `wrap` | `W` | display: wrap lines |
+| `kafka` | `M` | services: Kafka topics of the service, read only (services marked K) |
+| `preview` | `p` | services: preview of the selected service: on/off |
+| `refresh` | `r` | services: resync the watches (on a logs error: reload the logs) |
+| `sort` | `s` | services: sort: status, name, restarts, age |
+| `usage` | `u` | services: resource usage (CPU, memory) per namespace and service |
+| `usage_logs` | `L` | services: usage screen: logs of the service under the cursor |
+| `usage_view` | `v` | services: usage screen: graphic bars (use against the limit, tick at the request) or the table of numbers |
+| `back` | `esc` | global: back, close, exit fullscreen, clear the last filter |
+| `help` | `?` `f1` | global: help for this screen |
+| `key_bar` | `f2` `ctrl+k` | global: key bar: compact, full, hidden |
+| `quit` | `q` `ctrl+c` | global: quit |
+| `switch_env` | `ctrl+e` | global: switch environment |
 
 ### The usage screen (`u`)
 

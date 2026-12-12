@@ -43,7 +43,7 @@
      enter            open / zoom / apply                                                                               
      O                open/close the JSON or SQL of the line, pretty printed                                            
      h                request tree: this line's request in this service, its calls, bodies and replies                  
-     J                journal: the calls this service received, one row each; enter shows what each one did             
+     J                journal: the calls this service received, one row each; enter opens a call with its lines         
      v                trace view: every line with this line's trace_id, on all pods, with time deltas (esc back)        
      V                select lines: start a range at the cursor, move to extend, again to end it                        
      m                mark or unmark the line (marked lines are copied with the range)                                  
@@ -68,6 +68,8 @@
      H                pan half a screen left                                                                            
      L                pan half a screen right                                                                           
      F                fullscreen                                                                                        
+   Services                                                                                                             
+     r                resync the watches (on a logs error: reload the logs)                                             
                                                                                                                         
  GLOBAL ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      ?  f1            help for this screen                                                                              
@@ -80,5 +82,59 @@
      -                no logger muted for these containers (mute.loggers in formats/)                                   
                                                                                                                         
  IN THE FILTER PROMPT ──────────────────────────────────────────────────────────────────────────────────────────────────
+     ctrl+r           regex on/off                                                                                      
+     ctrl+x           filter or highlight                                                                               
+     !                invert (as first character; \! for a literal !)                                                   
+     ctrl+a           stack another filter (AND)                                                                        
+     enter / esc      keep / cancel the edit                                                                            
+                                                                                                                        
+ IN THE LEVEL PICKER (l) ───────────────────────────────────────────────────────────────────────────────────────────────
+     space            toggle the level under the cursor                                                                 
+     e / w / a        errors only / warn+ / all                                                                         
+     enter / esc      apply / cancel                                                                                    
+                                                                                                                        
+ IN THE COLUMNS PICKER (C) ─────────────────────────────────────────────────────────────────────────────────────────────
+     p                pod                                                                                               
+     t                time                                                                                              
+     l                level                                                                                             
+     h                thread                                                                                            
+     c                class                                                                                             
+     f                time format                                                                                       
+     z                message only                                                                                      
+     r                reset                                                                                             
+                                                                                                                        
+ IN THE WINDOW PICKER (T) ──────────────────────────────────────────────────────────────────────────────────────────────
+     1…0 9            pick a window                                                                                     
+     b                a from/to range                                                                                   
+     enter / esc      load / cancel                                                                                     
+                                                                                                                        
+ IN THE RANGE POP-UP (b) ───────────────────────────────────────────────────────────────────────────────────────────────
+     tab              switch between from and to                                                                        
+     enter / esc      load / cancel                                                                                     
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
  sort name   HELP   keys follow keymap in ui.yaml                                                                       
  j/k scroll  / search  esc close                                                                                        
