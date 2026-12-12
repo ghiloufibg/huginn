@@ -81,3 +81,32 @@ func TestTextWidthMatchesANSI(t *testing.T) {
 		}
 	}
 }
+
+// D-095: a table's head is a band across the whole width, whatever the sort, and every title and cell starts at
+// its column's first cell.
+func TestTableHeadIsABandAndCellsStartTheirColumn(t *testing.T) {
+	th, err := NewTheme("dark", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tbl := table{cols: []column{{title: "NAME", width: 6}, {title: "PODS", width: 6}, {title: "AGE", width: 4}}}
+	rows := [][]cell{{{text: "api"}, {text: "3/3"}, {text: "2d"}}, {{text: "worker"}, {text: "10/10"}, {text: "31d"}}}
+	get := func(i int) []cell { return rows[i] }
+	for _, sorted := range []int{0, 1, 2} {
+		tbl.sorted = sorted
+		out := tbl.render(len(rows), get, 0, 30, 4, &th)
+		lines := strings.Split(out, "\n")
+		if w := textWidth(lines[0]); w != 30 {
+			t.Fatalf("sorted %d: the head is %d cells, want the whole width 30", sorted, w)
+		}
+		if strings.Count(lines[0], "\x1b[") == 0 || !strings.Contains(lines[0], "48;5;238") {
+			t.Fatalf("sorted %d: the head has no band: %q", sorted, lines[0])
+		}
+		plain := ansi.Strip(out)
+		head, row := strings.Split(plain, "\n")[0], strings.Split(plain, "\n")[2]
+		col := func(line, s string) int { return ansi.StringWidth(line[:strings.Index(line, s)]) }
+		if col(head, "PODS") != col(row, "10/10") || col(head, "AGE") != col(row, "31d") {
+			t.Fatalf("sorted %d: titles and cells do not start their columns:\n%s", sorted, plain)
+		}
+	}
+}

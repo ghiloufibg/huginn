@@ -61,6 +61,10 @@
                 "description": "HTTP method or operation, from the request line (else the reply).",
                 "type": "string"
               },
+              "request_body": {
+                "description": "With line (one line per exchange): the request's body, when the line logs it apart from the reply's; body is then the reply's. An object is kept as JSON. Empty: body is both.",
+                "type": "string"
+              },
               "status": {
                 "description": "Status of the reply, e.g. an HTTP status: 5xx is drawn as failed, 4xx as rejected.",
                 "type": "string"

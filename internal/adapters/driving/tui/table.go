@@ -13,7 +13,6 @@ type column struct {
 	width int  // fixed width; for the flex column, the minimum width
 	flex  bool // takes the remaining width, up to its content width
 	fill  bool // takes whatever width is left after the flex columns
-	right bool // right-aligned
 	// drop orders the columns removed when the terminal is too narrow:
 	// 1 goes first; 0 never.
 	drop int
@@ -114,17 +113,7 @@ func (t *table) scroll(n, h int) {
 func (t *table) render(n int, get func(i int) []cell, flex, w, h int, th *Theme) string {
 	widths := t.layout(w, flex)
 	lines := make([]string, 0, h)
-	head := make([]cell, len(t.cols))
-	for i, c := range t.cols {
-		head[i] = cell{text: c.title, style: th.TableHeader}
-		if i == t.sorted-1 && widths[i] > 0 {
-			head[i].style = th.Key
-			if len(c.title)+1 <= widths[i] {
-				head[i].text += "▾"
-			}
-		}
-	}
-	lines = append(lines, t.line(head, widths, w, nil))
+	lines = append(lines, t.headLine(widths, w, th))
 	t.scroll(n, h-1)
 	titles := t.titles
 	if n+len(titles) > h-1 {
@@ -199,6 +188,93 @@ func textWidth(s string) int {
 	return n
 }
 
+// headLine draws the column titles as a band across the whole width (the
+// table head reads apart from the rows whatever the sort, D-095). Every title
+// starts at its column's first cell, as the rows do; the sorted column is
+// drawn in the band's key style with ▾ when it fits.
+func (t *table) headLine(widths []int, w int, th *Theme) string {
+	var segs []headSeg
+	for i, c := range t.cols {
+		if widths[i] == 0 {
+			continue
+		}
+		title := c.title
+		sorted := i == t.sorted-1
+		if sorted && len(title)+1 <= widths[i] {
+			title += "▾"
+		}
+		segs = append(segs, headSeg{title, widths[i], sorted})
+	}
+	return headBand(th, segs, w)
+}
+
+// headSeg is one title of a table head: its text, the width of its column
+// and whether it is the sorted (key) column.
+type headSeg struct {
+	text  string
+	width int
+	key   bool
+}
+
+// headBand draws a table head of w cells: " " then each title left-aligned
+// in its column, colGap apart, on the TableHead band. Every table of every
+// screen draws its head with it, so heads look the same everywhere.
+func headBand(th *Theme, segs []headSeg, w int) string {
+	var b strings.Builder
+	plain := " "
+	lw := 1
+	flush := func() {
+		if plain != "" {
+			b.WriteString(th.TableHead.Render(plain))
+			plain = ""
+		}
+	}
+	for i, s := range segs {
+		if lw >= w {
+			break
+		}
+		if i > 0 {
+			plain += strings.Repeat(" ", colGap)
+			lw += colGap
+		}
+		text := s.text
+		if textWidth(text) > s.width {
+			text = ansi.Truncate(text, s.width, "…")
+		}
+		cellText := text + strings.Repeat(" ", max(s.width-textWidth(text), 0))
+		lw += s.width
+		if s.key {
+			flush()
+			b.WriteString(th.TableHeadKey.Render(cellText))
+		} else {
+			plain += cellText
+		}
+	}
+	if lw > w {
+		flush()
+		return headCut(th, b.String(), w)
+	}
+	plain += strings.Repeat(" ", w-lw)
+	flush()
+	return b.String()
+}
+
+// headCut cuts a drawn head to w cells, keeping the band.
+func headCut(th *Theme, s string, w int) string {
+	s = ansi.Truncate(s, w, "")
+	if pad := w - textWidth(s); pad > 0 {
+		s += th.TableHead.Render(strings.Repeat(" ", pad))
+	}
+	return s
+}
+
+// headText draws a head that a screen lays out itself (plain text with its
+// own column positions) on the TableHead band, exactly w cells.
+func headText(th *Theme, s string, w int) string {
+	s = ansi.Truncate(s, w, "…")
+	return th.TableHead.Render(s + strings.Repeat(" ", max(w-textWidth(s), 0)))
+}
+
 func (t *table) line(cells []cell, widths []int, w int, sel *lipgloss.Style) string {
 	var b strings.Builder
 	b.WriteString(" ")
@@ -231,11 +307,7 @@ func (t *table) line(cells []cell, widths []int, w int, sel *lipgloss.Style) str
 		if c.styled != "" && sel == nil && text == c.text {
 			body = c.styled
 		}
-		if t.cols[i].right {
-			text, body = pad+text, pad+body
-		} else {
-			text, body = text+pad, body+pad
-		}
+		text, body = text+pad, body+pad
 		switch {
 		case sel != nil:
 		case body != text:

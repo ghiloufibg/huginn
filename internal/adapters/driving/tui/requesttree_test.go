@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -77,7 +78,8 @@ func TestRequestTreeShowsTheCallsOfTheRequest(t *testing.T) {
 		"├─ out GET http://rates/v1/eur", "~27 ms", // measured between the lines: no duration logged
 		"├─ out POST http://vault/v1/tokens", "504", "120 ms",
 		"ERROR token creation failed",
-		"└─ out POST http://ledger/v1/entries", "no reply",
+		"├─ out POST http://ledger/v1/entries", "no reply",
+		"└─ ← reply to the caller  502", `"error": "vault unavailable"`, // the JSON the caller got, at the end
 		"1 failed", "1 without reply",
 	} {
 		if !strings.Contains(plain, want) {
@@ -186,5 +188,78 @@ func TestRequestTreeSaysWhenItsLinesLeftTheBuffer(t *testing.T) {
 	}
 	if strings.Contains(plain, "describe the lines of your HTTP filter") {
 		t.Fatalf("it must not blame the format:\n%s", plain)
+	}
+}
+
+// TestRequestTreeScrollsALongBody: the cursor walks the rows of an opened body, so a body taller than the screen
+// is read to its end; enter on a body row zooms the line it was read from (D-095).
+func TestRequestTreeScrollsALongBody(t *testing.T) {
+	m, l := openLogs(t)
+	b := requestBatch()
+	var long strings.Builder
+	long.WriteString(`{"items":[`)
+	for i := range 60 {
+		if i > 0 {
+			long.WriteString(",")
+		}
+		fmt.Fprintf(&long, `{"n":%d}`, i)
+	}
+	long.WriteString(`],"last":"the end"}`)
+	for i := range b.Entries {
+		if e := &b.Entries[i]; e.Exchange != nil && strings.Contains(e.Exchange.Body, "4111") { // the vault call's request
+			p := *e.Exchange
+			p.Body = long.String()
+			e.Exchange = &p
+		}
+	}
+	feed(m, l, b)
+	render(m, 140, 24)
+	cursorOnTrace(t, l, "4bf92f35")
+	press(m, "h")
+	render(m, 140, 24)
+	press(m, "j", "j", "enter") // open the vault call
+	if out := ansi.Strip(render(m, 140, 24)); strings.Contains(out, `"last": "the end"`) {
+		t.Fatalf("the end of the body fits the screen, the test proves nothing:\n%s", out)
+	}
+	for range 200 {
+		press(m, "j")
+		if strings.Contains(ansi.Strip(render(m, 140, 24)), `"last": "the end"`) {
+			break
+		}
+	}
+	out := ansi.Strip(render(m, 140, 24))
+	if !strings.Contains(out, `"last": "the end"`) {
+		t.Fatalf("the end of a long body is out of reach:\n%s", out)
+	}
+	press(m, "enter")
+	z, ok := m.top().(*zoomScreen)
+	if !ok {
+		t.Fatalf("enter on a body row: top %T, want the zoom of its line", m.top())
+	}
+	if e, _ := z.entry(); e == nil || e.Exchange == nil || e.Exchange.Role != domain.ExchangeRequest {
+		t.Fatalf("zoomed on %+v, want the request line", e)
+	}
+}
+
+// TestRequestTreeReplyToTheCallerZooms: the JSON reply sent to the caller is drawn at the end of the tree, and
+// enter on it zooms the reply's line.
+func TestRequestTreeReplyToTheCallerZooms(t *testing.T) {
+	m, l := openLogs(t)
+	feed(m, l, requestBatch())
+	render(m, 140, 24)
+	cursorOnTrace(t, l, "4bf92f35")
+	press(m, "h")
+	render(m, 140, 24)
+	press(m, "G", "enter")
+	z, ok := m.top().(*zoomScreen)
+	if !ok {
+		t.Fatalf("top %T, want the zoom of the reply", m.top())
+	}
+	if e, _ := z.entry(); e == nil || e.Message != "outgoing response" {
+		t.Fatalf("zoomed on %+v", e)
+	}
+	press(m, "esc", "g", "enter") // open the request: its reply's body is not drawn twice
+	if out := ansi.Strip(render(m, 140, 24)); !strings.Contains(out, "body at the end of the tree") {
+		t.Fatalf("the opened request repeats the reply's body:\n%s", out)
 	}
 }

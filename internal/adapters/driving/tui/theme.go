@@ -28,8 +28,12 @@ type Theme struct {
 	Body                 lipgloss.Style
 	Selected             lipgloss.Style
 	TableHeader          lipgloss.Style
-	Prompt               lipgloss.Style
-	Popup, PopupTitle    lipgloss.Style
+	// TableHead is the band of a table's column titles, a background apart
+	// from the rows; TableHeadKey the sorted column's title on that band.
+	// Every table head of every screen uses them (D-095).
+	TableHead, TableHeadKey lipgloss.Style
+	Prompt                  lipgloss.Style
+	Popup, PopupTitle       lipgloss.Style
 	// Log line roles.
 	Timestamp, Thread, Logger, PID lipgloss.Style
 	ErrorText, Stack               lipgloss.Style
@@ -117,6 +121,7 @@ type palette struct {
 	onColor                  color.Color // text on the ok, warn and accent chips
 	onBad, rule              color.Color // text on the error badge; separator lines
 	sep                      color.Color // punctuation before a log message
+	head, headText           color.Color // table heads: band and titles
 	errRow                   color.Color // background of error rows, a red tint
 	pods                     []color.Color
 }
@@ -135,6 +140,7 @@ var lightPalette = palette{
 	match: c(222), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(231),
 	onBad: c(231), rule: c(250), errRow: c(224), sep: c(246),
+	head: c(252), headText: c(235),
 	pods: []color.Color{c(25), c(127), c(23), c(22), c(58), c(91)},
 }
 
@@ -149,6 +155,7 @@ var darkPalette = palette{
 	match: c(178), matchText: c(16),
 	prod: c(160), prodText: c(231), onColor: c(16),
 	onBad: c(16), rule: c(239), errRow: c(52), sep: c(242),
+	head: c(238), headText: c(255),
 	pods: []color.Color{c(75), c(176), c(80), c(114), c(215), c(141)},
 }
 
@@ -186,6 +193,8 @@ func paletteTheme(p palette) Theme {
 		Body:         s(),
 		Selected:     s().Background(p.selected).Foreground(p.selectedText),
 		TableHeader:  s().Bold(true).Foreground(p.dim),
+		TableHead:    s().Bold(true).Background(p.head).Foreground(p.headText),
+		TableHeadKey: s().Bold(true).Background(p.head).Foreground(p.accent),
 		Prompt:       chip.Background(p.chip).Foreground(p.chipText),
 		Popup:        s().Border(lipgloss.RoundedBorder()).BorderForeground(p.accent).Padding(0, 1),
 		PopupTitle:   s().Bold(true).Foreground(p.accent),
@@ -245,6 +254,8 @@ func ansiTheme(fg, bar, warn color.Color) Theme {
 		Body:         lipgloss.NewStyle(),
 		Selected:     lipgloss.NewStyle().Background(lipgloss.Cyan).Foreground(lipgloss.Black),
 		TableHeader:  lipgloss.NewStyle().Bold(true).Foreground(lipgloss.BrightBlack),
+		TableHead:    lipgloss.NewStyle().Bold(true).Background(bar).Foreground(fg),
+		TableHeadKey: lipgloss.NewStyle().Bold(true).Background(bar).Foreground(lipgloss.Yellow),
 		Prompt:       lipgloss.NewStyle().Bold(true).Background(fg).Foreground(bar).Padding(0, 1),
 		Popup:        lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(fg).Padding(0, 1),
 		PopupTitle:   lipgloss.NewStyle().Bold(true),
@@ -302,7 +313,7 @@ func monoTheme() Theme {
 		ChipLive: bold.Padding(0, 1), ChipPaused: bold.Padding(0, 1),
 		Key: bold, Dim: plain.Faint(true), Bold: bold,
 		Ok: plain, Warn: bold, Bad: bold.Underline(true), Info: plain, Body: plain,
-		Selected: rev, TableHeader: bold, Prompt: rev.Padding(0, 1),
+		Selected: rev, TableHeader: bold, TableHead: bold.Underline(true), TableHeadKey: bold.Underline(true).Italic(true), Prompt: rev.Padding(0, 1),
 		Popup: plain.Border(lipgloss.RoundedBorder()).Padding(0, 1), PopupTitle: bold,
 		Timestamp: plain, Thread: plain, Logger: plain, PID: plain, ErrorText: bold, WarnText: plain, Stack: plain,
 		ErrorBadge: rev.Bold(true), Rule: plain.Faint(true), Separator: plain.Faint(true),

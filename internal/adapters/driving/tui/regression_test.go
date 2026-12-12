@@ -193,7 +193,7 @@ func TestRequestTreeKeysFasterThanFrames(t *testing.T) {
 	feed(m, l, requestBatch())
 	render(m, 140, 24)
 	cursorOnTrace(t, l, "4bf92f35")
-	press(m, "h", "G", "k", "enter") // no frame in between
+	press(m, "h", "G", "k", "k", "k", "k", "k", "enter") // no frame in between; the reply's JSON (4 rows) ends the tree
 	z, ok := m.top().(*zoomScreen)
 	if !ok {
 		t.Fatalf("top %T, want the zoom of the error line", m.top())
@@ -201,7 +201,7 @@ func TestRequestTreeKeysFasterThanFrames(t *testing.T) {
 	if e, _ := z.entry(); e == nil || e.Level != domain.LevelError {
 		t.Fatalf("zoomed on %+v", e)
 	}
-	press(m, "esc", "j", "j", "enter") // open the vault call, then draw
+	press(m, "esc", "k", "enter") // open the vault call, then draw
 	if out := ansi.Strip(render(m, 140, 24)); !strings.Contains(out, "→ request") {
 		t.Fatalf("the call opened by keys before a frame:\n%s", out)
 	}

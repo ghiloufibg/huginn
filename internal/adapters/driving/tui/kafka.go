@@ -75,7 +75,7 @@ func newKafkaTopicsScreen(repo string) *kafkaTopicsScreen {
 	return &kafkaTopicsScreen{repo: repo, tbl: table{cols: []column{
 		{title: "TOPIC", width: 16, flex: true},
 		{title: "DIR", width: 6},
-		{title: "PARTS", width: 5, right: true},
+		{title: "PARTS", width: 5},
 		{title: "STATE", width: 20, fill: true},
 	}}}
 }

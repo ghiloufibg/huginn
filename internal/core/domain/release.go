@@ -173,7 +173,7 @@ func RunningImages(w Workload, pods []Pod, f ContainerFilter) (current, previous
 			continue
 		}
 		if c, ok := f.PrimaryApp(*p); ok {
-			imgs = addImage(imgs, WorkloadImage{Workload: w.Ref.Name, Digest: ImageDigest(c.ImageID), Tag: ImageTag(c.Image)}, p.Created)
+			imgs = addImage(imgs, WorkloadImage{Workload: w.Ref.Name, Digest: ImageDigest(c.ImageID), Tag: f.Version(*p, c)}, p.Created)
 		}
 	}
 	var cur, prev *imageSeen

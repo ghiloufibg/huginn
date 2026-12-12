@@ -17,6 +17,27 @@ type ContainerFilter struct {
 	Allow []string
 	// IncludeInit treats init containers as application containers.
 	IncludeInit bool
+	// VersionLabels are pod label keys holding the application's version,
+	// read in order when the image is pinned by digest only: the version
+	// column then shows that label's value instead of "sha256:…" (D-095).
+	VersionLabels []string
+}
+
+// Version returns the version of the application container c of pod p:
+// its image tag, or, when the image is pinned by digest only, the value of
+// the first of the version labels that p carries (the short digest when it
+// carries none).
+func (f ContainerFilter) Version(p Pod, c Container) string {
+	tag := ImageTag(c.Image)
+	if !strings.HasPrefix(tag, "sha256:") {
+		return tag
+	}
+	for _, k := range f.VersionLabels {
+		if v := p.Labels[k]; v != "" {
+			return v
+		}
+	}
+	return tag
 }
 
 // IsApp reports whether c is an application container of workload.
@@ -98,13 +119,18 @@ func imageName(image string) string {
 	return name
 }
 
-// ImageTag returns the tag of an image reference ("v2.14.3"), the short
-// digest when pinned by digest ("sha256:1a2b3c4"), or "latest".
+// ImageTag returns the tag of an image reference ("v2.14.3", also for
+// "repo:v2.14.3@sha256:…"), the short digest when pinned by digest only
+// ("sha256:1a2b3c4"), or "latest".
 func ImageTag(image string) string {
-	if _, digest, ok := strings.Cut(image, "@"); ok {
+	ref, digest, pinned := strings.Cut(image, "@")
+	last := ref[strings.LastIndex(ref, "/")+1:]
+	if _, tag, ok := strings.Cut(last, ":"); ok && tag != "" {
+		return tag
+	}
+	if pinned {
 		return digest[:min(len(digest), len("sha256:")+7)]
 	}
-	last := image[strings.LastIndex(image, "/")+1:]
 	if _, tag, ok := strings.Cut(last, ":"); ok {
 		return tag
 	}

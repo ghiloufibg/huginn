@@ -37,15 +37,18 @@ type requestScreen struct {
 }
 
 // treeRow is one row of the tree: an exchange, a line, or a detail of an
-// opened exchange (not selectable).
+// opened exchange or of the reply sent to the caller. A detail row is
+// selectable too, so the cursor walks a long body to its end (D-095); enter
+// on it zooms the line it was read from (from).
 type treeRow struct {
 	text  string
 	bar   string // the waterfall, kept in its colors on the cursor row
 	x     *domain.Exchange
 	entry *domain.LogEntry
+	from  *domain.LogEntry
 }
 
-func (r treeRow) selectable() bool { return r.x != nil || r.entry != nil }
+func (r treeRow) selectable() bool { return r.x != nil || r.entry != nil || r.from != nil }
 
 func newRequestScreen(l *logsScreen, traceID string) *requestScreen {
 	return &requestScreen{logs: l, traceID: traceID, open: map[uint64]bool{}}
@@ -114,6 +117,8 @@ func (s *requestScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 			s.open[id] = !s.open[id]
 		case r.entry != nil:
 			return true, m.push(newZoomScreen(s.logs, r.entry.Seq))
+		case r.from != nil:
+			return true, m.push(newZoomScreen(s.logs, r.from.Seq))
 		}
 	default:
 		return false, nil
@@ -176,9 +181,12 @@ func (s *requestScreen) layout(m *Model, w int) (string, []treeRow) {
 		}
 	}
 	sortItems(children)
+	// The reply the service sent to its caller, when it is JSON: shown at the end of the tree, opened, so the
+	// flow reads from the request to what the caller got back (D-095).
+	reply := replyToCaller(roots)
 	for _, x := range roots {
 		rows = append(rows, s.exchangeRow(m, g, x, "", true))
-		rows = append(rows, s.details(m, g, x, "    ")...)
+		rows = append(rows, s.details(m, g, x, "    ", x == reply)...)
 	}
 	indent := "   "
 	if len(roots) == 0 {
@@ -189,7 +197,7 @@ func (s *requestScreen) layout(m *Model, w int) (string, []treeRow) {
 		rows = append(rows, treeRow{text: " " + t.Bold.Render("trace "+shortID(s.traceID)) + t.Dim.Render("   "+why)})
 	}
 	for i, c := range children {
-		last := i == len(children)-1
+		last := i == len(children)-1 && reply == nil
 		branch, cont := "├─ ", "│  "
 		if last {
 			branch, cont = "└─ ", "   "
@@ -197,12 +205,48 @@ func (s *requestScreen) layout(m *Model, w int) (string, []treeRow) {
 		prefix := indent[:1] + m.dim().paint(branch)
 		if c.x != nil {
 			rows = append(rows, s.exchangeRow(m, g, c.x, prefix, false))
-			rows = append(rows, s.details(m, g, c.x, "  "+m.dim().paint(cont)+"   ")...)
+			rows = append(rows, s.details(m, g, c.x, "  "+m.dim().paint(cont)+"   ", false)...)
 		} else {
 			rows = append(rows, s.lineRow(m, g, c.entry, prefix))
 		}
 	}
+	if reply != nil {
+		rows = append(rows, s.replyRows(m, g, reply, " "+indent[:1]+m.dim().paint("└─ "))...)
+	}
 	return head, rows
+}
+
+// replyToCaller returns the request whose reply to the caller is drawn at the end of the tree: the one request
+// the service received, when its reply was logged with a JSON body; nil otherwise.
+func replyToCaller(roots []*domain.Exchange) *domain.Exchange {
+	if len(roots) != 1 {
+		return nil
+	}
+	x := roots[0]
+	if x.Response == nil || !isJSONBody(x.ResponseBody) {
+		return nil
+	}
+	return x
+}
+
+// replyRows draws the reply sent to the caller: a title, then its JSON body pretty printed, every row zooming
+// the reply's line.
+func (s *requestScreen) replyRows(m *Model, g treeGeometry, x *domain.Exchange, prefix string) []treeRow {
+	t := &m.opts.Theme
+	status := t.Ok.Render(orDash(x.Status))
+	switch {
+	case x.Failed():
+		status = t.Bad.Render(orDash(x.Status))
+	case x.Rejected():
+		status = t.Warn.Render(x.Status)
+	}
+	head := prefix + t.Bold.Render("← reply to the caller") + "  " + status +
+		m.dim().paint("  ·  json  ·  "+x.Response.Time.In(m.location()).Format("15:04:05.000")+"  pod "+podShortID(x.Response.Pod))
+	rows := []treeRow{{text: ansi.Truncate(head, g.w, "…"), from: x.Response}}
+	for _, l := range bodyLines(m, x.ResponseBody) {
+		rows = append(rows, treeRow{text: ansi.Truncate("       "+l, g.w, "…"), from: x.Response})
+	}
+	return rows
 }
 
 func (s *requestScreen) view(m *Model, w, h int) string {
@@ -297,12 +341,12 @@ func newTreeGeometry(w int, tr *domain.RequestTree) treeGeometry {
 }
 
 func (g treeGeometry) header(t *Theme) string {
-	head := " " + padRight("REQUEST / CALL", g.label) + " " + fmt.Sprintf("%*s", g.status, "STATUS") + fmt.Sprintf("%*s", g.took, "TOOK") + "  "
+	head := " " + padRight("REQUEST / CALL", g.label) + " " + padCells("STATUS", g.status) + padCells("TOOK", g.took) + "  "
 	if g.bar > 0 {
 		scale := "0" + strings.Repeat(" ", max(g.bar-1-len(fmtTook(g.span)), 1)) + fmtTook(g.span)
 		head += scale
 	}
-	return t.TableHeader.Render(head)
+	return headText(t, head, g.w)
 }
 
 // cell lays a label, a status and a duration out in the columns; the bar
@@ -310,7 +354,7 @@ func (g treeGeometry) header(t *Theme) string {
 func (g treeGeometry) cell(label, status, took string) string {
 	label = ansi.Truncate(label, g.label, "…")
 	pad := strings.Repeat(" ", max(g.label-textWidth(label), 0))
-	return " " + label + pad + " " + padLeft(status, g.status) + padLeft(took, g.took) + "  "
+	return " " + label + pad + " " + padCells(status, g.status) + padCells(took, g.took) + "  "
 }
 
 func padLeft(s string, n int) string {
@@ -405,14 +449,18 @@ func oneLine(s string) string {
 
 // details are the rows of an opened exchange: its request and its reply,
 // when and where they were logged, and their bodies.
-func (s *requestScreen) details(m *Model, g treeGeometry, x *domain.Exchange, indent string) []treeRow {
+func (s *requestScreen) details(m *Model, g treeGeometry, x *domain.Exchange, indent string, replyBelow bool) []treeRow {
 	if !s.open[exchangeID(x)] {
 		return nil
 	}
 	t := &m.opts.Theme
 	var rows []treeRow
-	add := func(text string) { rows = append(rows, treeRow{text: ansi.Truncate(indent+text, g.w, "…")}) }
+	var from *domain.LogEntry
+	add := func(text string) {
+		rows = append(rows, treeRow{text: ansi.Truncate(indent+text, g.w, "…"), from: from})
+	}
 	part := func(arrow, what string, e *domain.LogEntry, meta, body string) {
+		from = e
 		if e == nil {
 			add(m.dim().paint(arrow + " " + what + ": not in the loaded lines"))
 			return
@@ -424,6 +472,10 @@ func (s *requestScreen) details(m *Model, g treeGeometry, x *domain.Exchange, in
 		add(head)
 		if body == "" {
 			add(m.dim().paint("    no body logged"))
+			return
+		}
+		if what == "reply" && replyBelow {
+			add(m.dim().paint("    body at the end of the tree"))
 			return
 		}
 		for _, l := range bodyLines(m, body) {
@@ -445,10 +497,16 @@ func (s *requestScreen) details(m *Model, g treeGeometry, x *domain.Exchange, in
 // bodyLines draws a body: JSON pretty printed, other text as logged, one
 // row a line.
 func bodyLines(m *Model, body string) []string {
-	if json.Valid([]byte(body)) && strings.ContainsAny(strings.TrimSpace(body)[:1], "{[") {
+	if isJSONBody(body) {
 		return payload{kind: payloadJSON, text: body}.prettyLines(m.payloadInks())
 	}
 	return strings.Split(ansi.Strip(safeText(body)), "\n")
+}
+
+// isJSONBody tells a body that is a JSON object or array.
+func isJSONBody(body string) bool {
+	b := strings.TrimSpace(body)
+	return b != "" && (b[0] == '{' || b[0] == '[') && json.Valid([]byte(b))
 }
 
 // fmtTook writes a duration short: 0.4 ms, 148 ms, 1.24 s.

@@ -1469,7 +1469,7 @@ func (l *logsScreen) podStrip(m *Model, w int) string {
 			extra += fmt.Sprintf(" %s", plural(n, "restart"))
 		}
 		if app, ok := m.opts.Filter.PrimaryApp(p.Pod); ok {
-			extra += " " + domain.ImageTag(app.Image)
+			extra += " " + m.opts.Filter.Version(p.Pod, app)
 		}
 		if p.New {
 			extra += " new"

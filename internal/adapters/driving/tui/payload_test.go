@@ -312,3 +312,24 @@ func TestPayloadOfABodyAlreadyInTheMessageIsOfferedOnce(t *testing.T) {
 		t.Fatalf("a body that is not a payload offers nothing, got %+v", got)
 	}
 }
+
+// D-095: a body logged in a field of its own (a request body beside the reply's) is pretty printed in the zoom,
+// whatever the field's name, and a field that only starts like JSON is not.
+func TestZoomPrettyPrintsAJSONField(t *testing.T) {
+	e := payloadEntry()
+	e.Message = "request handled"
+	e.Fields = map[string]string{"request_body": `{"orderId":"ord_1","lines":[{"sku":"A1"}]}`, "note": "[exec-1] not json"}
+	m, l := openLogs(t)
+	feed(m, l, ports.LogBatch{Entries: []domain.LogEntry{e}})
+	render(m, 140, 40)
+	press(m, "enter")
+	out := ansi.Strip(render(m, 140, 40))
+	for _, want := range []string{"pretty printed from the field request_body", `"orderId": "ord_1",`, `"sku": "A1"`} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("zoom: missing %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "from the field note") {
+		t.Fatalf("a field that is not JSON is offered:\n%s", out)
+	}
+}

@@ -26,10 +26,10 @@ func graphicColumns() []column {
 	return []column{
 		{title: "NAMESPACE / SERVICE", width: 19, flex: true},
 		{title: "STATE", width: 18},
-		{title: "PODS", width: 5, right: true},
-		{title: "CPU", width: 6, right: true},
+		{title: "PODS", width: 5},
+		{title: "CPU", width: 6},
 		{title: "of limit", width: barCol},
-		{title: "MEMORY", width: 7, right: true},
+		{title: "MEMORY", width: 7},
 		{title: "of limit", width: barCol},
 		{title: "TREND", width: trendWidth, drop: 1},
 		{title: "NOTE", width: 20, fill: true, drop: 2},

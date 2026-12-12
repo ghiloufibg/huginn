@@ -1,6 +1,7 @@
  huginn  REC  gke_acme_europe-west1_main / app-rec   services › payment-service › journal › POST /v1/payments       demo · watching · synced 19:14:02 
  [ POST  ] /v1/payments                                                                                                              [201 ]   142 ms  
- at 19:04:02.000   caller 10.45.1.2   pod x4k2p   trace trace-0001-a…   lines by trace_id · 7 lines                                                   
+ at 19:04:02.000   caller 10.45.1.2   pod x4k2p   lines by trace_id · 7 lines                                                                         
+ trace trace-0001-abcdef                                                                                                                              
  DID  ◆ insert payments  ◆ insert payment_lines  ◇ call GET rates /v1/eur → 200 (18 ms)  ▲ 1 warning                                                  
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      +0 ms → request [ POST  ] /v1/payments                                                                                                           
@@ -10,7 +11,6 @@
     +28 ms ⇠ reply   [200 ]    18 ms                                                                                                                  
     +35 ms▏WARN  PaymentService   rate is 40 minutes old                                                                                              
     +40 ms ← reply   [201 ]   142 ms                                                                                                                  
-                                                                                                                                                      
                                                                                                                                                       
                                                                                                                                                       
                                                                                                                                                       

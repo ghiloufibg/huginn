@@ -432,3 +432,19 @@ func TestJournalStatusBarAndPartialWarning(t *testing.T) {
 		t.Errorf("a journal over a buffer that dropped lines says it is partial: %q", s)
 	}
 }
+
+// D-095: the call shows its whole trace id, on a line of its own, so it can be read and copied.
+func TestCallShowsTheWholeTraceID(t *testing.T) {
+	m, _, _ := openJournal(t, "none")
+	press(m, "g", "enter")
+	c, ok := m.top().(*callScreen)
+	if !ok {
+		t.Fatalf("top %T", m.top())
+	}
+	const id = "4bf92f3577b34da6a3ce929d0e0e4736"
+	c.call.TraceID = id
+	out := ansi.Strip(render(m, 100, 30))
+	if !strings.Contains(out, " trace "+id) {
+		t.Fatalf("the whole trace id is not shown:\n%s", out)
+	}
+}

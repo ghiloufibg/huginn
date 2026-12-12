@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"path"
@@ -58,6 +59,8 @@ type ExchangePart struct {
 	// never paired.
 	Key                                    string
 	Method, Target, Status, Duration, Body string
+	// RequestBody is the request's body on a whole-exchange line that logs it apart from the reply's (Body).
+	RequestBody string
 	// Caller is who sent the request, as the rule's caller field says (a remote address, a client id).
 	Caller string
 	// Skip: the target matches one of the rule's skip globs (a health probe): the journal leaves it out.
@@ -96,6 +99,8 @@ type ExchangeMatcher struct {
 // name, a group of the matcher's pattern, which wins.
 type ExchangeFields struct {
 	Method, Target, Status, Duration, Body string
+	// RequestBody is, on a whole-exchange line, the field with the request's body when Body is the reply's.
+	RequestBody string
 	// Caller is the field with who sent the request.
 	Caller string
 	// Extra are the audit fields, by label: at most MaxExtra. A named group of the matcher's pattern with the
@@ -268,7 +273,7 @@ func (r *ExchangeRule) Match(get func(string) (string, bool), message string) *E
 		Rule: r.Name, Role: role, Direction: r.Direction,
 		Method: value("method", r.Fields.Method), Target: value("target", r.Fields.Target),
 		Status: value("status", r.Fields.Status), Duration: value("duration", r.Fields.Duration),
-		Body: value("body", r.Fields.Body), Unit: r.DurationUnit,
+		Body: value("body", r.Fields.Body), RequestBody: value("request_body", r.Fields.RequestBody), Unit: r.DurationUnit,
 		Caller: value("caller", r.Fields.Caller), Query: r.Query,
 		ByThread: slices.Contains(r.LinesBy, "thread"), Routes: r.Routes,
 	}
@@ -464,7 +469,7 @@ func pairExchanges(sorted []*LogEntry, others bool) (xs []*Exchange, rest []*Log
 			xs = append(xs, &Exchange{
 				Rule: p.Rule, Direction: p.Direction, Request: e, Response: e, Complete: true,
 				Method: p.Method, Target: p.Target, Status: p.Status, Duration: p.Duration,
-				RequestBody: p.Body, ResponseBody: p.Body,
+				RequestBody: cmp.Or(p.RequestBody, p.Body), ResponseBody: p.Body,
 			})
 			continue
 		}

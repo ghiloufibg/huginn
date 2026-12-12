@@ -129,17 +129,17 @@ func newGroupGeom(w int) groupGeom {
 }
 
 func (s *journalScreen) groupHeader(t *Theme, g groupGeom) string {
-	h := " " + padCells("VERB", verbBadgeWidth()) + "  " + padCells("ROUTE", g.route) + "  " + fmt.Sprintf("%6s", "CALLS") +
-		fmt.Sprintf(" %5s %5s %5s %5s", "2xx", "3xx", "4xx", "5xx") + "  " + fmt.Sprintf("%8s %8s", "P50", "P95")
+	h := " " + padCells("VERB", verbBadgeWidth()) + "  " + padCells("ROUTE", g.route) + "  " + fmt.Sprintf("%-6s", "CALLS") +
+		fmt.Sprintf(" %-5s %-5s %-5s %-5s", "2xx", "3xx", "4xx", "5xx") + "  " + fmt.Sprintf("%-8s %-8s", "P50", "P95")
 	if g.showLast {
 		h += "  " + padCells("LAST FAILURE", g.lastWidth)
 	}
-	return t.TableHeader.Render(padCells(h, g.w))
+	return headText(t, h, g.w)
 }
 
 // count draws a class count: dim when zero, in the class's color when not.
 func (s *journalScreen) count(t *Theme, n int, style func(...string) string) string {
-	cell := fmt.Sprintf("%5d", n)
+	cell := fmt.Sprintf("%-5d", n)
 	if n == 0 {
 		return t.Dim.Render(cell)
 	}
@@ -159,14 +159,14 @@ func (s *journalScreen) groupRow(m *Model, g groupGeom, e *domain.Endpoint, sel 
 	if textWidth(route) > g.route {
 		route = ansi.Truncate(route, g.route-1, "") + "…"
 	}
-	took := t.Dim.Render(fmt.Sprintf("%8s %8s", "—", "—"))
+	took := t.Dim.Render(fmt.Sprintf("%-8s %-8s", "—", "—"))
 	if e.HaveTook {
-		took = fmt.Sprintf("%8s %8s", fmtTook(e.P50), fmtTook(e.P95))
+		took = fmt.Sprintf("%-8s %-8s", fmtTook(e.P50), fmtTook(e.P95))
 	}
 	warn, bad := t.Warn.Render, t.Bad.Render
 	classes := " " + s.count(t, e.Class[0], func(a ...string) string { return strings.Join(a, "") }) + " " + s.count(t, e.Class[1], func(a ...string) string { return strings.Join(a, "") }) +
 		" " + s.count(t, e.Class[2], warn) + " " + s.count(t, e.Class[3], bad)
-	calls := fmt.Sprintf("%6d", len(e.Calls))
+	calls := fmt.Sprintf("%-6d", len(e.Calls))
 	if e.NoReply > 0 {
 		calls = t.Warn.Render(calls) // the calls include some never answered: the row says so in the flag below
 	}

@@ -959,3 +959,16 @@ Status: accepted.
 - **Mouse in the journal** (it was in the plan's keys table and not built in phase 1): the wheel moves three rows, a left click selects the call, the endpoint or the line under it, in the list, the endpoints view and the call.
 
 Measured (4 000 calls in 50 000 lines; 100 reads of a call, opened and left, left no goroutine and no search running): a frame of the endpoints 0.2 ms and 846 allocations, the calls rebuilt and grouped from the buffer 13 ms, 4 000 calls attributed by thread 37 ms (domain only); opening and closing the journal and a call 300 times left the heap and the goroutines where they were (`TestJournalLeavesNothingBehind`).
+
+## D-095 Table heads, versions pinned by digest, bodies in the request tree (owner feedback)
+
+Context: feedback from the owner on every screen: tables should read as tables, the same on every screen; a digest is not a version; a request body in a field of its own was not pretty printed; the journal's call showed a cut trace id; a long body in the request tree could not be scrolled; the reply sent to the caller should be visible without opening anything.
+
+- **One table head everywhere.** A table's column titles are a band (`TableHead`: a background apart from the rows' and the bars'; `TableHeadKey` for the sorted column) across the whole width, drawn by one function (`headBand`, or `headText` for a screen that lays its columns out itself: the journal, its endpoints, the request tree, the Kafka records). The band separates the head from the rows whatever the sort: before, the group titles of the status sort were the only separator, and sorting by name removed them. Under `none` the band is bold and underlined.
+- **Every cell starts its column**, numbers included (no right alignment). Right-aligned numbers under left-aligned titles looked centred; the owner asked for cells read from their start. Durations and counts are short, so the loss for comparing magnitudes is small.
+- **A version, not a digest.** `ImageTag` prefers the tag of `repo:tag@sha256:…` (it returned the digest). For an image pinned by digest only, `containers.yaml` `version_labels` lists pod label keys holding the version (`app.kubernetes.io/version` in the examples); the code knows no key. Reading the registry for the image's tags was rejected: a network call per image, credentials, and a digest can have several tags.
+- **JSON fields are payloads.** A field whose whole value is a JSON object or array is pretty printed in the zoom (and offered by `O`), named by its field; no field name is known to the code. A one-line exchange may now map `request_body` apart from `body` (the reply's).
+- **The request tree's cursor walks body rows.** It moved only on calls and lines, so an opened body past the last of them could not scroll into view. Every row that comes from a line is now selectable; `enter` on a body row zooms its line, `enter` on a call still opens it.
+- **The reply to the caller** (the one request received, when its reply's body is JSON) is drawn opened at the end of the tree; the request's own details then point to it instead of drawing the body twice.
+
+Status: accepted.

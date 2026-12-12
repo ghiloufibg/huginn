@@ -1,14 +1,14 @@
  huginn  REC  gke_acme_europe-west1_main / app-…   services › payment-service › logs › request 4bf92f35   demo · watching · synced 19:14:02 
- REQUEST / CALL                                                                        STATUS      TOOK  0                            180 ms
- in POST /v1/payments                                                                     502    180 ms  ███████████████████████████████████
-  ├─ out GET http://rates/v1/eur                                                          200    ~27 ms  ██████                             
-  ├─ out POST http://vault/v1/tokens                                                      504    120 ms   ████████████████████████          
-  ├─ ERROR token creation failed: vault timed out                                               +135 ms                            ◆        
-  └─ out POST http://ledger/v1/entries                                               no reply                                       ░░░░░░░░
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
-                                                                                                                                            
+ REQUEST / CALL                                                                     STATUS   TOOK        0                            180 ms
+ in POST /v1/payments                                                               502      180 ms      ███████████████████████████████████
+  ├─ out GET http://rates/v1/eur                                                    200      ~27 ms      ██████                             
+  ├─ out POST http://vault/v1/tokens                                                504      120 ms       ████████████████████████          
+  ├─ ERROR token creation failed: vault timed out                                            +135 ms                               ◆        
+  ├─ out POST http://ledger/v1/entries                                              no reply                                        ░░░░░░░░
+  └─ ← reply to the caller  502  ·  json  ·  19:13:42.180  pod x4k2p                                                                        
+       {                                                                                                                                    
+         "error": "vault unavailable"                                                                                                       
+       }                                                                                                                                    
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

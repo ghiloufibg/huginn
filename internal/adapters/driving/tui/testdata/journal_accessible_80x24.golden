@@ -1,14 +1,14 @@
  huginn  REC  services › payment-service › journal          watching · 19:14:02 
  8 calls  ▌2xx 4  ▌3xx 0  ▌4xx 2  ▌5xx 1  ○ no reply 1     p50 18 ms · p95 1.24…
- TIME      VERB       PATH                           STATUS      TOOK           
- 19:04:02   [ POST  ]   /v1/payments?customer=ACME-4…   [201 ]     142 ms  ↳1   
- 19:04:03   [  GET  ]   /v1/payments/58                 [200 ]      12 ms       
- 19:04:04   [  PUT  ]   /v1/payments/58/lines/3         [409 ]       9 ms  ✗1   
- 19:04:05   [DELETE ]   /v1/payments/57                 [204 ]      18 ms       
- 19:04:06   [ POST  ]   /v1/payments                    [502 ]      93 ms  ↳1 ✗1
+ TIME      VERB       PATH                           STATUS  TOOK               
+ 19:04:02   [ POST  ]   /v1/payments?customer=ACME-4…   [201 ]   142 ms    ↳1   
+ 19:04:03   [  GET  ]   /v1/payments/58                 [200 ]   12 ms          
+ 19:04:04   [  PUT  ]   /v1/payments/58/lines/3         [409 ]   9 ms      ✗1   
+ 19:04:05   [DELETE ]   /v1/payments/57                 [204 ]   18 ms          
+ 19:04:06   [ POST  ]   /v1/payments                    [502 ]   93 ms     ↳1 ✗1
  19:04:07   [ POST  ]   /v1/refunds                     [none]             ○    
- 19:04:08   [OPTIONS]   /v1/payments                    [404 ]       1 ms       
- 19:04:10   [  GET  ]   /v1/export?access_token=19d5…   [200 ]     1.24 s       
+ 19:04:08   [OPTIONS]   /v1/payments                    [404 ]   1 ms           
+ 19:04:10   [  GET  ]   /v1/export?access_token=19d5…   [200 ]   1.24 s         
                                                                                 
                                                                                 
                                                                                 

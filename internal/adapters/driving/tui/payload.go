@@ -28,6 +28,9 @@ type payload struct {
 	// fromBody: found in the body field of the line's exchange (the field an exchanges rule maps as body), not in
 	// its message. A Logbook line carries its body there (M25 F-6).
 	fromBody bool
+	// field names the field of the line the payload is the whole value of (a request body logged in a field of
+	// its own, apart from the reply's), empty when it was found in the message or the exchange's body (D-095).
+	field string
 }
 
 type payloadKind int
@@ -677,18 +680,38 @@ func (l *logsScreen) cursorPayload() string {
 
 // entryPayloads are the payloads of a line: those of its message, then those of the body of its exchange when an
 // exchanges rule recognized it (the body is a field of the line, which findPayloads, reading a message, never sees).
-// A body already in the message is not offered twice.
+// A body already in the message is not offered twice. Then the JSON documents that are the whole value of a field.
 func entryPayloads(e *domain.LogEntry) []payload {
 	ps := findPayloads(e.Message)
-	if e.Exchange == nil || e.Exchange.Body == "" {
-		return ps
+	if e.Exchange != nil && e.Exchange.Body != "" {
+		for _, p := range findPayloads(e.Exchange.Body) {
+			if slices.ContainsFunc(ps, func(q payload) bool { return q.text == p.text }) {
+				continue
+			}
+			p.fromBody = true
+			ps = append(ps, p)
+		}
 	}
-	for _, p := range findPayloads(e.Exchange.Body) {
-		if slices.ContainsFunc(ps, func(q payload) bool { return q.text == p.text }) {
+	return fieldPayloads(ps, e.Fields)
+}
+
+// fieldPayloads adds to ps the JSON documents that are the whole value of one of fields (in key order), the ones
+// not in ps already: a body an application logs in a field of its own is pretty printed like the exchange's body,
+// whatever the field's name (D-095).
+func fieldPayloads(ps []payload, fields map[string]string) []payload {
+	for _, k := range sortedKeys(fields) {
+		if len(ps) >= 2*payloadMax {
+			break
+		}
+		v := strings.TrimSpace(stripEscapes(fields[k]))
+		if v == "" || len(v) > payloadMaxScan || (v[0] != '{' && v[0] != '[') {
 			continue
 		}
-		p.fromBody = true
-		ps = append(ps, p)
+		text, n, ok := jsonAt(v)
+		if !ok || n != len(v) || slices.ContainsFunc(ps, func(q payload) bool { return q.text == text }) {
+			continue
+		}
+		ps = append(ps, payload{kind: payloadJSON, text: text, field: k})
 	}
 	return ps
 }
@@ -731,8 +754,11 @@ func (l *logsScreen) payloadRows(m *Model, e *domain.LogEntry, gutter string, w 
 	for _, p := range entryPayloads(e) {
 		lines := p.prettyLines(k)
 		origin := ""
-		if p.fromBody {
+		switch {
+		case p.fromBody:
 			origin = " · body"
+		case p.field != "":
+			origin = " · " + p.field
 		}
 		rows = append(rows, ansi.Truncate(gutter+"  "+m.dim().paint(fmt.Sprintf("↳ %s%s · %s", p.kind, origin, plural(len(lines), "line"))), w, "…"))
 		for i, line := range lines {

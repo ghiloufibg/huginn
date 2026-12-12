@@ -44,10 +44,34 @@ func TestImageTag(t *testing.T) {
 		"localhost:5000/api":                       "latest",
 		"localhost:5000/api:a41c9e2":               "a41c9e2",
 		"api@sha256:1a2b3c4d5e6f7a8b9c0d":          "sha256:1a2b3c4",
-		"docker.io/istio/proxyv2:1.24@sha256:ffff": "sha256:ffff",
+		"docker.io/istio/proxyv2:1.24@sha256:ffff": "1.24",
+		"localhost:5000/api@sha256:abcdef0123":     "sha256:abcdef0",
 	} {
 		if got := ImageTag(in); got != want {
 			t.Errorf("%s: got %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestVersionFromLabelsWhenPinnedByDigest(t *testing.T) {
+	f := ContainerFilter{VersionLabels: []string{"missing", "version"}}
+	pinned := Container{Image: "eu.gcr.io/acme/api@sha256:1a2b3c4d5e6f7a8b9c0d"}
+	tagged := Container{Image: "eu.gcr.io/acme/api:v2.14.3"}
+	labelled := Pod{Labels: map[string]string{"version": "v2.15.0"}}
+	for _, tc := range []struct {
+		name string
+		f    ContainerFilter
+		p    Pod
+		c    Container
+		want string
+	}{
+		{"label", f, labelled, pinned, "v2.15.0"},
+		{"no label", f, Pod{}, pinned, "sha256:1a2b3c4"},
+		{"no keys", ContainerFilter{}, labelled, pinned, "sha256:1a2b3c4"},
+		{"the tag wins", f, labelled, tagged, "v2.14.3"},
+	} {
+		if got := tc.f.Version(tc.p, tc.c); got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
 		}
 	}
 }

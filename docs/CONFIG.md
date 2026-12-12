@@ -234,6 +234,7 @@ version: 1
 hide: [istio-proxy, istio-init, vault-agent, cloud-sql-proxy]
 always_show: []
 show_init: false
+version_labels: [app.kubernetes.io/version]
 default_mode: app      # app | all
 ```
 
@@ -243,6 +244,7 @@ default_mode: app      # app | all
 | `hide` | list | | Sidecars. A name matches that container and `<name>-*` (`vault-agent` also matches `vault-agent-init`); an image name matches every container running it (the last part of the image path without its tag: `proxyv2` for `docker.io/istio/proxyv2:1.24`). |
 | `always_show` | list | | Container names always application containers, even if `hide` matches them. |
 | `show_init` | bool | `false` | Treat init containers as application containers. |
+| `version_labels` | list | | Pod label keys holding the application's version, tried in order when its image is pinned **by digest only** (`repo@sha256:…`): the VERSION column, the preview and the pod list show that label's value instead of the short digest. An image with a tag and a digest (`repo:v2.14.3@sha256:…`) shows its tag without it. Empty: the short digest (`sha256:1a2b3c4`). |
 | `default_mode` | `app`, `all` | `app` | Containers a logs screen opens on. `app`: application containers (and an init container blocking the pod, whose output says why). `all`: every container, sidecars and init containers included. `A` switches during a session; `huginn --containers all` overrides it for one run. |
 
 A container named after its workload is always an application container. Init containers are sidecars unless `show_init` is true, or they are listed in `always_show`.
@@ -521,6 +523,7 @@ exchanges:
 | `request`, `response` | yes, unless `line` | Which lines are the requests, which the replies: `when` maps fields to globs (every field present, with a matching value), `pattern` is a regular expression the message must match. Either or both. A line is tried against the rules in order, the request matcher first. |
 | `fields` | | Where the `method`, `target`, `status`, `duration` and `body` are: a field of the line (a JSON path, also of a hidden field, a regex group, a field extracted by a `transform`). A named group of the pattern with the same name wins. An object is kept as JSON. |
 | `line` | | A call written **on one line**, once it ended (an access log): `when` or `pattern`, as for `request`. The request and its reply are the same line, so there is no `response` and no `pair_by`; take `method`, `target`, `status`, `duration` (and `caller`) from named groups or `fields`. The call starts `duration` before the line. A rule has either `line`, or `request`, `response` and `pair_by`. |
+| `request_body` (in `fields`) | | With `line`: the request's body, when the line logs it apart from the reply's (`body` is then the reply's). Without it, `body` is both. |
 | `caller` (in `fields`) | | Where the caller is: a remote address, a client name. Shown in the journal, never interpreted. |
 | `skip` | | Globs on a target (`/actuator/**`, `/health`; the query string is not part of it): the calls the journal hides, counted in its status bar. The lines stay in the logs and in the request tree. |
 | `query` | | What the journal does with the query string of a target: `dim` (default), `hide` or `show`. The `redact` patterns apply whatever the value. |
@@ -554,7 +557,10 @@ The tree shows only what the lines say, and nothing it cannot be sure of:
 - **Parent.** The calls are drawn under the request only when the service received the trace once in the lines read: then every call it made for the trace was for that request. Received twice (a retry, a second hop through the service), or not in the lines, the requests and calls are listed side by side under the trace, without a parent.
 - **Durations** are the ones logged. Without one, the time between the request and the reply lines is shown with `~`. A call without a reply is drawn to the end of the tree.
 - **Status.** `5xx`, or a reply logged as an error, is drawn as failed; `4xx` as rejected. Other values are shown as logged.
-- **Bodies** are shown as logged: JSON pretty printed (whitespace only), anything else as is. A body cut by the library stays cut.
+- **Bodies** are shown as logged: JSON pretty printed (whitespace only), anything else as is. A body cut by the library stays cut. A long body scrolls: the cursor walks its rows, and `enter` on one zooms the line it was read from.
+- **The reply to the caller.** When the service received the trace once and its reply has a JSON body, that body is drawn at the end of the tree (`← reply to the caller`), so the flow reads from the request to what the caller got back; `enter` on it zooms the reply's line.
+
+In the zoom of a line, a field whose whole value is a JSON object or array (a `request_body` logged beside the reply's body, whatever its name) is pretty printed like the body, under `JSON   pretty printed from the field <name>`.
 
 ## 9. `layouts/<name>.yaml`
 

@@ -264,14 +264,14 @@ func newJournalGeom(w int) journalGeom {
 
 func (g journalGeom) header(t *Theme) string {
 	h := " " + padCells("TIME", g.time) + "  " + padCells("VERB", verbBadgeWidth()) + "  " + padCells("PATH", g.path) + "  " +
-		padCells("STATUS", statusBadgeWidth()) + "  " + fmt.Sprintf("%*s", g.took, "TOOK")
+		padCells("STATUS", statusBadgeWidth()) + "  " + padCells("TOOK", g.took)
 	if g.showCall {
 		h += "  " + padCells("CALLER", g.caller)
 	}
 	if g.showFlags {
 		h += "  " + padCells("", g.flags)
 	}
-	return t.TableHeader.Render(padCells(h, g.w))
+	return headText(t, h, g.w)
 }
 
 // journalTime writes the start of a call in the logs' time mode: local, UTC (Z), or relative to now.
@@ -285,7 +285,7 @@ func journalTime(at, now time.Time, mode ports.TimestampMode, millis bool) strin
 		return at.UTC().Format(layout)
 	case ports.TimestampRelative:
 		d := max(now.Sub(at), 0)
-		return fmt.Sprintf("%8s", fmtTook(d)+" ago")
+		return padCells(fmtTook(d)+" ago", 8)
 	}
 	return at.Local().Format(layout)
 }
@@ -377,7 +377,7 @@ func (s *journalScreen) row(m *Model, g journalGeom, c *domain.Call, sel bool) s
 		}
 	}
 	slow := s.stats.haveTook && c.TookLogged && c.Took >= s.stats.p95 && s.stats.p95 > 0
-	tookCell := padLeft(took, g.took)
+	tookCell := padCells(took, g.took)
 	if slow {
 		tookCell = t.Bold.Render(tookCell)
 	}

@@ -35,13 +35,13 @@ func newServicesScreen(openRepo string) *servicesScreen {
 		openRepo: openRepo,
 		tbl: table{cols: []column{
 			{title: "REPO", width: 16, flex: true},
-			{title: "WL", width: 2, right: true, drop: 4},
-			{title: "PODS", width: 5, right: true},
+			{title: "WL", width: 2, drop: 4},
+			{title: "PODS", width: 5},
 			{title: "STATUS", width: 18},
-			{title: "RST", width: 3, right: true},
-			{title: "LAST", width: 4, right: true, drop: 3},
+			{title: "RST", width: 3},
+			{title: "LAST", width: 4, drop: 3},
 			{title: "VERSION", width: 13, drop: 5},
-			{title: "AGE", width: 4, right: true, drop: 2},
+			{title: "AGE", width: 4, drop: 2},
 			{title: "WHY", width: 24, fill: true, drop: 1},
 		}},
 	}

@@ -543,7 +543,7 @@ func (r *kafkaRecordsScreen) view(m *Model, w, h int) string {
 	r.scroll()
 	cur := r.display(r.cursor)
 	lines := make([]string, 0, h+1)
-	lines = append(lines, t.TableHeader.Render(ansi.Truncate(layout.header(), w, "")))
+	lines = append(lines, headText(t, layout.header(), w))
 	for d := r.offset; d < len(r.rows) && len(lines) <= h; d++ {
 		rec, ok := r.at(r.display(d))
 		if !ok {

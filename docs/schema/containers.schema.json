@@ -31,6 +31,13 @@
     "version": {
       "description": "Structure version of this file; must be 1.",
       "type": "integer"
+    },
+    "version_labels": {
+      "description": "Pod label keys holding the application's version, tried in order when an image is pinned by digest only (image@sha256:…): the services screen shows that label's value instead of the digest, e.g. [app.kubernetes.io/version]. Empty: the short digest.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [

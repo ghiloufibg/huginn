@@ -1,14 +1,14 @@
  huginn  REC  gke_acme_europe-west1_main / app-rec   services › payment-service › journal                                     demo · watching · synced 19:14:02 
  8 calls  ▌2xx 4  ▌3xx 0  ▌4xx 2  ▌5xx 1  ○ no reply 1     p50 18 ms · p95 1.24 s · slowest 1.24 s                                                              
- TIME          VERB       PATH                                                                                   STATUS      TOOK  CALLER                       
- 19:04:02.000   [ POST  ]   /v1/payments?customer=ACME-4412&page=2                                                  [201 ]     142 ms  10.45.1.2           ↳1   
- 19:04:03.000   [  GET  ]   /v1/payments/58                                                                         [200 ]      12 ms  10.45.1.7                
- 19:04:04.000   [  PUT  ]   /v1/payments/58/lines/3                                                                 [409 ]       9 ms  10.45.1.2           ✗1   
- 19:04:05.000   [DELETE ]   /v1/payments/57                                                                         [204 ]      18 ms  10.45.1.2                
- 19:04:06.000   [ POST  ]   /v1/payments                                                                            [502 ]      93 ms  10.45.1.2           ↳1 ✗1
+ TIME          VERB       PATH                                                                                   STATUS  TOOK      CALLER                       
+ 19:04:02.000   [ POST  ]   /v1/payments?customer=ACME-4412&page=2                                                  [201 ]   142 ms    10.45.1.2           ↳1   
+ 19:04:03.000   [  GET  ]   /v1/payments/58                                                                         [200 ]   12 ms     10.45.1.7                
+ 19:04:04.000   [  PUT  ]   /v1/payments/58/lines/3                                                                 [409 ]   9 ms      10.45.1.2           ✗1   
+ 19:04:05.000   [DELETE ]   /v1/payments/57                                                                         [204 ]   18 ms     10.45.1.2                
+ 19:04:06.000   [ POST  ]   /v1/payments                                                                            [502 ]   93 ms     10.45.1.2           ↳1 ✗1
  19:04:07.000   [ POST  ]   /v1/refunds                                                                             [none]             10.45.1.2           ○    
- 19:04:08.000   [OPTIONS]   /v1/payments                                                                            [404 ]       1 ms  10.45.1.9                
- 19:04:10.000   [  GET  ]   /v1/export?access_token=19d5d3b4cafe&from=2026-01-01                                    [200 ]     1.24 s  172.18.0.1:51824         
+ 19:04:08.000   [OPTIONS]   /v1/payments                                                                            [404 ]   1 ms      10.45.1.9                
+ 19:04:10.000   [  GET  ]   /v1/export?access_token=19d5d3b4cafe&from=2026-01-01                                    [200 ]   1.24 s    172.18.0.1:51824         
                                                                                                                                                                 
                                                                                                                                                                 
                                                                                                                                                                 

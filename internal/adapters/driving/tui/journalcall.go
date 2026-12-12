@@ -281,9 +281,6 @@ func (s *callScreen) view(m *Model, w, h int) string {
 	for _, x := range c.Extras() {
 		ctx = append(ctx, x.Label+" "+m.opts.Redactor.Redact(domain.EscapeControls(x.Value)))
 	}
-	if c.TraceID != "" {
-		ctx = append(ctx, "trace "+shortID(c.TraceID))
-	}
 	ctx = append(ctx, s.basis()+" · "+plural(len(c.Lines), "line"))
 	notes := s.noteLines()
 	did := s.did()
@@ -302,7 +299,13 @@ func (s *callScreen) view(m *Model, w, h int) string {
 		didLine += " " + style.Render(d.glyph) + " " + d.label() + " "
 	}
 	rule := t.Rule.Render(strings.Repeat("─", w))
-	head := []string{title, t.Dim.Render(ansi.Truncate(" "+strings.Join(ctx, "   "), w, "…")), ansi.Truncate(didLine, w, "…")}
+	head := []string{title, t.Dim.Render(ansi.Truncate(" "+strings.Join(ctx, "   "), w, "…"))}
+	if c.TraceID != "" {
+		// The whole trace id, on its own line: it is what one copies to search other tools.
+		id := m.opts.Redactor.Redact(domain.EscapeControls(c.TraceID))
+		head = append(head, ansi.Truncate(" "+t.Dim.Render("trace ")+t.Bold.Render(id), w, "…"))
+	}
+	head = append(head, ansi.Truncate(didLine, w, "…"))
 	for i, n := range notes {
 		if i == maxNoteLines-1 && len(notes) > maxNoteLines {
 			head = append(head, t.Warn.Render(fmt.Sprintf(" … and %d more notes", len(notes)-i)))

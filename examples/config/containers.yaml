@@ -24,4 +24,5 @@ hide:                          # container names (name and name-*) or image name
   - oauth2-proxy
 always_show: []
 show_init: false
+version_labels: [app.kubernetes.io/version]   # the version of an image pinned by digest only
 default_mode: app              # app | all: the containers the logs screen opens on (key A switches)

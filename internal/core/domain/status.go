@@ -174,7 +174,7 @@ func WorkloadVersion(workload string, pods []Pod, f ContainerFilter) string {
 		if p.Revision != "" {
 			revisions[p.Revision] = true
 		}
-		tag := ImageTag(c.Image)
+		tag := f.Version(p, c)
 		i := slices.IndexFunc(tags, func(s seen) bool { return s.tag == tag })
 		if i < 0 {
 			tags = append(tags, seen{tag, p.Created})

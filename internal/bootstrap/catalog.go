@@ -15,7 +15,7 @@ import (
 
 // containerFilter hides the sidecars listed in containers.yaml.
 func containerFilter(c *config.Config) domain.ContainerFilter {
-	return domain.ContainerFilter{Deny: c.Containers.Hide, Allow: c.Containers.AlwaysShow, IncludeInit: c.Containers.ShowInit}
+	return domain.ContainerFilter{Deny: c.Containers.Hide, Allow: c.Containers.AlwaysShow, IncludeInit: c.Containers.ShowInit, VersionLabels: c.Containers.VersionLabels}
 }
 
 // resolverChain builds the repository resolvers in services.yaml resolve
