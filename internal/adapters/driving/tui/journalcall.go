@@ -3,7 +3,6 @@ package tui
 import (
 	"fmt"
 	"io"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -169,90 +168,6 @@ func shortPath(target string) string {
 	return ansi.Truncate(domain.EscapeControls(p), 40, "…")
 }
 
-// ---- what the request did: the DID line ----------------------------------------------------------------------
-
-var (
-	reSQLVerb  = regexp.MustCompile(`(?is)^\s*(?:/\*.*?\*/\s*)?(select|insert|update|delete|with)\b`)
-	reSQLTable = regexp.MustCompile("(?is)\\b(?:from|into|update)\\s+([\\w.\"`$]+)")
-)
-
-// didItem is one thing the request did, from the lines alone: a SQL statement (its verb and first table), a call it
-// made, an error. No application word is interpreted (D-094): the language of the lines, not of an application.
-type didItem struct {
-	glyph, text string
-	count       int
-	level       domain.Level
-}
-
-// sqlAction is the verb and the first table of a SQL statement: "insert", "orders".
-func sqlAction(stmt string) (verb, table string) {
-	m := reSQLVerb.FindStringSubmatch(stmt)
-	if m == nil {
-		return "", ""
-	}
-	verb = strings.ToLower(m[1])
-	if t := reSQLTable.FindStringSubmatch(stmt); t != nil {
-		table = strings.Trim(t[1], "\"`")
-	}
-	return verb, table
-}
-
-// did summarises the call: its SQL in the order it ran (equal statements counted), the calls it made, its errors.
-func (s *callScreen) did() []didItem {
-	var out []didItem
-	seen := map[string]int{}
-	for _, e := range s.call.Lines {
-		if e.Exchange != nil {
-			continue
-		}
-		for _, p := range entryPayloads(e) {
-			if p.kind != payloadSQL {
-				continue
-			}
-			verb, table := sqlAction(p.text)
-			if verb == "" {
-				continue
-			}
-			label := strings.TrimSpace(verb + " " + table)
-			if i, ok := seen[label]; ok {
-				out[i].count++
-				continue
-			}
-			seen[label] = len(out)
-			out = append(out, didItem{glyph: "◆", text: label, count: 1})
-		}
-	}
-	for _, x := range s.call.Outbound {
-		status := x.Status
-		if x.Response == nil {
-			status = "no reply"
-		}
-		text := fmt.Sprintf("call %s %s → %s", x.Method, callee(x.Target), status)
-		if x.Took > 0 {
-			text += " (" + fmtTook(x.Took) + ")"
-		}
-		lvl := domain.LevelInfo
-		if x.Failed() || x.Response == nil {
-			lvl = domain.LevelError
-		}
-		out = append(out, didItem{glyph: "◇", text: text, count: 1, level: lvl})
-	}
-	if s.call.Errors > 0 {
-		out = append(out, didItem{glyph: "✗", text: plural(s.call.Errors, "error"), count: 1, level: domain.LevelError})
-	}
-	if s.call.Warns > 0 {
-		out = append(out, didItem{glyph: "▲", text: plural(s.call.Warns, "warning"), count: 1, level: domain.LevelWarn})
-	}
-	return out
-}
-
-func (d didItem) label() string {
-	if d.count > 1 {
-		return fmt.Sprintf("%s ×%d", d.text, d.count)
-	}
-	return d.text
-}
-
 // ---- drawing ---------------------------------------------------------------------------------------------------
 
 func (s *callScreen) view(m *Model, w, h int) string {
@@ -283,21 +198,6 @@ func (s *callScreen) view(m *Model, w, h int) string {
 	}
 	ctx = append(ctx, s.basis()+" · "+plural(len(c.Lines), "line"))
 	notes := s.noteLines()
-	did := s.did()
-	didLine := " " + t.Bold.Render("DID ")
-	if len(did) == 0 {
-		didLine += t.Dim.Render(" " + s.didNone())
-	}
-	for _, d := range did {
-		style := t.Dim
-		switch d.level {
-		case domain.LevelError:
-			style = t.Bad
-		case domain.LevelWarn:
-			style = t.Warn
-		}
-		didLine += " " + style.Render(d.glyph) + " " + d.label() + " "
-	}
 	rule := t.Rule.Render(strings.Repeat("─", w))
 	head := []string{title, t.Dim.Render(ansi.Truncate(" "+strings.Join(ctx, "   "), w, "…"))}
 	if c.TraceID != "" {
@@ -305,7 +205,6 @@ func (s *callScreen) view(m *Model, w, h int) string {
 		id := m.opts.Redactor.Redact(domain.EscapeControls(c.TraceID))
 		head = append(head, ansi.Truncate(" "+t.Dim.Render("trace ")+t.Bold.Render(id), w, "…"))
 	}
-	head = append(head, ansi.Truncate(didLine, w, "…"))
 	for i, n := range notes {
 		if i == maxNoteLines-1 && len(notes) > maxNoteLines {
 			head = append(head, t.Warn.Render(fmt.Sprintf(" … and %d more notes", len(notes)-i)))
@@ -380,21 +279,6 @@ func (s *callScreen) noteLines() []string {
 		n = append(n, "partial: this call left the buffer; what is shown is what was read")
 	}
 	return n
-}
-
-// callee is a call the service made as the service it called and the path: rates /v1/eur. The host loses its
-// domain, the query string goes: a long URL does not fit a DID line and its query is not what the call did.
-func callee(target string) string {
-	target = domain.EscapeControls(target)
-	if i := strings.Index(target, "://"); i >= 0 {
-		rest := target[i+3:]
-		host, path, _ := strings.Cut(rest, "/")
-		host, _, _ = strings.Cut(host, ":")
-		host, _, _ = strings.Cut(host, ".")
-		path, _, _ = strings.Cut(path, "?")
-		return strings.TrimSpace(host + " /" + path)
-	}
-	return shortPath(target)
 }
 
 // fmtOffset is an offset from the first line: 0 ms rather than 0.0 ms.
@@ -640,7 +524,7 @@ func (s *callScreen) togglePayload(m *Model, e *domain.LogEntry) {
 
 // ---- the audit text ----------------------------------------------------------------------------------------------
 
-// auditText is the call as plain text: what was asked, what it did, every line in order. The caller redacts it.
+// auditText is the call as plain text: what was asked, then every line in order. The caller redacts it.
 func (s *callScreen) auditText(m *Model) string {
 	c := &s.call
 	var b strings.Builder
@@ -669,14 +553,6 @@ func (s *callScreen) auditText(m *Model) string {
 	}
 	if n := s.notes(); n != "" {
 		b.WriteString(n + "\n")
-	}
-	b.WriteString("\nDID\n")
-	did := s.did()
-	if len(did) == 0 {
-		b.WriteString("  " + s.didNone() + "\n")
-	}
-	for _, d := range did {
-		fmt.Fprintf(&b, "  %s %s\n", d.glyph, d.label())
 	}
 	b.WriteString("\nTIMELINE\n")
 	start := c.Start()
@@ -826,18 +702,4 @@ func (s *callScreen) clickLine(y int) {
 		}
 	}
 	s.cursor = max(n, 0)
-}
-
-// didNone says why DID is empty. For a call whose lines were not read (yet), empty is not "it did nothing": it is
-// "not known", and the audit must never say the first when it is the second.
-func (s *callScreen) didNone() string {
-	if f := s.fetch; f != nil && f.corr != nil {
-		switch {
-		case f.err != nil || (f.corr.done && s.missing) || (f.corr.plan != nil && f.corr.plan.Containers == 0):
-			return "unknown: the lines of this call could not be read"
-		case !f.corr.done:
-			return "unknown until its lines are read"
-		}
-	}
-	return "nothing recognised in these lines (no SQL, no call made, no error)"
 }

@@ -330,7 +330,6 @@ func TestCallShowsWhatTheRequestDid(t *testing.T) {
 	out := render(m, 140, 30)
 	for _, want := range []string{
 		"[ POST  ]", "/v1/payments?customer=ACME-4412&page=2", "[201 ]", "142 ms",
-		"DID", "◆ insert payments", "◆ insert payment_lines ×2", "◇ call GET rates /v1/eur → 200",
 		"→ request", "← reply", "⇢ call", "⇠ reply", "caller 10.45.1.2", "trace T1", "lines by trace_id",
 		"+0 ms", "+3 ms", "insert into payments",
 	} {
@@ -338,14 +337,17 @@ func TestCallShowsWhatTheRequestDid(t *testing.T) {
 			t.Errorf("the call must show %q:\n%s", want, out)
 		}
 	}
-	// the failing request: its error, its failing call, in the DID
+	// the failing request: its error line in the timeline, and no DID summary any more
 	press(m, "esc")
 	press(m, "g", "j", "j", "j", "j", "enter")
 	out = render(m, 140, 30)
-	for _, want := range []string{"[502 ]", "◇ call POST vault /v1/tokens → 504", "✗ 1 error", "token creation failed"} {
+	for _, want := range []string{"[502 ]", "token creation failed"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the 502 must show %q:\n%s", want, out)
 		}
+	}
+	if strings.Contains(out, "DID") || strings.Contains(out, "✗ 1 error") {
+		t.Errorf("the call has no DID summary:\n%s", out)
 	}
 	golden(t, "call_none_140x30", out)
 }
@@ -371,13 +373,13 @@ func TestCallAuditTextIsCopiedAndSaved(t *testing.T) {
 	press(m, "g", "enter")
 	c := m.top().(*callScreen)
 	text := c.auditText(m)
-	for _, want := range []string{"CALL  POST /v1/payments?customer=ACME-4412&page=2  →  201  (142 ms)", "caller 10.45.1.2", "trace_id T1", "DID", "◆ insert payments", "TIMELINE", "+0 ms", "request POST"} {
+	for _, want := range []string{"CALL  POST /v1/payments?customer=ACME-4412&page=2  →  201  (142 ms)", "caller 10.45.1.2", "trace_id T1", "TIMELINE", "+0 ms", "request POST"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the audit text must hold %q:\n%s", want, text)
 		}
 	}
 	press(m, "y")
-	if len(osc52Sent) == 0 || !strings.Contains(osc52Sent[len(osc52Sent)-1], "DID") {
+	if len(osc52Sent) == 0 || !strings.Contains(osc52Sent[len(osc52Sent)-1], "TIMELINE") {
 		t.Errorf("y copies the audit text")
 	}
 }

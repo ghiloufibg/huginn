@@ -2,7 +2,6 @@
  [ POST  ] /v1/payments                                                                                                              [201 ]   142 ms  
  at 19:04:02.000   caller 10.45.1.2   pod x4k2p   lines by trace_id · 7 lines                                                                         
  trace trace-0001-abcdef                                                                                                                              
- DID  ◆ insert payments  ◆ insert payment_lines  ◇ call GET rates /v1/eur → 200 (18 ms)  ▲ 1 warning                                                  
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      +0 ms → request [ POST  ] /v1/payments                                                                                                           
      +3 ms DEBUG SQL              insert into payments (id, amount) values (?, ?) ▸O                                                                  
@@ -11,6 +10,7 @@
     +28 ms ⇠ reply   [200 ]    18 ms                                                                                                                  
     +35 ms▏WARN  PaymentService   rate is 40 minutes old                                                                                              
     +40 ms ← reply   [201 ]   142 ms                                                                                                                  
+                                                                                                                                                      
                                                                                                                                                       
                                                                                                                                                       
                                                                                                                                                       

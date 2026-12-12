@@ -147,12 +147,6 @@ func TestCallsOnlyEnterReadsTheCallsLinesFromItsService(t *testing.T) {
 	if !strings.Contains(out, "reading its lines from this service's logs: 0 of 0 containers") || !strings.Contains(out, "[ POST  ] /v1/payments") {
 		t.Errorf("while reading, the call it has shows and says so:\n%s", out)
 	}
-	if !strings.Contains(out, "DID  unknown until its lines are read") || strings.Contains(out, "nothing recognised") {
-		t.Errorf("a call whose lines are not read did nothing we know of, not nothing:\n%s", out)
-	}
-	if text := cs.auditText(m); !strings.Contains(text, "unknown until its lines are read") {
-		t.Errorf("nor does its audit text say it did nothing:\n%s", text)
-	}
 	golden(t, "call_fetching_none_150x24", out)
 
 	feedFetch(m, cs, ports.CorrelationBatch{Entries: fetchedLines(), Progress: ports.CorrelationProgress{Containers: 2, ContainersDone: 1, Lines: 900, Matches: 7}})
@@ -163,7 +157,6 @@ func TestCallsOnlyEnterReadsTheCallsLinesFromItsService(t *testing.T) {
 	feedFetch(m, cs, ports.CorrelationBatch{Done: true, Progress: ports.CorrelationProgress{Containers: 2, ContainersDone: 2, Lines: 1800, Matches: 7}})
 	out = render(m, 150, 24)
 	for _, want := range []string{
-		"DID", "◆ insert payments", "◆ insert payment_lines", "◇ call GET rates /v1/eur → 200", "▲ 1 warning",
 		"lines by trace_id · 7 lines", "rate is 40 minutes old", "⇢ call", "⇠ reply",
 	} {
 		if !strings.Contains(out, want) {
@@ -230,7 +223,7 @@ func TestCallsOnlyWhatCannotBeRead(t *testing.T) {
 	t.Run("no container of the service", func(t *testing.T) {
 		m, _, _, fc := openCallsOnly(t, ports.CorrelationPlan{Namespaces: []string{"app-rec"}})
 		openFirstCall(t, m)
-		if out := render(m, 150, 24); !strings.Contains(out, "no container of this service can be read") || fc.opened() != 0 || !strings.Contains(out, "unknown: the lines of this call could not be read") {
+		if out := render(m, 150, 24); !strings.Contains(out, "no container of this service can be read") || fc.opened() != 0 {
 			t.Errorf("an empty plan says so and reads nothing:\n%s", out)
 		}
 	})
