@@ -28,6 +28,8 @@ type payload struct {
 	// fromBody: found in the body field of the line's exchange (the field an exchanges rule maps as body), not in
 	// its message. A Logbook line carries its body there (M25 F-6).
 	fromBody bool
+	// body says which body of the exchange it is when fromBody: "body", "request body" or "reply body".
+	body string
 	// field names the field of the line the payload is the whole value of (a request body logged in a field of
 	// its own, apart from the reply's), empty when it was found in the message or the exchange's body (D-095).
 	field string
@@ -683,13 +685,22 @@ func (l *logsScreen) cursorPayload() string {
 // A body already in the message is not offered twice. Then the JSON documents that are the whole value of a field.
 func entryPayloads(e *domain.LogEntry) []payload {
 	ps := findPayloads(e.Message)
-	if e.Exchange != nil && e.Exchange.Body != "" {
-		for _, p := range findPayloads(e.Exchange.Body) {
-			if slices.ContainsFunc(ps, func(q payload) bool { return q.text == p.text }) {
-				continue
+	if x := e.Exchange; x != nil {
+		add := func(body, label string) {
+			for _, p := range findPayloads(body) {
+				if slices.ContainsFunc(ps, func(q payload) bool { return q.text == p.text }) {
+					continue
+				}
+				p.fromBody, p.body = true, label
+				ps = append(ps, p)
 			}
-			p.fromBody = true
-			ps = append(ps, p)
+		}
+		switch {
+		case x.Role == domain.ExchangeComplete && x.RequestBody != x.Body:
+			add(x.RequestBody, "request body") // a line logging the two bodies apart (D-095)
+			add(x.Body, "reply body")
+		case x.Body != "":
+			add(x.Body, "body")
 		}
 	}
 	return fieldPayloads(ps, e.Fields)
@@ -756,7 +767,7 @@ func (l *logsScreen) payloadRows(m *Model, e *domain.LogEntry, gutter string, w 
 		origin := ""
 		switch {
 		case p.fromBody:
-			origin = " · body"
+			origin = " · " + p.body
 		case p.field != "":
 			origin = " · " + p.field
 		}

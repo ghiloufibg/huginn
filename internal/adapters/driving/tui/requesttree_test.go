@@ -263,3 +263,33 @@ func TestRequestTreeReplyToTheCallerZooms(t *testing.T) {
 		t.Fatalf("the opened request repeats the reply's body:\n%s", out)
 	}
 }
+
+// D-095: one line per call logging both bodies (request_body, response_body): the tree shows each body on its side,
+// the reply's at the end, and O on the line opens both, named.
+func TestOneLineCallWithBothBodies(t *testing.T) {
+	p := domain.ExchangePart{
+		Rule: "end", Role: domain.ExchangeComplete, Direction: domain.Inbound,
+		Method: "POST", Target: "/v1/files", Status: "201", Duration: "40",
+		RequestBody: `{"name":"a.pdf"}`, Body: `{"id":"f1"}`,
+	}
+	m, l := openLogs(t)
+	feed(m, l, ports.LogBatch{Entries: []domain.LogEntry{exchangeEntry(40, domain.LevelInfo, "request end", p)}})
+	render(m, 140, 24)
+	cursorOnTrace(t, l, "4bf92f35")
+	press(m, "O")
+	plain := ansi.Strip(render(m, 140, 30))
+	for _, want := range []string{"↳ json · request body", `"name": "a.pdf"`, "↳ json · reply body", `"id": "f1"`} {
+		if !strings.Contains(plain, want) {
+			t.Fatalf("O: missing %q:\n%s", want, plain)
+		}
+	}
+	press(m, "O", "h")
+	render(m, 140, 24)
+	press(m, "enter") // open the call
+	plain = ansi.Strip(render(m, 140, 24))
+	for _, want := range []string{"→ request", `"name": "a.pdf"`, "body at the end of the tree", "← reply to the caller  201", `"id": "f1"`} {
+		if !strings.Contains(plain, want) {
+			t.Fatalf("tree: missing %q:\n%s", want, plain)
+		}
+	}
+}

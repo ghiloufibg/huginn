@@ -62,7 +62,11 @@
                 "type": "string"
               },
               "request_body": {
-                "description": "With line (one line per exchange): the request's body, when the line logs it apart from the reply's; body is then the reply's. An object is kept as JSON. Empty: body is both.",
+                "description": "The request's body, when the lines log it apart from the reply's (a one-line rule logging both). Not with body.",
+                "type": "string"
+              },
+              "response_body": {
+                "description": "The reply's body, when the lines log it apart from the request's (a one-line rule logging both). Not with body.",
                 "type": "string"
               },
               "status": {

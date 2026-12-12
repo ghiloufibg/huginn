@@ -73,14 +73,17 @@ func (c *counter) Write(b []byte) (int, error) {
 	c.bytes += int64(n)
 	return n, err
 }
+
 func (c *counter) Flush() {
 	if f, ok := c.ResponseWriter.(http.Flusher); ok {
 		f.Flush()
 	}
 }
 
-var nameSeg = regexp.MustCompile(`(/namespaces/)[^/]+`)
-var nsOf = regexp.MustCompile(`/namespaces/([^/]+)`)
+var (
+	nameSeg = regexp.MustCompile(`(/namespaces/)[^/]+`)
+	nsOf    = regexp.MustCompile(`/namespaces/([^/]+)`)
+)
 
 // throttled reports whether this request gets a 429: the file's percentage of
 // them (an empty or unreadable file: all of them).

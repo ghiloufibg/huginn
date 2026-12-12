@@ -314,3 +314,41 @@ func BenchmarkBuildRequestTree(b *testing.B) {
 		BuildRequestTree(lines)
 	}
 }
+
+// D-095: a line may log the request's and the reply's bodies apart. request_body and response_body give each its
+// own; body, alone, is both.
+func TestExchangeBodiesApart(t *testing.T) {
+	when := map[string]string{"type": "request_end"}
+	apart := []ExchangeRule{{
+		Name: "end", Direction: Inbound, Line: ExchangeMatcher{When: when},
+		Fields: ExchangeFields{Method: "method", Target: "uri", Status: "status", RequestBody: "request_body", ResponseBody: "response_body"},
+	}}
+	fields := map[string]string{
+		"type": "request_end", "method": "POST", "uri": "/v1/files", "status": "201",
+		"request_body": `{"name":"a.pdf"}`, "response_body": `{"id":"f1"}`,
+	}
+	xs, _ := pairExchanges([]*LogEntry{line(apart, 0, "p1", fields, "request end")}, false)
+	if len(xs) != 1 || xs[0].RequestBody != `{"name":"a.pdf"}` || xs[0].ResponseBody != `{"id":"f1"}` {
+		t.Fatalf("bodies apart: %+v", xs)
+	}
+
+	one := []ExchangeRule{{Name: "end", Direction: Inbound, Line: ExchangeMatcher{When: when}, Fields: ExchangeFields{Body: "response_body"}}}
+	xs, _ = pairExchanges([]*LogEntry{line(one, 0, "p1", fields, "request end")}, false)
+	if len(xs) != 1 || xs[0].RequestBody != `{"id":"f1"}` || xs[0].ResponseBody != `{"id":"f1"}` {
+		t.Fatalf("body is both: %+v", xs)
+	}
+
+	// On paired lines each line's own field is read: the request's on the request, the reply's on the reply.
+	pairs := []ExchangeRule{{
+		Name: "in", Direction: Inbound, PairBy: []string{"id"},
+		Request:  ExchangeMatcher{When: map[string]string{"type": "request_start"}},
+		Response: ExchangeMatcher{When: map[string]string{"type": "request_end"}},
+		Fields:   ExchangeFields{RequestBody: "request_body", ResponseBody: "response_body"},
+	}}
+	req := line(pairs, 0, "p1", map[string]string{"type": "request_start", "id": "1", "request_body": `{"a":1}`, "response_body": "x"}, "start")
+	rep := line(pairs, 9, "p1", map[string]string{"type": "request_end", "id": "1", "request_body": "y", "response_body": `{"b":2}`}, "end")
+	xs, _ = pairExchanges([]*LogEntry{req, rep}, false)
+	if len(xs) != 1 || xs[0].RequestBody != `{"a":1}` || xs[0].ResponseBody != `{"b":2}` {
+		t.Fatalf("paired bodies: %+v", xs)
+	}
+}

@@ -521,9 +521,9 @@ exchanges:
 | `name` | yes | Name of the rule, unique in the format. |
 | `direction` | yes | `inbound` (the service received the request) or `outbound` (it sent it). |
 | `request`, `response` | yes, unless `line` | Which lines are the requests, which the replies: `when` maps fields to globs (every field present, with a matching value), `pattern` is a regular expression the message must match. Either or both. A line is tried against the rules in order, the request matcher first. |
-| `fields` | | Where the `method`, `target`, `status`, `duration` and `body` are: a field of the line (a JSON path, also of a hidden field, a regex group, a field extracted by a `transform`). A named group of the pattern with the same name wins. An object is kept as JSON. |
+| `fields` | | Where the `method`, `target`, `status`, `duration` and `body` (or `request_body` and `response_body`) are: a field of the line (a JSON path, also of a hidden field, a regex group, a field extracted by a `transform`). A named group of the pattern with the same name wins. An object is kept as JSON. |
 | `line` | | A call written **on one line**, once it ended (an access log): `when` or `pattern`, as for `request`. The request and its reply are the same line, so there is no `response` and no `pair_by`; take `method`, `target`, `status`, `duration` (and `caller`) from named groups or `fields`. The call starts `duration` before the line. A rule has either `line`, or `request`, `response` and `pair_by`. |
-| `request_body` (in `fields`) | | With `line`: the request's body, when the line logs it apart from the reply's (`body` is then the reply's). Without it, `body` is both. |
+| `request_body`, `response_body` (in `fields`) | | The request's and the reply's bodies, when the lines log them apart: a `line` rule whose line carries both, or request and reply lines that each carry both fields (each line's own is read). Each falls back to `body`; `body` together with either is refused. |
 | `caller` (in `fields`) | | Where the caller is: a remote address, a client name. Shown in the journal, never interpreted. |
 | `skip` | | Globs on a target (`/actuator/**`, `/health`; the query string is not part of it): the calls the journal hides, counted in its status bar. The lines stay in the logs and in the request tree. |
 | `query` | | What the journal does with the query string of a target: `dim` (default), `hide` or `show`. The `redact` patterns apply whatever the value. |
@@ -540,6 +540,14 @@ exchanges:
     direction: inbound
     line: { pattern: '^completed (?P<method>[A-Z]+) (?P<target>\S+) for (?P<caller>\S+), (?P<status>\d{3}) .* in (?P<duration>[\d.]+ms)' }
     skip: ["/health"]
+
+  # A filter that logs one line per call, when it ended, with both bodies:
+  #   {"type":"request_end","method":"POST","uri":"/v1/files","status":201,"duration":40,
+  #    "request_body":{"name":"a.pdf"},"response_body":{"id":"f1"}}
+  - name: http end
+    direction: inbound
+    line: { when: { type: request_end } }
+    fields: { method: method, target: uri, status: status, duration: duration, request_body: request_body, response_body: response_body }
 ```
 
 ### The journal

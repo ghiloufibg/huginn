@@ -560,9 +560,11 @@ func configSections(file string) ([]string, error) {
 	return out, sc.Err()
 }
 
-var tickRe = regexp.MustCompile("`([^`]+)`")
-var rangeRe = regexp.MustCompile("`([^`])`…`([^`])`")
-var longWord = regexp.MustCompile(`[A-Za-z]{2,}`)
+var (
+	tickRe   = regexp.MustCompile("`([^`]+)`")
+	rangeRe  = regexp.MustCompile("`([^`])`…`([^`])`")
+	longWord = regexp.MustCompile(`[A-Za-z]{2,}`)
+)
 
 var alias = map[string]string{"pgdn": "pgdown", "↑": "up", "↓": "down", "←": "left", "→": "right", "F1": "f1", "F2": "f2", "ctrl+pgdn": "ctrl+pgdown"}
 

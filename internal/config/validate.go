@@ -308,6 +308,9 @@ func (v *validator) exchanges(f Format) {
 			v.add(f.File, at+".name", "%q is already exchanges[%d]", x.Name, j)
 		}
 		seen[x.Name] = i
+		if x.Fields.Body != "" && (x.Fields.RequestBody != "" || x.Fields.ResponseBody != "") {
+			v.add(f.File, at+".fields.body", "body is both bodies: use it alone, or request_body and response_body without it")
+		}
 		if _, err := x.Rule(); err != nil {
 			v.add(f.File, at, "%v", err)
 		}

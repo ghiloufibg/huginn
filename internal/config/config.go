@@ -253,14 +253,15 @@ type ExchangeLines struct {
 
 // ExchangeFieldsMap names the fields holding the values of an exchange.
 type ExchangeFieldsMap struct {
-	Method      string            `yaml:"method" doc:"HTTP method or operation, from the request line (else the reply)."`
-	Target      string            `yaml:"target" doc:"URL, path or destination, from the request line (else the reply)."`
-	Status      string            `yaml:"status" doc:"Status of the reply, e.g. an HTTP status: 5xx is drawn as failed, 4xx as rejected."`
-	Duration    string            `yaml:"duration" doc:"Duration logged on the reply; without it, the time between the request and reply lines is shown."`
-	Body        string            `yaml:"body" doc:"Body of each line: the request's on the request, the reply's on the reply. An object is kept as JSON."`
-	RequestBody string            `yaml:"request_body" doc:"With line (one line per exchange): the request's body, when the line logs it apart from the reply's; body is then the reply's. An object is kept as JSON. Empty: body is both."`
-	Caller      string            `yaml:"caller" doc:"Who sent the request: a remote address, a client id. Shown in the service journal."`
-	Extra       map[string]string `yaml:"extra" doc:"Audit fields, at most 4, as label: field (user: userId, tenant: tenantId). Read from the request and reply lines of a call, the request first; shown in the call's header, searchable in the journal, and part of its audit text. A group of the pattern named like the label wins."`
+	Method       string            `yaml:"method" doc:"HTTP method or operation, from the request line (else the reply)."`
+	Target       string            `yaml:"target" doc:"URL, path or destination, from the request line (else the reply)."`
+	Status       string            `yaml:"status" doc:"Status of the reply, e.g. an HTTP status: 5xx is drawn as failed, 4xx as rejected."`
+	Duration     string            `yaml:"duration" doc:"Duration logged on the reply; without it, the time between the request and reply lines is shown."`
+	Body         string            `yaml:"body" doc:"Body of each line: the request's on the request, the reply's on the reply. An object is kept as JSON."`
+	RequestBody  string            `yaml:"request_body" doc:"The request's body, when the lines log it apart from the reply's (a one-line rule logging both). Not with body."`
+	ResponseBody string            `yaml:"response_body" doc:"The reply's body, when the lines log it apart from the request's (a one-line rule logging both). Not with body."`
+	Caller       string            `yaml:"caller" doc:"Who sent the request: a remote address, a client id. Shown in the service journal."`
+	Extra        map[string]string `yaml:"extra" doc:"Audit fields, at most 4, as label: field (user: userId, tenant: tenantId). Read from the request and reply lines of a call, the request first; shown in the call's header, searchable in the journal, and part of its audit text. A group of the pattern named like the label wins."`
 }
 
 // Rule returns the exchange as a rule of the core.
@@ -271,7 +272,7 @@ func (e Exchange) Rule() (domain.ExchangeRule, error) {
 		Skip: e.Skip, Query: e.Query, LinesBy: e.LinesBy, Routes: e.Routes,
 		Fields: domain.ExchangeFields{
 			Method: e.Fields.Method, Target: e.Fields.Target, Status: e.Fields.Status,
-			Duration: e.Fields.Duration, Body: e.Fields.Body, RequestBody: e.Fields.RequestBody, Caller: e.Fields.Caller,
+			Duration: e.Fields.Duration, Body: e.Fields.Body, RequestBody: e.Fields.RequestBody, ResponseBody: e.Fields.ResponseBody, Caller: e.Fields.Caller,
 		},
 	}
 	labels := make([]string, 0, len(e.Fields.Extra))

@@ -508,7 +508,7 @@ exchanges:
   - name: http access
     direction: inbound
     line: {pattern: '^completed (?P<method>[A-Z]+) (?P<target>\S+) for (?P<caller>\S+), (?P<status>\d{3})'}
-    fields: {caller: caller}
+    fields: {caller: caller, request_body: rq, response_body: rp}
     skip: ["/actuator/**", "/health"]
     query: hide
 layout: basic
@@ -518,7 +518,7 @@ layout: basic
 		t.Fatal(msg)
 	}
 	r, err := c.Formats[0].Exchanges[0].Rule()
-	if err != nil || r.Line.Pattern == nil || r.Fields.Caller != "caller" || r.Query != "hide" || len(r.Skip) != 2 || r.PairBy != nil {
+	if err != nil || r.Line.Pattern == nil || r.Fields.Caller != "caller" || r.Fields.RequestBody != "rq" || r.Fields.ResponseBody != "rp" || r.Query != "hide" || len(r.Skip) != 2 || r.PairBy != nil {
 		t.Fatalf("rule %+v, %v", r, err)
 	}
 
@@ -540,6 +540,10 @@ exchanges:
     direction: inbound
     line: {pattern: 'x'}
     skip: ["["]
+  - name: bodies
+    direction: inbound
+    line: {pattern: 'x'}
+    fields: {body: b, request_body: rq}
 layout: basic
 `)
 	_, msg = load(t, fsys)
@@ -547,6 +551,7 @@ layout: basic
 		"line is a whole exchange on one line: it cannot be combined with request, response or pair_by",
 		`query: "loud" is not one of: dim, hide, show`,
 		`invalid skip glob "["`,
+		"exchanges[3].fields.body: body is both bodies: use it alone, or request_body and response_body without it",
 	} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("missing %q in:\n%s", want, msg)

@@ -300,7 +300,7 @@ func (z *zoomScreen) structured(m *Model, e *domain.LogEntry) []string {
 			}
 			switch {
 			case p.fromBody:
-				note = "   pretty printed from the body of the exchange"
+				note = "   pretty printed from the " + p.body + " of the exchange"
 			case p.field != "":
 				note = "   pretty printed from the field " + p.field
 			}
