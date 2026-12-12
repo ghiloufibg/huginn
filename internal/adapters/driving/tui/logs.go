@@ -133,7 +133,6 @@ type logsScreen struct {
 	levels        [domain.LevelError + 1]int // view rows by level (context rows excluded)
 	live          bool                       // history loaded: new batches are live lines
 	rate          rateMeter                  // live lines per second
-	pulse         pulse                      // live lines and errors of the last seconds
 	opened        map[uint64]bool            // entries whose JSON or SQL is open under their line
 	idxBuf        []int                      // rebuild scratch buffers, reused
 	selBuf        []domain.Row               // across the ~30 rebuilds a second
@@ -317,11 +316,6 @@ func (l *logsScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 func (l *logsScreen) apply(b ports.LogBatch, now time.Time) {
 	if l.live {
 		l.rate.add(now, len(b.Entries)+len(b.Late)+int(b.Skipped))
-		for _, batch := range [][]domain.LogEntry{b.Entries, b.Late} {
-			for i := range batch {
-				l.pulse.add(now, batch[i].Time, batch[i].Level == domain.LevelError)
-			}
-		}
 	}
 	l.muted += b.Muted
 	l.skipped += b.Skipped
@@ -1483,12 +1477,6 @@ func (l *logsScreen) podStrip(m *Model, w int) string {
 	return ansi.Truncate(strings.Join(parts, t.Rule.Render("  │  ")), w, "…")
 }
 
-// sparkInk is a style of the activity sparkline, on the status bar.
-func (l *logsScreen) sparkInk(m *Model, key string, s lipgloss.Style) ink {
-	bar := l.bar(m)
-	return m.ink(key+":"+fmt.Sprint(m.env.Production), func() lipgloss.Style { return s.Inherit(bar) })
-}
-
 // repoGone says why no live line can come: "REMOVED" when the repository
 // left the catalog, "NO PODS" when all its pods are gone; "" otherwise.
 func (l *logsScreen) repoGone(m *Model) string {
@@ -1599,11 +1587,6 @@ func (l *logsScreen) statusLeft(m *Model) string {
 		chip = t.ChipLive.Render(live)
 	}
 	out := chip + bar.Render("  ")
-	if l.live && l.corr == nil && l.trace == nil {
-		if spark := l.pulse.render(m.opts.Now(), l.sparkInk(m, "spark", t.Info), l.sparkInk(m, "spark:error", t.Bad), l.sparkInk(m, "spark:idle", t.Dim)); spark != "" {
-			out += spark + bar.Render("  ")
-		}
-	}
 	if counts := l.levelCounts(m); counts != "" {
 		out += counts + bar.Render("  ·  ")
 	}

@@ -123,32 +123,6 @@ func TestHugeLinesTakeBoundedRowsWhenWrapped(t *testing.T) {
 	}
 }
 
-func TestPulseDrawsTheLastSecondsByLineTime(t *testing.T) {
-	now := time.Date(2026, 1, 2, 3, 4, 30, 0, time.UTC)
-	var p pulse
-	if got := p.render(now, ink{}, ink{}, ink{}); got != "" {
-		t.Fatalf("empty pulse drew %q", got)
-	}
-	// History read when the view opens: one old line (left out), four
-	// lines a second ago, and one error now.
-	p.add(now, now.Add(-time.Hour), false)
-	for range 4 {
-		p.add(now, now.Add(-time.Second), false)
-	}
-	p.add(now, now, true)
-	p.add(now, now.Add(time.Minute), false) // a clock ahead: left out
-	errInk := ink{pre: "<", post: ">"}
-	got := []rune(p.render(now, ink{}, errInk, ink{}))
-	want := []rune(strings.Repeat("▁", pulseSeconds-2) + "█<▂>")
-	if string(got) != string(want) {
-		t.Errorf("render = %q, want %q", string(got), string(want))
-	}
-	// Twenty seconds later the buckets have expired.
-	if got := p.render(now.Add(pulseSeconds*time.Second), ink{}, ink{}, ink{}); got != "" {
-		t.Errorf("expired pulse drew %q", got)
-	}
-}
-
 func TestStatusCountsPaintsEachGroup(t *testing.T) {
 	rows := []domain.ServiceSummary{
 		{Repo: "a", Status: domain.StatusCrashLoopBackOff},

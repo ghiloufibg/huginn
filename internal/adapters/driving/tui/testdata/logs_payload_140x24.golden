@@ -20,5 +20,5 @@
        },                                                                                                                                   
        "express": false                                                                                                                     
      }                                                                                                                                      
- sort name   LIVE 0.2/s   ▁▁▁▁▁▁▁▁▁█▁▁▁▁▁▁▁▁▁▁  2 errors · 1 warning  ·  15m  ·  all pods  ·  levels all  ·  oldest first  ·  10/10 lines … 
+ sort name   LIVE 0.2/s   2 errors · 1 warning  ·  15m  ·  all pods  ·  levels all  ·  oldest first  ·  10/10 lines  ·  buffer 0%  ·  drop… 
  O json  / filter  l levels  x mode  n/N match  f follow  space pause  t window  tab pods  c cols  C columns  z focus  enter zoom  ? help   
