@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26.x"
+          check-latest: true # the runner caches an older patch; stdlib fixes (govulncheck) ship in patches
       - name: vet
         run: go vet ./...
       - name: test
@@ -36,6 +37,7 @@ jobs:
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26.x"
+          check-latest: true # the runner caches an older patch; stdlib fixes (govulncheck) ship in patches
       # Pinned, like govulncheck below: a new release of a tool must not turn
       # main red without a change of ours. Bump them on purpose.
       - uses: golangci/golangci-lint-action@v9.3.0
@@ -50,6 +52,7 @@ jobs:
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26.x"
+          check-latest: true # the runner caches an older patch; stdlib fixes (govulncheck) ship in patches
       - run: go generate ./...
       - run: git diff --exit-code -- docs/schema
       - run: go mod tidy && git diff --exit-code -- go.mod go.sum
@@ -61,6 +64,7 @@ jobs:
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26.x"
+          check-latest: true # the runner caches an older patch; stdlib fixes (govulncheck) ship in patches
       - name: build all targets without cgo
         run: make cross
       # The release config is only used on a tag: check it on every push.
@@ -77,6 +81,7 @@ jobs:
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26.x"
+          check-latest: true # the runner caches an older patch; stdlib fixes (govulncheck) ship in patches
       - run: scripts/govulncheck-allowlist.sh
 
   lab:
@@ -88,6 +93,7 @@ jobs:
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26.x"
+          check-latest: true # the runner caches an older patch; stdlib fixes (govulncheck) ship in patches
       - name: install kind and tmux
         run: |
           go install sigs.k8s.io/kind@v0.33.0

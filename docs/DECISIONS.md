@@ -984,3 +984,10 @@ Status: accepted.
 - **No red tint on error rows** (reverses the tint of D-088, `Theme.ErrorRow`): the owner found the red background across an error line heavy. An error line is still found by its `ERROR` badge, the red message text and its gutter bar; `tintRow` and the palettes' `errRow` are gone.
 
 Status: accepted.
+
+## D-097 Vulnerability fixes: x/net 0.64.0 and the latest Go patch
+
+- `vulncheck` failed on GO-2026-7049, 7051 and 7052 (net/http and `golang.org/x/net`: HTTP/2 pooling behind an HTTPS proxy, IDNA and ReverseProxy trailer CPU use). These have fixes, so they are fixed, not added to the accepted list of D-070: `golang.org/x/net` is v0.64.0 (with the `x/` modules it needs), and every `setup-go` step has `check-latest: true`. `1.26.x` alone resolved to the 1.26.11 the runner had cached, and the fixes are in 1.26.12; the release workflow had the same gap, so a tagged binary was built with the vulnerable standard library.
+- The accepted list stays the three `hamba/avro` findings (GO-2026-5046 to 5048), which have no fix.
+
+Status: accepted.

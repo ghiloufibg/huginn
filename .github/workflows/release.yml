@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-go@v7.0.0
         with:
           go-version: "1.26.x"
+          check-latest: true # the runner caches an older patch; stdlib fixes (govulncheck) ship in patches
       # A tag must not publish what CI would reject.
       - name: vet
         run: go vet ./...
