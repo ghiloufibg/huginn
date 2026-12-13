@@ -37,6 +37,8 @@ type fakeBrowser struct {
 	calls  []string
 	// kindsErr fails the kind list.
 	kindsErr error
+	// onList sees the options of each List call.
+	onList func(k domain.ResourceKind, o ports.ListOptions)
 }
 
 func (f *fakeBrowser) note(s string) {
@@ -62,8 +64,11 @@ func (f *fakeBrowser) Kinds(context.Context, domain.Env) ([]domain.ResourceKind,
 	return f.kinds, f.kindsErr
 }
 
-func (f *fakeBrowser) List(_ context.Context, _ domain.Env, k domain.ResourceKind, _ ports.ListOptions) (domain.ResourceTable, error) {
+func (f *fakeBrowser) List(_ context.Context, _ domain.Env, k domain.ResourceKind, o ports.ListOptions) (domain.ResourceTable, error) {
 	f.note("list " + k.Name)
+	if f.onList != nil {
+		f.onList(k, o)
+	}
 	if err := f.errs[k.Name]; err != nil {
 		return domain.ResourceTable{}, err
 	}
@@ -174,7 +179,7 @@ func newFakeBrowser() *fakeBrowser {
 				{Ref: tref(tkNode, "", "gke-main-pool-1"), Cells: []string{"gke-main-pool-1", "Ready", "<none>", "30d", "v1.31.4"}},
 				{Ref: tref(tkNode, "", "gke-main-pool-2"), Cells: []string{"gke-main-pool-2", "NotReady", "<none>", "30d", "v1.31.4"}},
 			}},
-			"widgets": {Kind: tkWidget, Columns: []string{"Name", "Created At"}, Rows: []domain.ResourceRow{
+			"widgets": {Kind: tkWidget, Columns: []string{"Name", "Age"}, Rows: []domain.ResourceRow{
 				{Ref: tref(tkWidget, "app-rec", "blue-widget"), Cells: []string{"blue-widget", "2026-08-27T10:00:00Z"}},
 			}},
 		},
@@ -902,4 +907,37 @@ func TestKindPromptTypesEveryLetter(t *testing.T) {
 	press(m, "ctrl+u")
 	press(m, "down", "down")
 	pressWithin(m, openWait, "esc")
+}
+
+// A binding is listed with the server's wide columns: who it grants to.
+func TestBindingsAreListedWide(t *testing.T) {
+	var asked []bool
+	f := newFakeBrowser()
+	binding := domain.ResourceKind{Group: "rbac.authorization.k8s.io", Version: "v1", Name: "rolebindings", Singular: "rolebinding", Kind: "RoleBinding", Namespaced: true, Verbs: []string{"list"}}
+	f.kinds = append(f.kinds, binding)
+	f.tables["rolebindings"] = domain.ResourceTable{
+		Kind: binding, Columns: []string{"Name", "Role", "Age", "Users", "Groups", "ServiceAccounts"},
+		Rows: []domain.ResourceRow{{Ref: tref(binding, "app-rec", "b"), Cells: []string{"b", "Role/r", "3d", "bob", "developers", "app-rec/sa"}}},
+	}
+	f.onList = func(k domain.ResourceKind, o ports.ListOptions) {
+		if k.Name == "rolebindings" {
+			asked = append(asked, o.Wide)
+		}
+	}
+	m := browseModel(t, 1, f)
+	openKind(m, "rolebindings")
+	if len(asked) == 0 || !asked[0] {
+		t.Errorf("a binding list is read wide: %v", asked)
+	}
+	if out := render(m, 140, 20); !strings.Contains(out, "GROUPS") || !strings.Contains(out, "developers") {
+		t.Errorf("who it grants to:\n%s", out)
+	}
+	asked = nil
+	openKind(m, "pods")
+	if len(asked) != 0 {
+		t.Error("only bindings are wide")
+	}
+	if wideKind(tkPod) || !wideKind(binding) {
+		t.Error("wideKind")
+	}
 }

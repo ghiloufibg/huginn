@@ -416,7 +416,7 @@ Without it the namespace shows `no access: pods.metrics.k8s.io`, the other names
 
 ### The resource browser (`:`) and `browse.yaml`
 
-`:` opens a prompt for the name of any kind the cluster serves: `pods`, `deploy`, `svc`, `ing`, `cm`, `pvc`, `node`, `events`, a custom resource. The kinds, their short names and their columns are the server's own (nothing is listed in Huginn), so a custom resource appears as soon as its definition is installed; one without printer columns shows a name and a creation time, and its detail is where it is read. Everything is read only: a `get` or a `list` per request, and the test of the verbs checks it.
+`:` opens a prompt for the name of any kind the cluster serves: `pods`, `deploy`, `svc`, `ing`, `cm`, `pvc`, `node`, `events`, a custom resource. The kinds, their short names and their columns are the server's own (nothing is listed in Huginn), so a custom resource appears as soon as its definition is installed; one without printer columns shows a name and an age, and its detail is where it is read. Everything is read only: a `get` or a `list` per request, and the test of the verbs checks it.
 
 | Screen | Key | What it shows |
 |---|---|---|

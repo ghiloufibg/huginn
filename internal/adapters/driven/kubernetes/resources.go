@@ -287,7 +287,7 @@ func (r *resourceReader) List(ctx context.Context, scope ports.Scope, kind domai
 	out := domain.ResourceTable{Kind: kind}
 	var first error
 	for _, ns := range namespaces {
-		tbl, total, err := listTable(ctx, t, kind, ns, opt, max)
+		tbl, total, err := listTable(ctx, t, kind, ns, opt, max, r.now())
 		if err != nil {
 			err = mapErr(err)
 			if first == nil {
@@ -341,7 +341,7 @@ type tableJSON struct {
 // listTable reads one namespace of a kind. total is how many objects the
 // server holds there when it said, else the rows read (plus one when it
 // said there are more).
-func listTable(ctx context.Context, t Transport, kind domain.ResourceKind, namespace string, opt ports.ListOptions, max int) (domain.ResourceTable, int, error) {
+func listTable(ctx context.Context, t Transport, kind domain.ResourceKind, namespace string, opt ports.ListOptions, max int, now time.Time) (domain.ResourceTable, int, error) {
 	q := url.Values{"limit": {strconv.Itoa(max)}}
 	if sel := selectorParam(opt.Selector); sel != "" {
 		q.Set("labelSelector", sel)
@@ -360,10 +360,16 @@ func listTable(ctx context.Context, t Transport, kind domain.ResourceKind, names
 	tbl := domain.ResourceTable{Kind: kind}
 	if tj.Kind != "Table" {
 		// A server (an aggregated API) that does not print: name and age only.
-		tbl.Columns = []string{"Name", "Created At"}
+		// The columns a server prints for a kind with none of its own (seen on a
+		// real 1.33 server: Name and Age).
+		tbl.Columns = []string{"Name", "Age"}
 		for _, it := range tj.Items {
 			meta := domain.FieldMap(it, "metadata")
-			tbl.Rows = append(tbl.Rows, rowOf(kind, namespace, meta, []string{domain.FieldString(meta, "name"), domain.FieldString(meta, "creationTimestamp")}))
+			age := "<unknown>"
+			if created := domain.ParseTime(domain.FieldString(meta, "creationTimestamp")); !created.IsZero() {
+				age = domain.FormatAge(now.Sub(created))
+			}
+			tbl.Rows = append(tbl.Rows, rowOf(kind, namespace, meta, []string{domain.FieldString(meta, "name"), age}))
 		}
 	} else {
 		var shown []int

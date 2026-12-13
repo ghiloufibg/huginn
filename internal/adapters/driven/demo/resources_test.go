@@ -55,7 +55,7 @@ func TestDemoResourcesAgreeWithTheServices(t *testing.T) {
 	}
 	// A custom resource has the server's default columns.
 	w, _ := c.List(ctx, recScope, kWidget, ports.ListOptions{})
-	if strings.Join(w.Columns, ",") != "Name,Created At" || len(w.Rows) != 2 {
+	if strings.Join(w.Columns, ",") != "Name,Age" || len(w.Rows) != 2 {
 		t.Errorf("widgets: %v %d", w.Columns, len(w.Rows))
 	}
 }

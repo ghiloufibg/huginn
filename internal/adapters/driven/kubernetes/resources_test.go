@@ -261,7 +261,7 @@ func TestListWhenTheServerCannotPrintATable(t *testing.T) {
 	s.set("/apis/example.org/v1/namespaces/ns-b/widgets", `{"kind":"WidgetList","items":[]}`)
 	c := s.client(t)
 	tbl, err := c.List(context.Background(), rscope, kindNamed(t, c, "widgets"), ports.ListOptions{})
-	if err != nil || len(tbl.Rows) != 1 || strings.Join(tbl.Columns, ",") != "Name,Created At" || tbl.Rows[0].Cells[0] != "w1" {
+	if err != nil || len(tbl.Rows) != 1 || strings.Join(tbl.Columns, ",") != "Name,Age" || tbl.Rows[0].Cells[0] != "w1" {
 		t.Errorf("%v %+v", err, tbl)
 	}
 }

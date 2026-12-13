@@ -1013,7 +1013,7 @@ Status: accepted.
 
 Spike results (`docs/plan/M28-resource-browser.md` §10), measured on a fake API server driven by the real client-go code, **not on a real cluster**; each point is to be seen on the lab cluster before M28 is called done in the QA report:
 
-- **Table requests work as designed.** `Accept: application/json;as=Table;g=meta.k8s.io;v=v1,application/json` on a collection returns the server's columns and rows; a server that cannot print answers a plain list, which is shown as `Name` and `Created At` (tested). The columns the server marks priority 1 (a pod's IP and node) are the `-o wide` ones: Huginn drops them unless asked (`ListOptions.Wide`).
+- **Table requests work as designed.** `Accept: application/json;as=Table;g=meta.k8s.io;v=v1,application/json` on a collection returns the server's columns and rows; a server that cannot print answers a plain list, which is shown as `Name` and `Age` (tested). The columns the server marks priority 1 (a pod's IP and node) are the `-o wide` ones: Huginn drops them unless asked (`ListOptions.Wide`).
 - **`limit` is sent with the Table request**, and the `remainingItemCount` in the response says how many objects are left: the list says "first N of M". `continue` is not followed (a cut list is cut). Unconfirmed on a real server: that `remainingItemCount` is always present (it is when the server knows it); without it the screen shows "more than N".
 - **Discovery** is client-go's `ServerGroupsAndResources`; a group that fails to answer (a broken aggregated API) leaves the others usable. Kinds are kept five minutes per context. Short names and scope are the server's.
 - **The binary grows by 0.2 MB** (52.20 to 52.40 MB, Windows, stripped): `rest` was already linked by the typed clients; only `discovery` is new. The 3 MB budget of the plan is far from reached. No `dynamic` client is used: requests are GETs on a path through `rest.RESTClient`, which cannot send anything else (a test checks the methods a real server receives).
@@ -1056,3 +1056,15 @@ Status: accepted.
 - **Not done**: a real-terminal check on Windows Terminal and a 100-column tmux pane (the plan's last item); the layouts are seen only through the test renderer.
 
 Status: accepted.
+
+### D-100, seen on a real API server (kind, Kubernetes 1.33, `deploy/lab`)
+
+The gated tests (`HUGINN_LAB=1 go test ./internal/adapters/driven/kubernetes ./internal/bootstrap -run Lab`) run the reader, and the whole program through the screens, against the lab. They confirmed, and corrected:
+
+- **`limit` works with the Table request, and the response carries `remainingItemCount`**: a list capped at 2 reads 2 rows and says how many there are (`first 2 of 9`).
+- **`-o wide` columns are `priority: 1`**: asking for them adds `IP` and `Node` to a pod list (the pods of a node need them).
+- **A custom resource with printer columns prints them** (`Name,Size,Age`); **one without prints `Name` and `Age`**, not `Created At` as the documentation page read: the reader's fallback for a server that cannot print a Table now says `Age` too.
+- **The status words are the server's**: a crashed container reads `Error`, a failing pull `ErrImagePull`, then `CrashLoopBackOff` and `ImagePullBackOff` as the kubelet's back-off starts. All are read as failing; `Init:0/2` and `n/m` are warnings. The restarts cell reads `4 (58s ago)`.
+- **The read-only identity of `rbac.yaml`** reads app-rec's pods and deployments, and gets `forbidden` with the API's own message for nodes, secrets, config maps and volumes, per kind and per namespace; the other screens work.
+- **A service's tree** goes through the controllers (service → deployment → replica set → pods): the first version listed the pods flat and a unit test now keeps the grouping.
+- **Not yet seen**: a cluster with thousands of objects per namespace (the cap, the time of a Table of 2000 rows), an aggregated API that cannot print a Table, GKE. `docs/plan/M28-resource-browser.md` §10 lists none of the earlier unknowns as open any more except these.

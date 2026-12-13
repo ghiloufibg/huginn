@@ -233,3 +233,92 @@ func TestLabForbiddenNamespace(t *testing.T) {
 		t.Fatalf("unknown context: %v", err)
 	}
 }
+
+// The generic reader against a real API server (deploy/lab, then
+// kubectl apply -f deploy/lab/browse.yaml): discovery, Tables, the custom
+// resources, the secret stripping and the restricted identity.
+func TestLabResourceReaderContract(t *testing.T) {
+	c := lab(t)
+	portstest.RunResourceReaderContract(t, func(t *testing.T) portstest.ResourceFixture {
+		return portstest.ResourceFixture{Reader: c, Scope: labScope, Kind: "pods", Secrets: "secrets"}
+	})
+}
+
+// The restricted identity reads app-rec's pods and nothing cluster-wide.
+func TestLabResourceReaderRestricted(t *testing.T) {
+	c := lab(t)
+	scope := ports.Scope{Env: "rec", Context: "huginn-restricted", Namespaces: []string{"app-rec"}}
+	portstest.RunResourceReaderContract(t, func(t *testing.T) portstest.ResourceFixture {
+		return portstest.ResourceFixture{Reader: c, Scope: scope, Kind: "deploy", Forbidden: "nodes"}
+	})
+	kinds, err := c.Kinds(context.Background(), scope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	k, _ := domain.ResolveKind(kinds, "secrets")
+	if _, err := c.List(context.Background(), scope, k, ports.ListOptions{}); !errors.Is(err, domain.ErrForbidden) {
+		t.Errorf("the restricted role cannot list secrets: %v", err)
+	}
+}
+
+func TestLabCustomResourcesAndTables(t *testing.T) {
+	c := lab(t)
+	ctx := context.Background()
+	kinds, err := c.Kinds(ctx, labScope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	widgets, ok := domain.ResolveKind(kinds, "wdg")
+	if !ok || widgets.Group != "lab.huginn.dev" {
+		t.Fatalf("the custom resource is not discovered by its short name: %+v (kubectl apply -f deploy/lab/browse.yaml)", widgets)
+	}
+	tbl, err := c.List(ctx, labScope, widgets, ports.ListOptions{})
+	if err != nil || len(tbl.Rows) != 1 || strings.Join(tbl.Columns, ",") != "Name,Size,Age" || tbl.Rows[0].Cells[1] != "large" {
+		t.Errorf("widgets: %+v %v", tbl, err)
+	}
+	gadgets, _ := domain.ResolveKind(kinds, "gadgets")
+	if tbl, err = c.List(ctx, labScope, gadgets, ports.ListOptions{}); err != nil || strings.Join(tbl.Columns, ",") != "Name,Age" {
+		t.Errorf("a custom resource without printer columns: %v %v", tbl.Columns, err)
+	}
+	pods, _ := domain.ResolveKind(kinds, "po")
+	tbl, err = c.List(ctx, labScope, pods, ports.ListOptions{})
+	if err != nil || tbl.Column("Status") < 0 || tbl.Column("Ready") < 0 || len(tbl.Rows) == 0 {
+		t.Fatalf("pods: %v %v", tbl.Columns, err)
+	}
+	bad := 0
+	for _, r := range tbl.Rows {
+		if tbl.RowHealth(r) == domain.HealthBad {
+			bad++
+		}
+	}
+	if bad == 0 {
+		t.Error("the lab has failing pods (catalog-indexer, document-renderer); none is read as failing")
+	}
+	// -o wide adds the node
+	if wide, err := c.List(ctx, labScope, pods, ports.ListOptions{Wide: true}); err != nil || wide.Column("Node") < 0 {
+		t.Errorf("wide: %v %v", wide.Columns, err)
+	}
+	// a limit smaller than the list cuts it and says how many there are
+	if cut, err := c.List(ctx, labScope, pods, ports.ListOptions{MaxRows: 2}); err != nil || len(cut.Rows) != 2 || !cut.Truncated() {
+		t.Errorf("a capped list: %d rows of %d, %v", len(cut.Rows), cut.Total, err)
+	}
+	// the secret has no value, in the object nor in its YAML
+	secrets, _ := domain.ResolveKind(kinds, "secrets")
+	obj, err := c.Get(ctx, labScope, domain.ObjectRef{Kind: secrets, Namespace: "app-rec", Name: "payment-db"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if y := obj.YAML(); strings.Contains(y, "lab-only") || strings.Contains(y, "bGFi") || !strings.Contains(y, "<") {
+		t.Errorf("a secret's YAML:\n%s", y)
+	}
+	// a node (cluster-scoped, readable by the admin of the lab)
+	nodes, _ := domain.ResolveKind(kinds, "nodes")
+	if tbl, err = c.List(ctx, labScope, nodes, ports.ListOptions{}); err != nil || len(tbl.Rows) != 1 || tbl.Rows[0].Ref.Namespace != "" {
+		t.Errorf("nodes: %+v %v", tbl, err)
+	}
+	// events: the server prints them, Last Seen first
+	events, _ := domain.ResolveKind(kinds, "events")
+	if tbl, err = c.List(ctx, labScope, events, ports.ListOptions{}); err != nil || tbl.Column("Last Seen") < 0 || tbl.Column("Reason") < 0 {
+		t.Errorf("events: %v %v", tbl.Columns, err)
+	}
+}

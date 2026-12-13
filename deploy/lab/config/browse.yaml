@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../docs/schema/browse.schema.json
+# The resource browser on the lab: the custom resource of deploy/lab/browse.yaml
+# names a deployment, which this turns into a link.
+version: 1
+relations:
+  - kind: widgets.lab.huginn.dev
+    field: spec.deploymentRef.name
+    to: deployments.apps
+    label: deployment

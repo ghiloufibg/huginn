@@ -272,7 +272,7 @@ Schema, `docs/CONFIG.md` section, `make schema` and an example under `examples/c
 
 **Confirmed in the Kubernetes documentation today** (the page was long and part of it came as a summary):
 - A Table is requested with `Accept: application/json;as=Table;g=meta.k8s.io;v=v1`, on a list as on a get; sending it alone to a server that cannot answer gives a 406, so the request also lists plain JSON as a fallback.
-- A type or CRD **without a table mapping gets only `Name` and `Created At`**.
+- A type or CRD **without a table mapping gets only a name and a time**: the page says `Name` and `Created At`; a real 1.33 server printed `Name` and `Age` (D-100).
 - Metadata-only responses: `as=PartialObjectMetadata` and `as=PartialObjectMetadataList`, with the same 406 fallback.
 - `limit` and `continue` exist on collections; a continue token expires after about five minutes (410).
 - The access reviews belong to `authorization.k8s.io` and are created like ordinary objects.

@@ -680,12 +680,32 @@ func tablePrinter(k domain.ResourceKind, wide bool) ([]string, func(o m, g *gene
 	case "serviceaccounts":
 		return []string{"Name", "Secrets", "Age"}, func(o m, g *generated) []string { return []string{name(o), "0", age(o, g)} }
 	case "rolebindings", "clusterrolebindings":
-		return []string{"Name", "Role", "Age"}, func(o m, g *generated) []string {
-			return []string{name(o), domain.FieldString(o, "roleRef", "kind") + "/" + domain.FieldString(o, "roleRef", "name"), age(o, g)}
+		cols := []string{"Name", "Role", "Age"}
+		if wide {
+			cols = append(cols, "Users", "Groups", "ServiceAccounts")
+		}
+		return cols, func(o m, g *generated) []string {
+			cells := []string{name(o), domain.FieldString(o, "roleRef", "kind") + "/" + domain.FieldString(o, "roleRef", "name"), age(o, g)}
+			if wide {
+				var users, groups, sas []string
+				for _, s := range domain.FieldList(o, "subjects") {
+					sm, _ := s.(m)
+					switch domain.FieldString(sm, "kind") {
+					case "User":
+						users = append(users, domain.FieldString(sm, "name"))
+					case "Group":
+						groups = append(groups, domain.FieldString(sm, "name"))
+					case "ServiceAccount":
+						sas = append(sas, domain.FieldString(sm, "namespace")+"/"+domain.FieldString(sm, "name"))
+					}
+				}
+				cells = append(cells, strings.Join(users, ","), strings.Join(groups, ","), strings.Join(sas, ","))
+			}
+			return cells
 		}
 	}
 	// roles, clusterroles and the custom resource: the server's default.
-	return []string{"Name", "Created At"}, func(o m, g *generated) []string {
-		return []string{name(o), domain.FieldString(o, "metadata", "creationTimestamp")}
+	return []string{"Name", "Age"}, func(o m, g *generated) []string {
+		return []string{name(o), age(o, g)}
 	}
 }

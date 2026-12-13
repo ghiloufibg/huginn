@@ -317,3 +317,33 @@ func TestBrowserTreeNoAccessToAnOwnerIsShown(t *testing.T) {
 		t.Errorf("the owner that cannot be read is said so:\n%s", strings.Join(names(tree), "\n"))
 	}
 }
+
+// A service's tree goes through the controllers: the pods hang from their
+// replica set, which hangs from its deployment, whatever the order the pods
+// are read in (a late child must never land in a copy).
+func TestBrowserTreeFromAServiceGroupsPodsByController(t *testing.T) {
+	f := world(t)
+	// a second replica set of the same deployment with its own pod, a pod of
+	// a stateful set, and a bare pod, all selected by the service
+	f.Add(bRS, mk(t, bRS, `{"kind":"ReplicaSet","metadata":{"name":"web-9z","namespace":"n","ownerReferences":[{"apiVersion":"apps/v1","kind":"Deployment","name":"web","controller":true}]}}`))
+	f.Add(bPod,
+		mk(t, bPod, `{"kind":"Pod","metadata":{"name":"web-9z-c","namespace":"n","labels":{"app":"web"},"ownerReferences":[{"apiVersion":"apps/v1","kind":"ReplicaSet","name":"web-9z","controller":true}]},"spec":{"containers":[]}}`),
+		mk(t, bPod, `{"kind":"Pod","metadata":{"name":"web-7d-d","namespace":"n","labels":{"app":"web"},"ownerReferences":[{"apiVersion":"apps/v1","kind":"ReplicaSet","name":"web-7d","controller":true}]},"spec":{"containers":[]}}`),
+		mk(t, bPod, `{"kind":"Pod","metadata":{"name":"bare","namespace":"n","labels":{"app":"web"}},"spec":{"containers":[]}}`))
+	tree, err := newBrowser(f).Tree(context.Background(), "rec", domain.ObjectRef{Kind: bSvc, Namespace: "n", Name: "web"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Join(names(tree), "\n")
+	for _, want := range []string{
+		"Ingress/web", " Service/web", "  Deployment/web", "   ReplicaSet/web-7d", "    Pod/web-7d-a", "    Pod/web-7d-b", "    Pod/web-7d-d",
+		"   ReplicaSet/web-9z", "    Pod/web-9z-c", "  Pod/bare",
+	} {
+		if !strings.Contains(got, want+"\n") && !strings.HasSuffix(got, want) {
+			t.Errorf("missing %q in:\n%s", want, got)
+		}
+	}
+	if n := strings.Count(got, "Deployment/web"); n != 1 {
+		t.Errorf("the deployment appears %d times:\n%s", n, got)
+	}
+}

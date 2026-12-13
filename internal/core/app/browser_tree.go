@@ -253,10 +253,8 @@ func (t *treeBuilder) down(ref domain.ObjectRef, obj *domain.Object, depth int) 
 		switch obj.Kind {
 		case "Service":
 			sel := domain.FieldStrings(obj.Fields, "spec", "selector")
-			for _, m := range t.metadata("pods", ref.Namespace) {
-				if len(sel) > 0 && subset(sel, m.Labels) {
-					add(t.down(m.Ref, nil, depth-1), "selects")
-				}
+			for _, c := range t.selected(ref.Namespace, sel, depth-1) {
+				add(c, "selects")
 			}
 		case "Ingress":
 			for _, r := range domain.Relations(*obj) {
@@ -383,4 +381,129 @@ func splitID(id string) (ns, name string) {
 		}
 	}
 	return "", id
+}
+
+// selected builds what a service selects: its pods grouped under the
+// workload that makes them, as the owners say (service → deployment →
+// replica set → pods). A pod no controller owns hangs from the service.
+func (t *treeBuilder) selected(ns string, sel map[string]string, depth int) []domain.TreeNode {
+	if len(sel) == 0 {
+		return nil
+	}
+	var pods []domain.ObjectMeta
+	for _, m := range t.metadata("pods", ns) {
+		if subset(sel, m.Labels) {
+			pods = append(pods, m)
+		}
+	}
+	replicaSets := map[string]domain.ObjectMeta{}
+	for _, rs := range t.metadata("replicasets.apps", ns) {
+		replicaSets[rs.Ref.Name] = rs
+	}
+	type chain struct{ top, mid *domain.OwnerRef }
+	chainOf := func(p domain.ObjectMeta) chain {
+		o, ok := controllerOfMeta(p.Owners)
+		if !ok {
+			return chain{}
+		}
+		if o.Kind == "ReplicaSet" {
+			if rs, found := replicaSets[o.Name]; found {
+				if top, has := controllerOfMeta(rs.Owners); has {
+					return chain{top: &top, mid: &o}
+				}
+			}
+			return chain{top: &o} // a replica set no deployment owns
+		}
+		return chain{top: &o}
+	}
+	// Nodes are built as pointers so that a late child never lands in a copy.
+	type pnode struct {
+		node domain.TreeNode
+		kids []*pnode
+	}
+	var toTree func(p *pnode) domain.TreeNode
+	toTree = func(p *pnode) domain.TreeNode {
+		n := p.node
+		for _, k := range p.kids {
+			n.Children = append(n.Children, toTree(k))
+		}
+		return n
+	}
+	refOf := func(o domain.OwnerRef) domain.ObjectRef {
+		ref := domain.ObjectRef{Namespace: ns, Name: o.Name}
+		if k, ok := t.kind(ownerWordOf(o)); ok {
+			ref.Kind = k
+		} else {
+			ref.Kind = domain.ResourceKind{Kind: o.Kind}
+		}
+		return ref
+	}
+	var loose []*pnode
+	tops, mids := map[string]*pnode{}, map[string]*pnode{}
+	var topOrder []string
+	podNode := func(p domain.ObjectMeta) *pnode {
+		return &pnode{node: domain.TreeNode{Ref: p.Ref, Health: t.podHealth[p.Ref.Namespace+"/"+p.Ref.Name], Via: "owns"}}
+	}
+	for _, p := range pods {
+		c := chainOf(p)
+		if c.top == nil {
+			loose = append(loose, podNode(p))
+			continue
+		}
+		key := c.top.Kind + "/" + c.top.Name
+		top := tops[key]
+		if top == nil {
+			ref := refOf(*c.top)
+			top = &pnode{node: domain.TreeNode{Ref: ref}}
+			if obj, err := t.b.Reader.Get(t.ctx, t.scope, ref); err == nil {
+				top.node.Health = t.healthOf(ref, &obj)
+			}
+			tops[key] = top
+			topOrder = append(topOrder, key)
+			t.nodes++
+		}
+		if c.mid == nil {
+			top.kids = append(top.kids, podNode(p))
+			continue
+		}
+		mkey := key + "/" + c.mid.Name
+		mid := mids[mkey]
+		if mid == nil {
+			mid = &pnode{node: domain.TreeNode{Ref: refOf(*c.mid), Via: "owns"}}
+			top.kids = append(top.kids, mid)
+			mids[mkey] = mid
+			t.nodes++
+		}
+		mid.kids = append(mid.kids, podNode(p))
+	}
+	var out []domain.TreeNode
+	sort.Strings(topOrder)
+	for _, k := range topOrder {
+		out = append(out, toTree(tops[k]))
+	}
+	for _, l := range loose {
+		out = append(out, toTree(l))
+	}
+	_ = depth
+	return out
+}
+
+// controllerOfMeta is the controller among owner references, else the first.
+func controllerOfMeta(owners []domain.OwnerRef) (domain.OwnerRef, bool) {
+	for _, o := range owners {
+		if o.Controller {
+			return o, true
+		}
+	}
+	if len(owners) > 0 {
+		return owners[0], true
+	}
+	return domain.OwnerRef{}, false
+}
+
+func ownerWordOf(o domain.OwnerRef) string {
+	if g := groupOf(o.APIVersion); g != "" {
+		return o.Kind + "." + g
+	}
+	return o.Kind
 }

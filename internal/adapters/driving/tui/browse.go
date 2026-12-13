@@ -108,6 +108,13 @@ func newBrowseTarget(t domain.Target) *browseScreen {
 
 func isEvents(k domain.ResourceKind) bool { return k.Kind == "Event" }
 
+// wideKind says which kinds are listed with the server's secondary columns:
+// a binding's whole point is who it grants to (users, groups, service
+// accounts), which only the wide form prints.
+func wideKind(k domain.ResourceKind) bool {
+	return k.Group == "rbac.authorization.k8s.io" && (k.Kind == "RoleBinding" || k.Kind == "ClusterRoleBinding")
+}
+
 func (s *browseScreen) crumbs() []string {
 	if s.target != nil {
 		return []string{"services", s.target.Title}
@@ -131,7 +138,7 @@ func (s *browseScreen) fetch(m *Model) tea.Cmd {
 		if target != nil {
 			tbl, err = b.ListTarget(ctx, env, *target)
 		} else {
-			tbl, err = b.List(ctx, env, kind, ports.ListOptions{MaxRows: rows})
+			tbl, err = b.List(ctx, env, kind, ports.ListOptions{MaxRows: rows, Wide: wideKind(kind)})
 		}
 		return browseListMsg{s: s, seq: seq, tbl: tbl, err: err}
 	})

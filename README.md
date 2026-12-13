@@ -106,6 +106,10 @@ A service whose status changes is highlighted for a few seconds. The `AGE` colum
 
 Pods that no known workload owns are listed too, grouped by owner: a bare pod shows as `debug-shell (Pod)`, a Job made by hand as `migrate (Job)`, pods of an unknown controller with its kind (`services.yaml`: `standalone_pods`). Workloads that are not your services (an ops proxy, a tunnel) are left out of every screen, with all their pods, by `services.yaml` `hide_workloads`.
 
+## Resource browser (`:`)
+
+`:` asks for a kind and opens its list: `pods`, `deploy`, `svc`, `ing`, `cm`, `pvc`, `node`, `events`, a custom resource (`tab` completes; the kinds are the cluster's own). From a list, `enter` opens an object: its facts, the links to other objects (owner, node, volumes, config maps, the pods a service selects; `enter` follows one), what it owns, its conditions and the events about it, and `p` shows its YAML (a Secret never shows a value). `x` draws the dependency tree (ingress, service, deployment, replica set, pods, node). `P` on the services screen is an overview of the environment, `Z` a report of settings that are probably mistakes (no memory limit, a `latest` tag, a service with no ready endpoint, a pending volume claim). Everything is read only, namespaced like the rest of Huginn, and a kind your role cannot read says so on its own screen. See [docs/CONFIG.md](docs/CONFIG.md#the-resource-browser--and-browseyaml) for `browse.yaml` and the rules of the report, and `huginn --demo` to try it without a cluster.
+
 ## Resource usage screen
 
 `u` on the services screen shows CPU and memory per namespace and per service, read from the Metrics API (metrics-server). `enter` opens a service on its pods and a pod on its containers, `L` opens the logs, `p` a detail panel, `v` switches between bars with the state of each service and the table of numbers, `A` counts all containers or the application ones, `s` sorts and `/` filters. Usage is an average over about a minute; a share of a limit reads `—` when a container has no limit; a `PEAK POD` column keeps one hot pod from hiding in an average. It needs `get, list` on `pods.metrics.k8s.io` and reads it only while the screen is open: see [docs/CONFIG.md](docs/CONFIG.md#the-usage-screen-u).
@@ -119,6 +123,8 @@ Pods that no known workload owns are listed too, grouped by owner: a bare pod sh
 | `j` `k` `↑` `↓` `pgup` `pgdn` `g` `G`, mouse wheel | move (`ctrl+b` / `ctrl+d` also page up / down, `home` / `end` also top / bottom) |
 | `enter` | open the repository |
 | `u` | resource usage (CPU and memory) per namespace and service, from the Metrics API (see Resource usage screen) |
+| `:` | open any kind: pods, deploy, svc, ing, cm, pvc, node, events, a custom resource (see Resource browser) |
+| `P` / `Z` | overview of the environment / report of probable mistakes (see Resource browser) |
 | `M` | Kafka topics of the repository, read only (repositories marked `K`; only with a `kafka/` folder) |
 | `J` | journal of the service: the calls it received (see the logs keys below) |
 | `/` or `ctrl+f` | filter by name (enter keeps, esc clears) |
