@@ -1,7 +1,7 @@
 # Objects for the resource browser (docs/plan/M28-resource-browser.md, D-100):
 # a custom resource with printer columns, a service with an ingress, a claim
 # nothing mounts, a config map used by nothing. Read-only Huginn sees them with
-#   kubectl --context kind-huginn apply -f deploy/lab/browse.yaml   (twice: a custom resource needs its definition established first)
+#   (deploy/lab/up.sh applies this file; by hand: kubectl --context kind-huginn apply -f deploy/lab/browse.yaml, twice)
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata: {name: widgets.lab.huginn.dev}

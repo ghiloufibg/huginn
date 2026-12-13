@@ -28,6 +28,11 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
   [ "$i" = 10 ] && exit 1
   sleep 3
 done
+# Objects for the resource browser (custom resources, a service and an ingress, a pending
+# claim, a secret). The custom resources need their definitions established first.
+kubectl --context "$CONTEXT" apply -f browse.yaml >/dev/null 2>&1 || true
+kubectl --context "$CONTEXT" wait --for=condition=Established crd/widgets.lab.huginn.dev crd/gadgets.lab.huginn.dev --timeout=60s >/dev/null
+kubectl --context "$CONTEXT" apply -f browse.yaml >/dev/null
 kubectl --context "$CONTEXT" -n app-rec create configmap loggen --from-file=loggen.sh --dry-run=client -o yaml | kubectl --context "$CONTEXT" apply -f -
 kubectl --context "$CONTEXT" -n app-rec rollout restart deploy/payment-service deploy/payment-worker >/dev/null
 # The read-only identity of rbac.yaml, as the context huginn-restricted.
