@@ -93,7 +93,7 @@ const (
 var browseSortNames = [...]string{"status", "name", "as read"}
 
 func newBrowseScreen(kind domain.ResourceKind) *browseScreen {
-	s := &browseScreen{kind: kind, loading: true}
+	s := &browseScreen{kind: cleanKind(kind), loading: true}
 	if isEvents(kind) {
 		s.sortMode = browseSortRead
 	}
@@ -102,6 +102,7 @@ func newBrowseScreen(kind domain.ResourceKind) *browseScreen {
 
 func newBrowseTarget(t domain.Target) *browseScreen {
 	s := newBrowseScreen(t.Kind)
+	t.Title = cleanText(t.Title)
 	s.target = &t
 	return s
 }
@@ -155,7 +156,7 @@ func (s *browseScreen) update(m *Model, msg tea.Msg) (bool, tea.Cmd) {
 			s.err = msg.err
 			return true, nil
 		}
-		s.err, s.data, s.have, s.at = nil, msg.tbl, true, m.opts.Now()
+		s.err, s.data, s.have, s.at = nil, cleanTable(msg.tbl), true, m.opts.Now()
 		s.version++
 		return true, nil
 	case browseTickMsg:
@@ -266,7 +267,7 @@ func (s *browseScreen) key(m *Model, k tea.KeyPressMsg) (bool, tea.Cmd) {
 		}
 	case keys.Is(key, ActCopy):
 		if len(rows) > 0 {
-			return true, m.copyText(m.redactText(strings.Join(rows[s.tbl.cursor].Cells, "  ")), "row", "text")
+			return true, m.copyText(m.redactText(cleanText(strings.Join(rows[s.tbl.cursor].Cells, "  "))), "row", "text")
 		}
 	case keys.Is(key, ActRefresh):
 		s.loading = !s.have
@@ -419,7 +420,7 @@ func (s *browseScreen) cells(m *Model, r domain.ResourceRow, h domain.Health) []
 	multi := s.kind.Namespaced && len(m.env.Namespaces) > 1
 	out := []cell{{text: healthMark(h), style: t.healthStyle(h)}}
 	if multi {
-		out = append(out, cell{text: r.Ref.Namespace, style: t.Dim})
+		out = append(out, cell{text: cleanText(r.Ref.Namespace), style: t.Dim})
 	}
 	statusCol := -1
 	for _, title := range statusColumns() {
@@ -429,6 +430,7 @@ func (s *browseScreen) cells(m *Model, r domain.ResourceRow, h domain.Health) []
 		}
 	}
 	for i, text := range r.Cells {
+		text = cleanText(text)
 		c := cell{text: text}
 		title := ""
 		if i < len(s.data.Columns) {

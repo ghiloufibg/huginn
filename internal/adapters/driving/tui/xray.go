@@ -39,7 +39,9 @@ type xrayMsg struct {
 	err  error
 }
 
-func newXrayScreen(ref domain.ObjectRef) *xrayScreen { return &xrayScreen{ref: ref, loading: true} }
+func newXrayScreen(ref domain.ObjectRef) *xrayScreen {
+	return &xrayScreen{ref: cleanRef(ref), loading: true}
+}
 
 func (s *xrayScreen) crumbs() []string {
 	return []string{"services", s.ref.Kind.Name, s.ref.Name, "tree"}
@@ -184,8 +186,8 @@ func (s *xrayScreen) view(m *Model, w, h int) string {
 	for i := s.offset; i < len(s.rows) && len(out) < h; i++ {
 		r := s.rows[i]
 		n := r.node
-		kind := n.Ref.Kind.Kind
-		name := n.Ref.Name
+		kind := cleanText(n.Ref.Kind.Kind)
+		name := cleanText(n.Ref.Name)
 		focus := n.Ref.String() == s.ref.String()
 		line := " " + t.Dim.Render(r.prefix) + t.healthStyle(n.Health).Render(healthMark(n.Health)) + " " + t.Dim.Render(kind) + " "
 		plain := " " + r.prefix + healthMark(n.Health) + " " + kind + " " + name
@@ -198,13 +200,13 @@ func (s *xrayScreen) view(m *Model, w, h int) string {
 		default:
 			line += name
 		}
-		if n.Via != "" {
-			line += t.Dim.Render("  " + n.Via)
-			plain += "  " + n.Via
+		if cleanText(n.Via) != "" {
+			line += t.Dim.Render("  " + cleanText(n.Via))
+			plain += "  " + cleanText(n.Via)
 		}
-		if n.Note != "" {
-			line += t.Dim.Render("  (" + n.Note + ")")
-			plain += "  (" + n.Note + ")"
+		if cleanText(n.Note) != "" {
+			line += t.Dim.Render("  (" + cleanText(n.Note) + ")")
+			plain += "  (" + cleanText(n.Note) + ")"
 		}
 		text := ansi.Truncate(line, w, "…")
 		pad := strings.Repeat(" ", max(w-textWidth(text), 0))

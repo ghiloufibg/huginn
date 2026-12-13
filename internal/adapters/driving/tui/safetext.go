@@ -1,6 +1,12 @@
 package tui
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/charmbracelet/x/ansi"
+
+	"github.com/ghiloufibg/huginn/internal/core/domain"
+)
 
 // safeText keeps the colours an application writes in its logs (SGR
 // sequences) and removes every other escape sequence: hyperlinks (OSC 8,
@@ -49,4 +55,80 @@ func safeText(s string) string {
 		}
 	}
 	return b.String()
+}
+
+// cleanText makes text read from a cluster safe to draw: every escape
+// sequence is removed (the colors too: a name must not paint itself green) and
+// every other control character becomes a space. Names, annotations, config
+// map values, environment values and event messages are written by whoever
+// can create an object, not by Huginn's user.
+func cleanText(s string) string {
+	dirty := false
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c < 0x20 || c == 0x7f || c == 0xc2 {
+			dirty = true
+			break
+		}
+	}
+	if !dirty {
+		return s
+	}
+	s = ansi.Strip(s)
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r < 0xa0) {
+			return ' '
+		}
+		return r
+	}, s)
+}
+
+// cleanKind and cleanRef make the names of a kind and an object safe to draw
+// (they are in the breadcrumbs and the status bar). A real name never holds a
+// control character, so cleaning loses nothing.
+func cleanKind(k domain.ResourceKind) domain.ResourceKind {
+	k.Name, k.Singular, k.Kind, k.Group = cleanText(k.Name), cleanText(k.Singular), cleanText(k.Kind), cleanText(k.Group)
+	return k
+}
+
+func cleanRef(r domain.ObjectRef) domain.ObjectRef {
+	r.Kind, r.Namespace, r.Name = cleanKind(r.Kind), cleanText(r.Namespace), cleanText(r.Name)
+	return r
+}
+
+// cleanTable cleans the column titles and the cells of a list read from a
+// cluster; a table with nothing to clean is returned as it is.
+func cleanTable(t domain.ResourceTable) domain.ResourceTable {
+	dirty := false
+	for _, c := range t.Columns {
+		dirty = dirty || cleanText(c) != c
+	}
+	for _, r := range t.Rows {
+		for _, c := range r.Cells {
+			if dirty || cleanText(c) != c {
+				dirty = true
+				break
+			}
+		}
+		if dirty {
+			break
+		}
+	}
+	if !dirty {
+		return t
+	}
+	out := t
+	out.Columns = make([]string, len(t.Columns))
+	for i, c := range t.Columns {
+		out.Columns[i] = cleanText(c)
+	}
+	out.Rows = make([]domain.ResourceRow, len(t.Rows))
+	for i, r := range t.Rows {
+		r.Cells = make([]string, len(t.Rows[i].Cells))
+		for j, c := range t.Rows[i].Cells {
+			r.Cells[j] = cleanText(c)
+		}
+		r.Ref = cleanRef(r.Ref)
+		out.Rows[i] = r
+	}
+	return out
 }

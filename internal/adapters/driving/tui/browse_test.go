@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -939,5 +941,217 @@ func TestBindingsAreListedWide(t *testing.T) {
 	}
 	if wideKind(tkPod) || !wideKind(binding) {
 		t.Error("wideKind")
+	}
+}
+
+// evil is what a hostile or careless author can put in any text of an object:
+// colors, a cursor move that clears the screen, a clipboard write, a
+// hyperlink, a window title, a bell, a C1 control.
+const evil = "x\x1b[2J\x1b[31mRED\x1b]52;c;aGFja2Vk\x07\x1b]8;;http://evil.example\x1b\\link\x1b]0;title\x07\x07\u009b31m\r\ny"
+
+// everything a screen can draw from a cluster carries evil text; the output
+// that goes to the terminal must hold none of it.
+func TestClusterTextNeverReachesTheTerminalRaw(t *testing.T) {
+	f := newFakeBrowser()
+	secret := domain.ResourceKind{Version: "v1", Name: "configmaps", Kind: "ConfigMap", Namespaced: true, Verbs: []string{"get", "list"}}
+	f.kinds = append(f.kinds, secret)
+	obj := domain.ObjectFromFields(tkPod, map[string]any{
+		"apiVersion": "v1", "kind": "Pod",
+		"metadata": map[string]any{
+			"name": "evil-pod", "namespace": "app-rec", "creationTimestamp": "2026-09-26T16:00:00Z",
+			"labels": map[string]any{"a": evil}, "annotations": map[string]any{"note": evil, evil: "k"},
+		},
+		"spec": map[string]any{
+			"nodeName": evil, "containers": []any{map[string]any{"name": "app", "image": evil, "env": []any{map[string]any{"name": "E", "value": evil}}}},
+		},
+		"status": map[string]any{"phase": evil, "conditions": []any{map[string]any{"type": evil, "status": "True", "reason": evil, "message": evil}}},
+	})
+	f.views["evil-pod"] = domain.ObjectView{
+		Object:    obj,
+		Relations: []domain.Relation{{Label: evil, Kind: "nodes", Name: evil, Namespace: evil}},
+		Events:    domain.ResourceTable{Kind: tkEvent, Columns: []string{"Last Seen", "Type", "Reason", "Object", "Message"}, Rows: []domain.ResourceRow{{Cells: []string{evil, evil, evil, evil, evil}}}},
+		RoleRules: []string{evil},
+	}
+	f.tables["pods"] = domain.ResourceTable{Kind: tkPod, Columns: []string{"Name", "Ready", evil, "Node"}, Rows: []domain.ResourceRow{
+		{Ref: tref(tkPod, "app-rec", "evil-pod"), Cells: []string{"evil-pod", evil, evil, evil}},
+	}}
+	f.tree = domain.TreeNode{Ref: domain.ObjectRef{Kind: domain.ResourceKind{Kind: evil}, Name: evil}, Note: evil, Via: evil}
+	f.pulse = domain.Pulse{Warnings: 1, Top: []domain.ReasonCount{{Reason: evil, Count: 1}}}
+	f.report = domain.Report{
+		Rules: 1, Findings: []domain.Finding{{Rule: "HG-C-001", Severity: domain.LintWarn, Ref: tref(tkPod, evil, evil), Message: evil}},
+		Unread: map[string]error{evil: errors.New(evil)},
+	}
+	f.kinds = append(f.kinds, domain.ResourceKind{Name: "e" + evil, Kind: "E", Namespaced: true, Verbs: []string{"list"}, ShortNames: []string{evil}})
+	forbidden := []string{"\x1b[2J", "\x1b]52", "\x1b]8", "\x1b]0", "\x07", "\u009b", "\r"} // the quoted form of a control character in the YAML is visible text, not a control
+	bad := func(raw string) string {
+		// our own styling is the only escape allowed: SGR sequences. Remove them,
+		// then no escape may be left, and none of the dangerous bytes anywhere.
+		rest := regexp.MustCompile(`\x1b\[[0-9;:]*m`).ReplaceAllString(raw, "")
+		for _, f := range forbidden {
+			if strings.Contains(rest, f) {
+				return f
+			}
+		}
+		if strings.Contains(rest, "\x1b") {
+			return "ESC"
+		}
+		return ""
+	}
+	check := func(what string, m *Model) {
+		t.Helper()
+		for _, size := range [][2]int{{140, 40}, {60, 20}} {
+			m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
+			for _, frame := range []frameKind{frameClassic, frameDense, frameK9s, frameBoxed} {
+				m.framing = frame
+				if f := bad(m.View().Content); f != "" {
+					t.Errorf("%s (%v, %dx%d): %q reaches the terminal", what, frame, size[0], size[1], f)
+				}
+			}
+		}
+		m.framing = frameClassic
+	}
+	for _, c := range []struct {
+		name string
+		keys []string
+	}{
+		{"list", []string{":", "p", "o", "enter"}},
+		{"object", []string{":", "p", "o", "enter", "enter"}},
+		{"yaml", []string{":", "p", "o", "enter", "enter", "p"}},
+		{"tree", []string{":", "p", "o", "enter", "x"}},
+		{"pulse", []string{"P"}},
+		{"report", []string{"Z"}},
+		{"prompt", []string{":", "e"}},
+	} {
+		m := browseModel(t, 1, f)
+		for _, k := range c.keys {
+			if k == "p" && len(c.keys) > 4 && c.keys[len(c.keys)-1] == "p" && k == c.keys[len(c.keys)-1] && false {
+				continue
+			}
+			pressWithin(m, openWait, k)
+		}
+		render(m, 140, 40)
+		check(c.name, m)
+		// copying must be clean too
+		if o, ok := m.top().(*objectScreen); ok {
+			render(m, 140, 80)
+			if f := bad(o.copyText(m)); f != "" {
+				t.Errorf("object copy: %q", f)
+			}
+		}
+	}
+}
+
+// bigPods is a list of n pods as a server prints them.
+func bigPods(n int) domain.ResourceTable {
+	t := domain.ResourceTable{Kind: tkPod, Columns: []string{"Name", "Ready", "Status", "Restarts", "Age", "Node"}, Total: n}
+	statuses := []string{"Running", "Running", "Running", "Pending", "CrashLoopBackOff"}
+	for i := range n {
+		name := fmt.Sprintf("service-%04d-7d9f8b6c5d-x%03d", i/3, i%1000)
+		st := statuses[i%len(statuses)]
+		ready := "1/1"
+		if st != "Running" {
+			ready = "0/1"
+		}
+		t.Rows = append(t.Rows, domain.ResourceRow{Ref: tref(tkPod, "app-rec", name), Cells: []string{name, ready, st, fmt.Sprint(i % 7), fmt.Sprintf("%dm", i%500), fmt.Sprintf("gke-pool-%d", i%12)}})
+	}
+	return t
+}
+
+func bigBrowse(tb testing.TB, n int) *Model {
+	f := newFakeBrowser()
+	f.tables["pods"] = bigPods(n)
+	m := browseModel(tb, 1, f)
+	openKind(m, "pods")
+	render(m, 160, 50)
+	return m
+}
+
+// BenchmarkBrowseFrame2000 is one frame of a list at the default row cap:
+// the cursor moves, so the visible rows are drawn again, the 2000 are not.
+func BenchmarkBrowseFrame2000(b *testing.B) {
+	m := bigBrowse(b, 2000)
+	b.ReportAllocs()
+	i := 0
+	for b.Loop() {
+		press(m, []string{"j", "k"}[i%2])
+		_ = m.View()
+		i++
+	}
+}
+
+// BenchmarkBrowseRead2000 is what a refresh costs the screen: a new table of
+// 2000 rows arrives, is cleaned and sorted, and one frame is drawn.
+func BenchmarkBrowseRead2000(b *testing.B) {
+	m := bigBrowse(b, 2000)
+	s := m.top().(*browseScreen)
+	tbl := bigPods(2000)
+	b.ReportAllocs()
+	for b.Loop() {
+		m.Update(browseListMsg{s: s, seq: s.seq, tbl: tbl})
+		_ = m.View()
+	}
+}
+
+func BenchmarkFilter2000(b *testing.B) {
+	m := bigBrowse(b, 2000)
+	s := m.top().(*browseScreen)
+	b.ReportAllocs()
+	i := 0
+	for b.Loop() {
+		s.filter.Clear()
+		s.filter.insert([]string{"crash", "0042", "pool-7", "zzz"}[i%4])
+		s.cache.key = browseKey{version: -1}
+		s.visible(m)
+		i++
+	}
+}
+
+func BenchmarkRenderYAMLBigObject(b *testing.B) {
+	items := make([]any, 400)
+	for i := range items {
+		items[i] = map[string]any{"name": fmt.Sprint("c", i), "image": "registry.example/x:v1", "env": []any{map[string]any{"name": "A", "value": "b"}}, "resources": map[string]any{"limits": map[string]any{"memory": "1Gi"}}}
+	}
+	obj := map[string]any{"apiVersion": "v1", "kind": "Pod", "spec": map[string]any{"containers": items}}
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = domain.RenderYAML(obj)
+	}
+}
+
+// A refresh of a 2000-row list, a keystroke and a frame stay cheap: the
+// budgets are several times what they cost today, so only an algorithmic
+// regression fails (D-091).
+func TestBrowsePerformanceBudgets(t *testing.T) {
+	if testing.Short() {
+		t.Skip("timing")
+	}
+	m := bigBrowse(t, 2000)
+	s := m.top().(*browseScreen)
+	tbl := bigPods(2000)
+	cost := func(f func()) time.Duration {
+		best := time.Hour
+		for range 5 {
+			st := time.Now()
+			f()
+			best = min(best, time.Since(st))
+		}
+		return best
+	}
+	if d := cost(func() { m.Update(browseListMsg{s: s, seq: s.seq, tbl: tbl}); _ = m.View() }); d > 150*time.Millisecond {
+		t.Errorf("a refresh of 2000 rows and its frame takes %v", d)
+	}
+	if d := cost(func() { press(m, "j"); _ = m.View() }); d > 30*time.Millisecond {
+		t.Errorf("a key and a frame on 2000 rows take %v", d)
+	}
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	for range 20 {
+		m.Update(browseListMsg{s: s, seq: s.seq, tbl: tbl})
+	}
+	runtime.GC()
+	runtime.ReadMemStats(&after)
+	if growth := int64(after.HeapAlloc) - int64(before.HeapAlloc); growth > 8<<20 {
+		t.Errorf("20 refreshes kept %d KB: the list leaks", growth>>10)
 	}
 }

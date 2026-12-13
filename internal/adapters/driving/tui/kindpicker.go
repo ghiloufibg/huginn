@@ -136,7 +136,7 @@ func (p *kindPicker) suggestions(m *Model) []kindEntry {
 			}
 			extra += "cluster"
 		}
-		out = append(out, kindEntry{k.Name, extra})
+		out = append(out, kindEntry{cleanText(k.Name), cleanText(extra)})
 	}
 	return out
 }

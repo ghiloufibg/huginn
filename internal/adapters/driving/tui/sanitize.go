@@ -226,9 +226,9 @@ func (s *sanitizeScreen) view(m *Model, w, h int) string {
 		return []cell{
 			{text: severityMark(f.Severity), style: t.severityStyle(f.Severity)},
 			{text: f.Rule, style: t.Dim},
-			{text: f.Ref.Namespace, style: t.Dim},
-			{text: f.Ref.Kind.Kind + "/" + f.Ref.Name},
-			{text: m.redactText(f.Message)},
+			{text: cleanText(f.Ref.Namespace), style: t.Dim},
+			{text: cleanText(f.Ref.Kind.Kind + "/" + f.Ref.Name)},
+			{text: cleanText(m.redactText(f.Message))},
 		}
 	}
 	return s.tbl.render(len(rows), get, flex, w, h, t)
@@ -256,7 +256,7 @@ func (s *sanitizeScreen) statusLeft(m *Model) string {
 	if len(r.Unread) > 0 {
 		var kinds []string
 		for k, err := range r.Unread {
-			kinds = append(kinds, k+": "+errKind(err))
+			kinds = append(kinds, cleanText(k)+": "+errKind(err))
 		}
 		sort.Strings(kinds)
 		parts = append(parts, t.Warn.Inherit(bar).Render("not read: "+strings.Join(kinds, ", ")))

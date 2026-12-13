@@ -148,6 +148,7 @@ func (m *Model) browseEnabled() bool { return m.opts.Browse != nil }
 // redactText hides what browse.yaml and ui.yaml redact, for what a resource
 // screen shows or copies.
 func (m *Model) redactText(s string) string {
+	s = cleanText(s)
 	if m.opts.BrowseRedactor.Active() {
 		return m.opts.BrowseRedactor.Redact(s)
 	}

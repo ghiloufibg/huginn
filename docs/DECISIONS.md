@@ -1068,3 +1068,13 @@ The gated tests (`HUGINN_LAB=1 go test ./internal/adapters/driven/kubernetes ./i
 - **The read-only identity of `rbac.yaml`** reads app-rec's pods and deployments, and gets `forbidden` with the API's own message for nodes, secrets, config maps and volumes, per kind and per namespace; the other screens work.
 - **A service's tree** goes through the controllers (service → deployment → replica set → pods): the first version listed the pods flat and a unit test now keeps the grouping.
 - **Not yet seen**: a cluster with thousands of objects per namespace (the cap, the time of a Table of 2000 rows), an aggregated API that cannot print a Table, GKE. `docs/plan/M28-resource-browser.md` §10 lists none of the earlier unknowns as open any more except these.
+
+## D-103 Test pass before the merge: bugs found without a real cluster, and what they cost
+
+Race detector, coverage of the new code, fuzzing of every parser of cluster data (20 s per target), a terminal-injection test over every resource screen in all four layouts, and benchmarks. Bugs found and fixed:
+
+- **Text from the cluster could drive the terminal.** A name, annotation, config map value, event message, relation label or tree note written with an escape sequence (clear screen, clipboard write OSC 52, hyperlink OSC 8, title, bell, C1 controls) was drawn raw on the lists, the object screen, the tree, the overview, the report and the kind prompt, and copied raw. `cleanText` now strips escapes and control characters where the data enters the screens (`cleanTable`, `cleanRef`, `cleanKind`) and where it is drawn, and `TestClusterTextNeverReachesTheTerminalRaw` checks all screens × all layouts × two sizes and the copy. Whoever can create an object in a namespace could otherwise write to a reader's clipboard.
+- **YAML block scalars carried control characters** (a `\b` in a multi-line value): such text is now quoted with escapes (`blockSafe`); found by `FuzzRenderYAML`.
+- **`ParseAge` overflowed** on huge numbers (`2700000y` read as a negative age); now refused (`FuzzParseAge`).
+- Measured, within budget (`TestBrowsePerformanceBudgets`): a key and a frame on a 2000-row list about 1.3 ms and 630 KB; a refresh with sorting and a frame about 4.6 ms; a filter about 1 ms; the YAML of a 400-container object about 2.4 ms; 20 refreshes keep no memory. Coverage: domain 90 %, app 89 %, Kubernetes adapter 88 %, config 95 %.
+- Not covered: GKE and clusters with thousands of objects per namespace (see D-100).

@@ -65,7 +65,7 @@ func writeEntry(b *strings.Builder, prefix string, v any, depth int) {
 		b.WriteString(prefix + "\n")
 		writeList(b, t, depth) // lists sit at the key's indent, as kubectl writes them
 	case string:
-		if strings.Contains(t, "\n") {
+		if strings.Contains(t, "\n") && blockSafe(t) {
 			writeBlock(b, prefix, t, depth)
 			return
 		}
@@ -97,7 +97,7 @@ func writeList(b *strings.Builder, l []any, depth int) {
 			b.WriteString(indent(depth) + "-\n")
 			writeList(b, t, depth+1)
 		case string:
-			if strings.Contains(t, "\n") {
+			if strings.Contains(t, "\n") && blockSafe(t) {
 				writeBlock(b, indent(depth)+"-", t, depth)
 				continue
 			}
@@ -192,4 +192,18 @@ func plain(s string) bool {
 		}
 	}
 	return true
+}
+
+// blockSafe tells whether a multi-line text can be written as a block scalar:
+// no control character other than line breaks and tabs, so that nothing an
+// application wrote can move the cursor of the terminal (such a text is
+// quoted, its controls escaped), and no text that would read as the block's
+// own markup.
+func blockSafe(s string) bool {
+	for _, r := range s {
+		if (r < 0x20 && r != '\n' && r != '\t') || r == 0x7f || (r >= 0x80 && r < 0xa0) {
+			return false
+		}
+	}
+	return !strings.HasPrefix(s, " ") && !strings.HasPrefix(s, "\n")
 }

@@ -54,7 +54,7 @@ type objectMsg struct {
 }
 
 func newObjectScreen(ref domain.ObjectRef) *objectScreen {
-	return &objectScreen{ref: ref, loading: true}
+	return &objectScreen{ref: cleanRef(ref), loading: true}
 }
 
 func (s *objectScreen) crumbs() []string {
@@ -212,11 +212,11 @@ func (s *objectScreen) build(m *Model, w int) {
 			health = domain.StatusHealth(c.Status)
 		}
 	}
-	head := " " + t.Bold.Render(o.Ref.Name)
-	add(o.Ref.Name, head)
-	facts := []string{o.Kind}
+	head := " " + t.Bold.Render(cleanText(o.Ref.Name))
+	add(cleanText(o.Ref.Name), head)
+	facts := []string{cleanText(o.Kind)}
 	if o.Ref.Namespace != "" {
-		facts = append(facts, o.Ref.Namespace)
+		facts = append(facts, cleanText(o.Ref.Namespace))
 	}
 	facts = append(facts, "age "+sinceShort(m.opts.Now(), o.Created))
 	if o.Deleting {
@@ -231,13 +231,14 @@ func (s *objectScreen) build(m *Model, w int) {
 		section("RELATED")
 		for i := range v.Relations {
 			r := v.Relations[i]
+			r.Label, r.Kind = cleanText(r.Label), cleanText(r.Kind)
 			label := fmt.Sprintf(" %-18s ", r.Label)
-			target := r.Name
+			target := cleanText(r.Name)
 			if r.Name == "" {
 				target = selectorText(r)
 			}
 			if r.Namespace != "" {
-				target = r.Namespace + "/" + target
+				target = cleanText(r.Namespace) + "/" + target
 			}
 			lines = append(lines, objLine{
 				text:  t.Dim.Render(label) + t.Key.Render(r.Kind+" ") + target,
@@ -268,6 +269,7 @@ func (s *objectScreen) build(m *Model, w int) {
 			add("role: "+errKind(v.RoleErr), " "+t.Dim.Render("the role cannot be read: "+errKind(v.RoleErr)))
 		}
 		for _, l := range v.RoleRules {
+			l = cleanText(m.redactText(l))
 			add(l, " "+l)
 		}
 	}
@@ -279,7 +281,7 @@ func (s *objectScreen) build(m *Model, w int) {
 		add("no events", " "+t.Dim.Render("no events"))
 	default:
 		for _, r := range v.Events.Rows {
-			age, typ, reason, msg := cellOf(v.Events, r, "Last Seen"), cellOf(v.Events, r, "Type"), cellOf(v.Events, r, "Reason"), cellOf(v.Events, r, "Message")
+			age, typ, reason, msg := cleanText(cellOf(v.Events, r, "Last Seen")), cleanText(cellOf(v.Events, r, "Type")), cleanText(cellOf(v.Events, r, "Reason")), cleanText(cellOf(v.Events, r, "Message"))
 			ts := t.Dim
 			if strings.EqualFold(typ, "Warning") {
 				ts = t.Warn

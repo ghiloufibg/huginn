@@ -220,7 +220,7 @@ func (s *pulseScreen) view(m *Model, w, h int) string {
 	default:
 		var top []string
 		for _, r := range d.Top {
-			top = append(top, fmt.Sprintf("%s ×%d", r.Reason, r.Count))
+			top = append(top, fmt.Sprintf("%s ×%d", cleanText(r.Reason), r.Count))
 		}
 		lines = append(lines, line{"EVENTS", t.Warn.Render(plural(d.Warnings, "warning")) + t.Dim.Render("   top: "+strings.Join(top, ", "))})
 	}

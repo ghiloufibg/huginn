@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"math"
 	"sort"
 	"strings"
 	"time"
@@ -39,6 +40,9 @@ func ParseAge(s string) (time.Duration, bool) {
 		switch {
 		case r >= '0' && r <= '9':
 			n, have = n*10+int(r-'0'), true
+			if n > math.MaxInt32 { // far beyond any age: and the product below must not overflow
+				return 0, false
+			}
 		case have:
 			var unit time.Duration
 			switch r {
@@ -53,6 +57,9 @@ func ParseAge(s string) (time.Duration, bool) {
 			case 'y':
 				unit = 365 * 24 * time.Hour
 			default:
+				return 0, false
+			}
+			if time.Duration(n) > (math.MaxInt64-total)/unit {
 				return 0, false
 			}
 			total += time.Duration(n) * unit
