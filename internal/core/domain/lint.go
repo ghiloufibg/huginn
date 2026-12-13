@@ -103,6 +103,10 @@ type LintConfig struct {
 	Restarts int
 	// AllowedImageTags are tags HG-C-005 accepts ("latest" included).
 	AllowedImageTags []string
+	// Sidecar tells an auxiliary container (a mesh proxy, a secret agent) by
+	// its name and image: the container rules leave it out, as the services
+	// screen does (containers.yaml). Nil: every container is judged.
+	Sidecar func(name, image string) bool
 }
 
 // LintInput is the objects of an environment, by kind. A nil list means the
@@ -282,6 +286,9 @@ func (l *linter) containerRules(o Object, spec map[string]any, job bool) {
 	}
 	for _, c := range containersOf(spec) {
 		name := FieldString(c, "name")
+		if l.cfg.Sidecar != nil && l.cfg.Sidecar(name, FieldString(c, "image")) {
+			continue
+		}
 		if FieldString(c, "resources", "limits", "memory") == "" {
 			l.add("HG-C-001", o, "container %q has no memory limit", name)
 		}

@@ -25,6 +25,9 @@ type Browser struct {
 	MaxRows int
 	// Lint is the report's configuration.
 	Lint domain.LintConfig
+	// Relations are the links configured for kinds the core table does not
+	// know (browse.yaml relations).
+	Relations []domain.ConfiguredRelation
 }
 
 const (
@@ -113,10 +116,31 @@ func (b *Browser) Open(ctx context.Context, env domain.Env, ref domain.ObjectRef
 	if err != nil {
 		return domain.ObjectView{}, err
 	}
-	v := domain.ObjectView{Object: obj, Relations: domain.Relations(obj)}
+	v := domain.ObjectView{Object: obj, Relations: domain.RelationsWith(obj, b.Relations)}
 	v.Children = b.children(ctx, scope, obj.Ref)
 	v.Events, v.EventsErr = b.events(ctx, scope, obj)
+	if obj.Kind == "RoleBinding" || obj.Kind == "ClusterRoleBinding" {
+		v.RoleRules, v.RoleErr = b.roleRules(ctx, scope, obj)
+	}
 	return v, nil
+}
+
+// roleRules reads the role a binding grants and writes its rules in words.
+func (b *Browser) roleRules(ctx context.Context, scope ports.Scope, binding domain.Object) ([]string, error) {
+	ref := domain.FieldMap(binding.Fields, "roleRef")
+	word, ns := "clusterroles", ""
+	if domain.FieldString(ref, "kind") == "Role" {
+		word, ns = "roles", binding.Ref.Namespace
+	}
+	k, err := b.kindFor(ctx, scope, word+".rbac.authorization.k8s.io")
+	if err != nil {
+		return nil, err
+	}
+	role, err := b.Reader.Get(ctx, scope, domain.ObjectRef{Kind: k, Namespace: ns, Name: domain.FieldString(ref, "name")})
+	if err != nil {
+		return nil, err
+	}
+	return domain.RuleLines(domain.FieldList(role.Fields, "rules")), nil
 }
 
 // children finds the objects that name ref as their owner, by reading the

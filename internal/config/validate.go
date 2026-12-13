@@ -17,7 +17,7 @@ func validate(c *Config) []Problem {
 	v := &validator{c: c}
 	// Files that could not be read are already reported; only the files
 	// read are checked.
-	vals := map[string]any{FileHuginn: c.Huginn, FileServices: c.Services, FileContainers: c.Containers, FileUI: c.UI}
+	vals := map[string]any{FileHuginn: c.Huginn, FileServices: c.Services, FileContainers: c.Containers, FileUI: c.UI, FileBrowse: c.Browse}
 	if c.Releases != nil {
 		vals[FileReleases] = *c.Releases
 	}
@@ -41,6 +41,7 @@ func validate(c *Config) []Problem {
 	v.services()
 	v.releases()
 	v.ui()
+	v.browse()
 	for _, f := range c.Formats {
 		v.format(f)
 	}

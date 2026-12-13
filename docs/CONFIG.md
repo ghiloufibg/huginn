@@ -69,6 +69,7 @@ acme-huginn/
 ├── containers.yaml       optional   sidecars to hide
 ├── ui.yaml               optional   theme, keymap, key bar, columns
 ├── releases.yaml         optional   which commit runs: GitLab deployments, read only
+├── browse.yaml           optional   the `:` resource browser: hidden kinds, redaction, report rules
 ├── .env                  optional   the GitLab token of releases.yaml (keep it out of git)
 ├── formats/              required   at least one .yaml file, one format per file
 │   └── <name>.yaml
@@ -338,6 +339,8 @@ Every shortcut of Huginn is an action. `keymap` takes these names; an entry repl
 | `correlation_search` | `ctrl+x` | inspect: ask for a correlation id and show its lines in every namespace of the environment |
 | `field_next` | `tab` | inspect: next field of the entry (zoom) |
 | `field_prev` | `shift+tab` | inspect: previous field of the entry (zoom) |
+| `object_yaml` | `p` | inspect: object: the YAML as stored (secret values removed) or the detail |
+| `xray` | `x` | inspect: dependency tree of the object under the cursor: owners and what points at it above, what it owns and selects below |
 | `journal` | `J` | inspect: journal: the calls this service received, one row each; enter opens a call with its lines |
 | `journal_calls_only` | `c` | inspect: journal: keep only the calls (reloads): a long window fits the buffer, and a call's lines are read from the cluster when you open it |
 | `journal_group` | `E` | inspect: journal: group the calls by endpoint (verb and route): counts by class, p50, p95, last failure; enter shows the calls of one |
@@ -369,12 +372,15 @@ Every shortcut of Huginn is an action. `keymap` takes these names; an entry repl
 | `wrap` | `W` | display: wrap lines |
 | `kafka` | `M` | services: Kafka topics of the service, read only (services marked K) |
 | `preview` | `p` | services: preview of the selected service: on/off |
+| `pulse` | `P` | services: overview of the environment: pods, workloads, events, volumes and nodes by health (reads the cluster while open) |
+| `sanitize` | `Z` | services: configuration report: settings that are probably mistakes, by severity (advice; rules and exclusions in browse.yaml) |
 | `refresh` | `r` | services: resync the watches (on a logs error: reload the logs) |
 | `sort` | `s` | services: sort: status, name, restarts, age |
 | `usage` | `u` | services: resource usage (CPU, memory) per namespace and service |
 | `usage_logs` | `L` | services: usage screen: logs of the service under the cursor |
 | `usage_view` | `v` | services: usage screen: graphic bars (use against the limit, tick at the request) or the table of numbers |
 | `back` | `esc` | global: back, close, exit fullscreen, clear the last filter |
+| `command` | `:` | global: open a kind: pods, deploy, svc, ing, cm, pvc, node, events, a custom resource (tab completes; pulse and report open those screens) |
 | `cycle_frame` | `f3` `ctrl+o` | global: screen layout: classic, dense |
 | `help` | `?` `f1` | global: help for this screen |
 | `key_bar` | `f2` `ctrl+k` | global: key bar: compact, full, hidden |
@@ -407,6 +413,74 @@ How to read it:
 Without it the namespace shows `no access: pods.metrics.k8s.io`, the other namespaces and the services screen are not affected. A cluster without metrics-server shows `no metrics served` (check `kubectl get apiservice v1beta1.metrics.k8s.io`).
 
 **Cost.** Twenty namespaces at the default `15s` is about one request per second to the API server, only while the screen is open. Raise `usage.refresh` on a shared control plane.
+
+### The resource browser (`:`) and `browse.yaml`
+
+`:` opens a prompt for the name of any kind the cluster serves: `pods`, `deploy`, `svc`, `ing`, `cm`, `pvc`, `node`, `events`, a custom resource. The kinds, their short names and their columns are the server's own (nothing is listed in Huginn), so a custom resource appears as soon as its definition is installed; one without printer columns shows a name and a creation time, and its detail is where it is read. Everything is read only: a `get` or a `list` per request, and the test of the verbs checks it.
+
+| Screen | Key | What it shows |
+|---|---|---|
+| List | `:` then a kind | the objects of the environment's namespaces, columns as `kubectl get` prints them, health marks, `/` filter (`ns:app` filters the namespace), `s` sort, `enter` opens, `x` tree. `events` shows newest first, `w` keeps warnings. |
+| Object | `enter` on a row | facts, the links to other objects (`RELATED`: owner, node, claims, config maps, secrets, service account, selected pods), what it owns, conditions, labels, the events about it. `enter` follows a link, `p` shows the YAML as stored, `y` copies. |
+| Tree | `x` | the object, what it belongs to above it (owners, the services that select it, the ingresses that lead to them) and what it owns and selects below it (replica sets, pods, the node each runs on). |
+| Overview | `P` on the services screen | pods and workloads by health (from the services already read), the warning events and their main reasons, volume claims and nodes. Each line opens its list. It reads while open. |
+| Report | `Z` on the services screen | settings that are probably mistakes, by severity. A snapshot taken when it opens and on `r`. |
+
+**Secrets never show a value.** A Secret's `data` and `stringData` keep their keys and read `<24 bytes>`; the values are removed before the object leaves the reader, and no setting shows them. `managedFields` and the last-applied annotation are dropped. Environment values written literally in a pod, and ConfigMaps, are shown as they are, through the patterns of `ui.yaml` `redact` and `browse.yaml` `redact` (on screen and in copies): a team that keeps credentials in a ConfigMap adds a pattern.
+
+**Permissions.** Each kind is its own list, in the environment's namespaces: `list` and `get` on the kinds you open, plus `list` on `events` for the events of an object. Cluster-scoped kinds (nodes, persistent volumes, storage classes, cluster roles) are read at the cluster level when you open them: a role that cannot says `No access` on that screen only. The roles and bindings of a namespace (`:roles`, `:rolebindings`) are ordinary lists; a binding's detail writes the rules of the role it grants in words. Huginn sends no access review (that is a `create`): who can do what is read from the roles and bindings you can list.
+
+`browse.yaml` is optional; without it the browser is on with the defaults below. `enabled: false` removes the `:` key and everything it reads.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `enabled` | bool | `true` | `false` removes the `:` key, the screens and every read. |
+| `refresh` | duration | `10s` | How often an open list, overview or tree reads again; at least `5s`. |
+| `max_rows` | int | `2000` | The longest list; a longer one is cut, the status bar says `first 2000 of 5310: filter to narrow`. `1` to `20000`. |
+| `hide_kinds` | list | none | Kinds left out of the prompt and the tree: names, short names or group-qualified names. |
+| `relations` | list | none | Links for custom resources, see below. |
+| `redact` | list | none | Regular expressions hidden on screen in the object detail and YAML (and in copies, with `ui.yaml` `redact`). |
+| `sanitize.disable` | list | none | Rule ids that do not run. |
+| `sanitize.exclude` | list | none | Objects whose findings are left out: `{namespace, kind, name}`, each a glob, an omitted part matches anything. |
+| `sanitize.thresholds.restarts` | int | `5` | HG-P-001 flags a container restarted more than this. |
+| `sanitize.allowed_image_tags` | list | none | Tags HG-C-005 accepts (`latest`, if your team does). |
+
+**Relations for custom resources.** Kubernetes defines the links of its own kinds (an owner, a pod's node and volumes, the pods a service selects); Huginn knows those. A custom resource that names another object in a field gets its link from you:
+
+```yaml
+relations:
+  - kind: widgets.demo.example.dev   # the objects that carry the field, as typed after the colon
+    field: spec.deploymentRef.name   # dotted path to the target's name; a * segment walks a list (spec.targets.*.name)
+    to: deployments.apps             # the kind of the target, in the same namespace
+    label: deployment                # optional: how the link reads on the object screen
+```
+
+The link appears in `RELATED` of the widget, `enter` opens the deployment.
+
+**The report** is advice: a rule says what is probably wrong, not that it is. Its rules:
+
+| Id | Severity | Flags |
+|---|---|---|
+| `HG-C-001` | warning | a container has no memory limit |
+| `HG-C-002` | warning | a container has no resource requests |
+| `HG-C-003` | warning | a container has no readiness probe (not for jobs) |
+| `HG-C-004` | info | a container has no liveness probe (not for jobs) |
+| `HG-C-005` | warning | an image has no tag, or the tag is `latest`, and is not pinned by a digest |
+| `HG-C-006` | error | a container is privileged |
+| `HG-C-007` | warning | a container runs as root (`runAsUser: 0`) |
+| `HG-P-001` | warning | a container restarted more than the threshold |
+| `HG-P-002` | error | a container cannot start (crash loop, image pull, bad configuration) |
+| `HG-P-003` | error | a pod cannot be scheduled |
+| `HG-W-001` | info | a deployment or stateful set is scaled to zero |
+| `HG-W-002` | warning | a deployment or stateful set has fewer ready replicas than wanted |
+| `HG-S-001` | error | a service has no ready endpoint |
+| `HG-S-002` | warning | a service selects no pod (checked when endpoints cannot be read) |
+| `HG-I-001` | error | an ingress points to a service that does not exist |
+| `HG-V-001` | warning | a volume claim is pending or lost |
+| `HG-K-001` | info | a config map is used by no pod, workload or ingress |
+| `HG-K-002` | info | a secret (of the types a pod mounts) is used by no pod, workload or ingress |
+
+The container rules judge a workload's pod template, and a pod only when no workload controls it. A kind the role cannot read is named in the status bar (`not read: secrets: forbidden`) and its rules do not run.
 
 ## 8. `formats/<name>.yaml`
 

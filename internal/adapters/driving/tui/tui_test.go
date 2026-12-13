@@ -103,6 +103,9 @@ func runWithin(m *Model, cmd tea.Cmd, wait time.Duration) {
 		runWithin(m, next, wait)
 	case eventsMsg, releasesMsg, kafkaReposMsg, kafkaOpenedMsg:
 		m.Update(msg)
+	case kindsMsg, browseListMsg, objectMsg, openTargetMsg, xrayMsg, pulseMsg, reportMsg:
+		_, next := m.Update(msg) // an answer may open the screen waited for, which starts its own read
+		runWithin(m, next, wait)
 	case kafkaStartedMsg:
 		m.Update(kafkaStartedMsg{screen: msg.screen, gen: msg.gen, err: msg.err}) // tests feed batches
 	case tea.BatchMsg:

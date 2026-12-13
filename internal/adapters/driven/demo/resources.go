@@ -259,7 +259,9 @@ func (c *Cluster) build(env domain.Env) *generated {
 	})
 	put(kSClass, m{"metadata": meta("standard", "", t0, nil), "provisioner": "pd.csi.storage.gke.io", "reclaimPolicy": "Delete", "volumeBindingMode": "WaitForFirstConsumer"})
 	put(kSClass, m{"metadata": meta("fast", "", t0, nil), "provisioner": "pd.csi.storage.gke.io", "reclaimPolicy": "Retain", "volumeBindingMode": "Immediate"})
-	put(kWidget, m{"metadata": meta("blue-widget", ns, t0, nil), "spec": m{"size": "large"}})
+	// Widgets are a custom resource; blue-widget names a deployment, which the
+	// relations of examples/config/browse.yaml turn into a link.
+	put(kWidget, m{"metadata": meta("blue-widget", ns, t0, nil), "spec": m{"size": "large", "deploymentRef": m{"name": "payment-service"}}})
 	put(kWidget, m{"metadata": meta("red-widget", ns, t0, nil), "spec": m{"size": "small"}})
 	put(kCRole, m{"metadata": meta("demo-view", "", t0, nil), "rules": []any{
 		m{"apiGroups": []any{"*"}, "resources": []any{"*"}, "verbs": []any{"get", "list", "watch"}},
@@ -342,6 +344,7 @@ func podSpec2(workload string, pods []domain.Pod, withClaim bool) m {
 	spec := m{"serviceAccountName": workload, "containers": []any{}}
 	var ctrs []any
 	if len(pods) > 0 {
+		first := true // the application container is the first that is not an init container
 		for _, c := range pods[0].Containers {
 			if c.Init {
 				continue
@@ -367,8 +370,10 @@ func podSpec2(workload string, pods []domain.Pod, withClaim bool) m {
 				res["limits"] = lim
 			}
 			ct := m{"name": c.Name, "image": c.Image, "resources": res}
-			if c.Name == pods[0].Containers[0].Name {
+			if first {
+				first = false
 				ct["readinessProbe"] = m{"httpGet": m{"path": "/ready", "port": float64(8080)}}
+				ct["livenessProbe"] = m{"httpGet": m{"path": "/live", "port": float64(8080)}}
 				ct["envFrom"] = []any{m{"configMapRef": m{"name": workload + "-config"}}}
 				ct["env"] = []any{m{"name": "DB_PASSWORD", "valueFrom": m{"secretKeyRef": m{"name": workload + "-secret", "key": "password"}}}}
 			}

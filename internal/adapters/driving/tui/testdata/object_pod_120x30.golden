@@ -1,0 +1,30 @@
+ huginn  REC  gke_acme_europe…   services › pods › payment-service-7d9f8b6c5d-m8q7v   demo · watching · synced 19:14:02 
+ payment-service-7d9f8b6c5d-m8q7v                                                                                       
+ Pod · app-rec · age 3h  ✓ ready                                                                                        
+ RELATED ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ owner              replicaset.apps payment-service-7d9f8b6c5d                                                          
+ node               nodes gke-main-pool-2                                                                               
+ service account    serviceaccounts payment-service                                                                     
+ POD ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ phase: Running                                                                                                         
+ node: gke-main-pool-2                                                                                                  
+ ip: 10.4.1.17                                                                                                          
+ service account: payment-service                                                                                       
+ CONTAINERS ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ app  registry.example/payment-service:v2.7.4  ready                                                                    
+     requests cpu 200m, memory 256Mi   limits memory 512Mi                                                              
+ CONDITIONS ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Ready True                                                                                                             
+ PodScheduled True                                                                                                      
+ LABELS ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ app=payment-service                                                                                                    
+ pod-template-hash=7d9f8b6c5d                                                                                           
+ EVENTS ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ 3h     Normal   Started  Started container app                                                                         
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ DETAIL   pods payment-service-7d9f8b6c5d-m8q7v  ·  3 links                                                             
+ j/k move  enter follow link  p yaml/detail  x tree  y copy  r reload  esc back  ? help                                 

@@ -75,6 +75,11 @@ func TestHelpListsEveryKeyOfItsScreen(t *testing.T) {
 	}{
 		{&servicesScreen{}, []string{"services.go"}},
 		{&usageScreen{}, []string{"usage.go", "usagegraphic_text.go"}},
+		{&browseScreen{}, []string{"browse.go"}},
+		{&objectScreen{}, []string{"object.go"}},
+		{&xrayScreen{}, []string{"xray.go"}},
+		{&pulseScreen{}, []string{"pulse.go"}},
+		{&sanitizeScreen{}, []string{"sanitize.go"}},
 		{&kafkaTopicsScreen{}, []string{"kafka.go"}},
 		{&kafkaRecordsScreen{}, []string{"kafkarecords.go"}},
 		{&kafkaZoomScreen{}, []string{"kafkazoom.go"}},

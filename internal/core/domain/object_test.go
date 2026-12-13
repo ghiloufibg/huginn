@@ -2,6 +2,7 @@ package domain
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -182,5 +183,37 @@ func TestFieldHelpers(t *testing.T) {
 	}
 	if FieldString(m, "a", "b", "c", "d") != "" {
 		t.Error("a path through a string")
+	}
+}
+
+func TestFieldValuesAndConfiguredRelations(t *testing.T) {
+	f := decode(t, `{"spec":{"deploymentRef":{"name":"web"},"targets":[{"name":"a"},{"name":"b"},{"x":1},{"name":""}],"n":3}}`)
+	for path, want := range map[string]string{
+		"spec.deploymentRef.name": "web", "spec.targets.*.name": "a,b", "spec.n": "", "spec.missing.name": "", "spec.deploymentRef.name.x": "",
+	} {
+		if got := strings.Join(FieldValues(f, path), ","); got != want {
+			t.Errorf("%s: %q, want %q", path, got, want)
+		}
+	}
+	widget := ResourceKind{Group: "demo.example.dev", Version: "v1", Name: "widgets", Singular: "widget", Kind: "Widget", Namespaced: true}
+	o := ObjectFromFields(widget, map[string]any{"kind": "Widget", "metadata": map[string]any{"name": "w", "namespace": "n"}, "spec": f["spec"]})
+	extra := []ConfiguredRelation{
+		{Kind: "widgets", Field: "spec.deploymentRef.name", To: "deployments.apps", Label: "deployment"},
+		{Kind: "widget.demo.example.dev", Field: "spec.targets.*.name", To: "services"},
+		{Kind: "gadgets", Field: "spec.deploymentRef.name", To: "deployments.apps"}, // another kind: not applied
+	}
+	rs := RelationsWith(o, extra)
+	var got []string
+	for _, r := range rs {
+		got = append(got, r.Label+":"+r.Kind+"/"+r.Name)
+	}
+	if want := "deployment:deployments.apps/web,services:services/a,services:services/b"; strings.Join(got, ",") != want {
+		t.Errorf("%v, want %s", got, want)
+	}
+	if again := RelationsWith(o, append(extra, extra...)); len(again) != len(rs) {
+		t.Errorf("a link configured twice appears once: %d", len(again))
+	}
+	if len(RelationsWith(o, nil)) != 0 {
+		t.Error("a custom resource has no link without configuration")
 	}
 }

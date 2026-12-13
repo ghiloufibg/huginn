@@ -1,0 +1,20 @@
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services › pulse                 demo · watching · synced 19:14:02 
+ OVERVIEW  rec                                                                                                          
+ PODS        ✓ 2 running  ▲ 1 starting  ✗ 3 failing                                                                     
+ WORKLOADS   ✓ 16 ready  ▲ 4 degraded  ✗ 3 down                                                                         
+ EVENTS      12 warnings   top: BackOff ×7, FailedScheduling ×3                                                         
+ VOLUMES     ✓ 9 bound  ▲ 1 pending                                                                                     
+ NODES       no access: forbidden                                                                                       
+ REPORT      not run: enter runs it                                                                                     
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ OVERVIEW   rec · refreshes while open                                                                                  
+ j/k move  enter open the list  r reload  esc back  ? help                                                              

@@ -1,0 +1,24 @@
+ huginn  REC  gke_acme_europe-west1_main / app-rec   services › report                                    demo · watching · synced 19:14:02 
+    RULE      NAMESPACE     OBJECT                               FINDING                                                                    
+ ERROR 1                                                                                                                                    
+ ✗  HG-S-001  app-rec       Service/payment-service              no ready endpoint                                                          
+ WARNING 2                                                                                                                                  
+ ▲  HG-C-001  app-rec       Deployment/ledger-writer             container "app" has no memory limit                                        
+ ▲  HG-C-005  app-rec       Pod/catalog-indexer-6c9f4d7b8-x2k9z  container "app" image r/x:latest has tag latest                            
+ INFO 1                                                                                                                                     
+ ○  HG-K-001  app-rec       ConfigMap/payment-old                used by no pod                                                             
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+ REPORT   4 findings in 1 namespace · 18 rules  ·  2 excluded by browse.yaml                                                                
+ enter open  / filter  y copy  r run again  esc back  ? help                                                                                

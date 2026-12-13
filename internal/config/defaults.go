@@ -19,6 +19,7 @@ const (
 )
 
 func applyDefaults(c *Config) {
+	browseDefaults(&c.Browse)
 	h := &c.Huginn
 	if len(h.Windows.Presets) == 0 {
 		h.Windows.Presets = DefaultWindowPresets

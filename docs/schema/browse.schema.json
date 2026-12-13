@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "enabled": {
+      "description": "false removes the : key, the resource screens and everything they read. Default true.",
+      "type": "boolean"
+    },
+    "hide_kinds": {
+      "description": "Kinds that never appear in the : picker or the dependency tree: names, short names or group-qualified names, e.g. [events.events.k8s.io, leases.coordination.k8s.io].",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "max_rows": {
+      "description": "Most rows a list shows; the status bar says when a list is cut (filter to narrow). 1 to 20000. Default 2000.",
+      "type": "integer"
+    },
+    "redact": {
+      "description": "Go regular expressions whose matches become [redacted] on screen in the object detail and YAML (ui.redact covers copies and saves). A Secret's values are never shown whatever is set here.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "refresh": {
+      "description": "How often a list, the events and the overview are read while their screen is open, a Go duration of at least 5s. Default 10s.",
+      "type": "string"
+    },
+    "relations": {
+      "description": "Links for kinds Huginn does not know, custom resources above all: on an object of kind, the value at field names an object of kind to, in the same namespace. The links Kubernetes itself defines (owners, a pod's node and volumes, a service's pods) need no entry.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "description": "Dotted path to the name of the target, e.g. spec.deploymentRef.name; a * segment walks a list, e.g. spec.targets.*.name.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Kind of the objects that carry the field, as typed after the colon: widgets, widget.demo.example.dev.",
+            "type": "string"
+          },
+          "label": {
+            "description": "What the link is called on the object screen. Default: the target kind.",
+            "type": "string"
+          },
+          "to": {
+            "description": "Kind of the target, e.g. deployments.apps or services.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "field",
+          "to"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sanitize": {
+      "additionalProperties": false,
+      "description": "The configuration report (Z): flags settings that are probably mistakes. It is advice: turn a rule off or exclude an object here.",
+      "properties": {
+        "allowed_image_tags": {
+          "description": "Image tags HG-C-005 accepts, e.g. [latest] for a team that wants it. Default: none (a missing tag or latest is flagged).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "disable": {
+          "description": "Rule ids that do not run, e.g. [HG-C-004]. The ids are listed in docs/CONFIG.md and by the help of the report screen.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "exclude": {
+          "description": "Objects whose findings are left out of the report. Each entry matches by glob on namespace, kind and name; an omitted part matches anything.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "description": "Glob on the kind, e.g. Deployment.",
+                "type": "string"
+              },
+              "name": {
+                "description": "Glob on the object's name.",
+                "type": "string"
+              },
+              "namespace": {
+                "description": "Glob on the namespace, e.g. kube-*.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "thresholds": {
+          "additionalProperties": false,
+          "description": "Numbers some rules use.",
+          "properties": {
+            "restarts": {
+              "description": "Restart count above which a container is flagged (HG-P-001). At least 1. Default 5.",
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "version": {
+      "description": "Structure version of this file; must be 1.",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "title": "Huginn config folder: browse.yaml",
+  "type": "object"
+}

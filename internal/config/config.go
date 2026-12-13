@@ -29,6 +29,9 @@ type Config struct {
 	Services     Services
 	Containers   Containers
 	UI           UI
+	// Browse is browse.yaml (the resource browser); its defaults apply
+	// when the file is absent.
+	Browse Browse
 	// Formats are in file name order: the first matching one wins.
 	Formats []Format
 	// Layouts by name (file name without extension).

@@ -312,3 +312,68 @@ func OwnedBy(meta ObjectMeta, owner ObjectRef) bool {
 	}
 	return false
 }
+
+// ConfiguredRelation is a link a team declares for a kind the core table does
+// not know (a custom resource): on objects of Kind, the value at Field (a
+// dotted path; a "*" segment walks every element of a list) names an object
+// of kind To, in the object's namespace.
+type ConfiguredRelation struct {
+	Kind  string // a word ResolveKind understands: "widgets.demo.example.dev"
+	Field string // "spec.deploymentRef.name", "spec.targets.*.name"
+	To    string // the kind it points to: "deployments.apps"
+	Label string // what the link is called on screen; default: To
+}
+
+// FieldValues reads the strings at a dotted path; a "*" segment walks the
+// elements of a list.
+func FieldValues(m map[string]any, path string) []string {
+	var out []string
+	var walk func(cur any, parts []string)
+	walk = func(cur any, parts []string) {
+		if len(parts) == 0 {
+			if s, ok := cur.(string); ok && s != "" {
+				out = append(out, s)
+			}
+			return
+		}
+		switch t := cur.(type) {
+		case map[string]any:
+			walk(t[parts[0]], parts[1:])
+		case []any:
+			if parts[0] == "*" {
+				for _, e := range t {
+					walk(e, parts[1:])
+				}
+			}
+		}
+	}
+	walk(m, strings.Split(path, "."))
+	return out
+}
+
+// RelationsWith is Relations plus the links a team configured for the
+// object's kind.
+func RelationsWith(o Object, extra []ConfiguredRelation) []Relation {
+	out := Relations(o)
+	for _, c := range extra {
+		if !o.Ref.Kind.Is(c.Kind) {
+			continue
+		}
+		label := c.Label
+		if label == "" {
+			label = c.To
+		}
+		for _, name := range FieldValues(o.Fields, c.Field) {
+			dup := false
+			for _, r := range out {
+				if r.Kind == c.To && r.Name == name && r.Label == label {
+					dup = true
+				}
+			}
+			if !dup {
+				out = append(out, Relation{Label: label, Kind: c.To, Name: name})
+			}
+		}
+	}
+	return out
+}

@@ -1,0 +1,24 @@
+ huginn  REC  gke_acme_…   services › pods › catalog-indexer-6c9f4d7b8-x2k9z › tree   demo · watching · synced 19:14:02 
+   Ingress payments                                                                                                     
+ └   Service payment-service  routes to                                                                                 
+   └ ✓ Deployment payment-service  selects                                                                              
+     ├   ReplicaSet payment-service-7d9f8b6c5d  owns                                                                    
+     │ ├ ✓ Pod payment-service-7d9f8b6c5d-m8q7v  owns                                                                   
+     │ │ └   Node gke-main-pool-2  runs on                                                                              
+     │ └ ✗ Pod payment-service-7d9f8b6c5d-x2k  owns                                                                     
+     └   Secret payment-db  uses  (no access)                                                                           
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+ TREE   pods catalog-indexer-6c9f4d7b8-x2k9z  ·  8 objects                                                              
+ j/k move  enter open  y copy  r reload  esc back  ? help                                                               

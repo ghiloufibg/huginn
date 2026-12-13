@@ -1,4 +1,4 @@
-# M28 — Resource browser: any resource type, its detail and relations, events, nodes and storage, an overview, a dependency tree, access and a configuration report  (status: design, nothing built)
+# M28 — Resource browser: any resource type, its detail and relations, events, nodes and storage, an overview, a dependency tree, access and a configuration report  (status: built, phases 1 to 9 except node usage and 8b; D-100, D-101; not yet run on a real cluster)
 
 **Question it answers:** "Beyond my services and their logs, what else is in this environment's namespaces, what does it look like, what is it connected to, and what looks wrong?" — read only, in the style of the screens Huginn already has.
 
@@ -6,7 +6,9 @@
 
 **Read only.** Every request this design adds is a `get`, `list` or `watch`, with one open question (§9, RBAC) that the owner decides. Nothing here changes an object.
 
-**Not checked against the cluster.** Nothing below has run against a real cluster. §10 lists what was confirmed in the Kubernetes documentation today, and what must be confirmed by a spike in phase 1.
+**Not checked against a real cluster.** The reader is tested against a fake API server driven by the real client-go code, and every screen against the demo adapter and the real wiring (`internal/bootstrap/browse_e2e_test.go`). D-100 records what the spike found and what is still to be seen on the lab cluster.
+
+**What was built, and what was not.** Built: the generic reader (phase 1), the object screen with links and events (2), the events list (3), storage and nodes with the no-access panel and typed sections (4), the overview (5), the dependency tree (6), configured relations for custom resources (7), roles and bindings with the rules in words (8a), the configuration report (9). Not built: node usage against capacity (the optional step of §6.5: it needs node samples from the Metrics API), and 8b, the access review, which stays excluded (D-100). Decision 5 of §14 was taken as recommended.
 
 ---
 

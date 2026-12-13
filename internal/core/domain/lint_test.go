@@ -60,6 +60,18 @@ func TestLintContainerRules(t *testing.T) {
 	}
 }
 
+func TestLintLeavesSidecarsOut(t *testing.T) {
+	both := `{"name":"app","image":"r/x:v1","resources":{"requests":{"cpu":"1"},"limits":{"memory":"1Gi"}},"readinessProbe":{},"livenessProbe":{}},{"name":"istio-proxy","image":"istio/proxyv2:1.24"}`
+	d := deployObject(t, both, `"replicas":1,`)
+	if got := rules(Lint(LintInput{Workloads: []Object{d}}, LintConfig{})); !strings.Contains(got, "HG-C-001") {
+		t.Fatalf("without a filter the proxy is judged: %q", got)
+	}
+	skip := func(name, image string) bool { return name == "istio-proxy" }
+	if got := rules(Lint(LintInput{Workloads: []Object{d}}, LintConfig{Sidecar: skip})); got != "" {
+		t.Errorf("a sidecar is not judged: %q", got)
+	}
+}
+
 func TestLintJobsNeedNoProbes(t *testing.T) {
 	job := objectOf(t, ResourceKind{Group: "batch", Version: "v1", Name: "cronjobs", Kind: "CronJob", Namespaced: true},
 		`{"kind":"CronJob","metadata":{"name":"c","namespace":"n"},"spec":{"jobTemplate":{"spec":{"template":{"spec":{"containers":[{"name":"a","image":"r/x:v1","resources":{"requests":{"cpu":"1"},"limits":{"memory":"1Gi"}}}]}}}}}}`)

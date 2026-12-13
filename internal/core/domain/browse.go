@@ -19,6 +19,10 @@ type ObjectView struct {
 	// why they could not be read (the object is shown anyway).
 	Events    ResourceTable
 	EventsErr error
+	// RoleRules says, for a binding, what the role it grants allows, in
+	// words (RuleLines). RoleErr is why they could not be read.
+	RoleRules []string
+	RoleErr   error
 }
 
 // ParseAge reads an age as the API server prints it ("45s", "12m", "3h",

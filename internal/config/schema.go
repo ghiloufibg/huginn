@@ -26,6 +26,7 @@ func Schemas() (map[string][]byte, error) {
 		{"layout", "layouts/<name>.yaml", reflect.TypeFor[Layout]()},
 		{"kafka", "kafka/<name>.yaml", reflect.TypeFor[KafkaProfile]()},
 		{"releases", "releases.yaml", reflect.TypeFor[Releases]()},
+		{"browse", "browse.yaml", reflect.TypeFor[Browse]()},
 	}
 	out := map[string][]byte{}
 	for _, k := range kinds {

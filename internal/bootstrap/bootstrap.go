@@ -10,6 +10,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime/pprof"
+	"slices"
 	"syscall"
 	"time"
 
@@ -229,6 +230,10 @@ func Build(o cli.Options, e Env, log *slog.Logger) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
+	browseRedactor, err := domain.NewRedactor(append(slices.Clone(c.UI.Redact), c.Browse.Redact...))
+	if err != nil {
+		return nil, err
+	}
 	home := ""
 	if e.UserHomeDir != nil {
 		home, _ = e.UserHomeDir()
@@ -248,7 +253,8 @@ func Build(o cli.Options, e Env, log *slog.Logger) (*App, error) {
 			CorrelationFields:       fields,
 			CorrelationConfirmAbove: c.Huginn.Correlation.ConfirmAboveContainers,
 			Events:                  newPodEvents(sc, cluster),
-			Releases:                releases, Notice: notice,
+			Browse:                  newBrowser(c, sc, cluster, filter), BrowseRefresh: c.Browse.RefreshEvery(), BrowseRows: c.Browse.Rows(), BrowseRedactor: browseRedactor,
+			Releases: releases, Notice: notice,
 			Layouts: lp.layouts, Layout: lp.fallback, Columns: lp.columns,
 			Windows: windows(c), Window: window, ContainerMode: mode,
 			BufferLines: c.Huginn.Logs.BufferLines, KeyBar: c.UI.KeyBar, Frame: frame, LogColumns: c.UI.LogColumns,

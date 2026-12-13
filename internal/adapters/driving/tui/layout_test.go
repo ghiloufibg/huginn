@@ -12,6 +12,16 @@ import (
 	"github.com/ghiloufibg/huginn/internal/core/ports"
 )
 
+func init() {
+	for _, b := range browseScreens {
+		layoutScreens = append(layoutScreens, struct {
+			name string
+			env  string // the environment the header must always name
+			open func(t *testing.T) *Model
+		}{"browse " + b.name, b.env, b.open})
+	}
+}
+
 // layoutSizes go from a split pane to a wide screen.
 var layoutSizes = [][2]int{{20, 5}, {30, 8}, {40, 10}, {60, 12}, {80, 24}, {120, 30}, {220, 60}}
 

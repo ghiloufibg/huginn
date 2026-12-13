@@ -27,6 +27,7 @@ const (
 	FileContainers   = "containers.yaml"
 	FileUI           = "ui.yaml"
 	FileReleases     = "releases.yaml"
+	FileBrowse       = "browse.yaml"
 	DirFormats       = "formats"
 	DirLayouts       = "layouts"
 	DirKafka         = "kafka"
@@ -39,6 +40,7 @@ const Structure = `  huginn.yaml         required  default environment, time win
   containers.yaml     optional  sidecars to hide
   ui.yaml             optional  theme, keymap, key bar
   releases.yaml       optional  which commit runs: GitLab deployments, read only
+  browse.yaml         optional  the : resource browser: hidden kinds, redaction, report rules
   formats/*.yaml      at least one: how to read log lines
   layouts/*.yaml      at least one: how to draw log lines
   kafka/*.yaml        optional  Kafka topics of your services, read only`
@@ -98,6 +100,9 @@ func LoadFS(fsys fs.FS, name string) (*Config, error) {
 	if l.read(FileUI, &c.UI, false) {
 		l.version(FileUI, c.UI.Version)
 	}
+	if l.read(FileBrowse, &c.Browse, false) {
+		l.version(FileBrowse, c.Browse.Version)
+	}
 	var rel Releases
 	if l.read(FileReleases, &rel, false) {
 		l.version(FileReleases, rel.Version)
@@ -146,7 +151,7 @@ func (l *loader) add(file string, line, col int, format string, args ...any) {
 	l.probs = append(l.probs, Problem{File: file, Line: line, Col: col, Msg: fmt.Sprintf(format, args...)})
 }
 
-var rootNames = []string{FileHuginn, FileEnvironments, FileServices, FileContainers, FileUI, FileReleases, DirFormats, DirLayouts, DirKafka}
+var rootNames = []string{FileHuginn, FileEnvironments, FileServices, FileContainers, FileUI, FileReleases, FileBrowse, DirFormats, DirLayouts, DirKafka}
 
 // ignored reports names that may sit in the folder without being read:
 // hidden files (.git) and documentation (*.md).

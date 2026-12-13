@@ -76,6 +76,16 @@ type Options struct {
 	// Events reads a pod's recent events for the services preview; nil
 	// hides the warnings section.
 	Events ports.PodEvents
+	// Browse reads any kind of object for the resource screens (the : key,
+	// docs/plan/M28-resource-browser.md); nil removes them. BrowseRefresh is
+	// how often an open screen reads again (default 10s), BrowseRows the
+	// longest list (the reader's default when 0; a negative refresh turns
+	// polling off) and BrowseRedactor hides
+	// patterns in what the object screens show and copy.
+	Browse         ports.ResourceBrowser
+	BrowseRefresh  time.Duration
+	BrowseRows     int
+	BrowseRedactor domain.Redactor
 	// Releases finds the commit running each image for the COMMIT section
 	// of the services preview; nil hides it (no releases.yaml).
 	Releases ports.Releases
@@ -184,6 +194,17 @@ type Model struct {
 	// and repository names), so it is asked once per change.
 	kafkaRepos map[string]bool
 	kafkaAsked string
+	// kinds are the kinds the cluster of kindsEnv serves, read when the kind
+	// prompt first needs them; pendingKind is a word to open once they are.
+	kinds        []domain.ResourceKind
+	kindsEnv     string
+	kindsLoading bool
+	kindsErr     error
+	pendingKind  string
+	// reportFindings is what the last report found, when one ran this session
+	// (reportRun), for the overview.
+	reportFindings int
+	reportRun      bool
 }
 
 // Messages from watch plumbing. gen identifies the watch so that messages
@@ -351,6 +372,8 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 		}
 		m.snap, m.resyncing = &msg.snap, false
 		return tea.Batch(m.broadcast(msg), waitSnapshot(msg.gen, msg.ch), m.askKafka())
+	case kindsMsg:
+		return m.gotKinds(msg)
 	case kafkaReposMsg:
 		if msg.env == m.env.Name && msg.key == m.kafkaAsked { // an older answer never wins
 			m.kafkaRepos = msg.repos
@@ -452,6 +475,9 @@ func (m *Model) dispatchKey(k tea.KeyPressMsg) tea.Cmd {
 		m.cycleFrame()
 	case keys.Is(key, ActSwitchEnv):
 		m.popup = newEnvPicker(m)
+	case keys.Is(key, ActCommand) && m.opts.Browse != nil:
+		m.popup = newKindPicker()
+		return m.ensureKinds()
 	case keys.Is(key, ActCorrelationSearch) && m.opts.Correlation != nil:
 		m.popup = &correlationPrompt{}
 	case keys.Is(key, ActRefresh):
@@ -482,6 +508,7 @@ func (m *Model) switchEnv(e EnvInfo) tea.Cmd {
 	m.note = fmt.Sprintf("switched %s -> %s at %s", m.env.Name, e.Name, m.opts.Now().Format("15:04:05"))
 	m.env, m.snap, m.watchErr = e, nil, nil
 	m.kafkaRepos, m.kafkaAsked = nil, ""
+	m.kinds, m.kindsEnv, m.kindsErr, m.pendingKind, m.reportRun = nil, "", nil, "", false
 	m.reset(newServicesScreen(""))
 	return m.startWatch()
 }

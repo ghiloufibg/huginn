@@ -32,7 +32,17 @@ type helpLine struct {
 func helpActions(s screen) (string, []Action) {
 	switch s.(type) {
 	case *servicesScreen:
-		return "Services", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActKafka, ActUsage, ActJournal, ActFilter, ActSort, ActPreview, ActRefresh}
+		return "Services", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActKafka, ActUsage, ActJournal, ActPulse, ActSanitize, ActFilter, ActSort, ActPreview, ActRefresh}
+	case *browseScreen:
+		return "Resource list", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActXray, ActFilter, ActSort, ActWarnAndError, ActAllLevels, ActCopy, ActRefresh}
+	case *objectScreen:
+		return "Object", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActObjectYAML, ActXray, ActCopy, ActRefresh}
+	case *xrayScreen:
+		return "Dependency tree", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActCopy, ActRefresh}
+	case *pulseScreen:
+		return "Overview", []Action{ActUp, ActDown, ActTop, ActBottom, ActOpen, ActRefresh}
+	case *sanitizeScreen:
+		return "Report", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActFilter, ActCopy, ActRefresh}
 	case *usageScreen:
 		return "Usage", []Action{ActUp, ActDown, ActPageUp, ActPageDown, ActTop, ActBottom, ActOpen, ActUsageLogs, ActUsageView, ActPause, ActPanLeft, ActPanRight, ActPreview, ActFilter, ActSort, ActAllContainers, ActRefresh}
 	case *kafkaTopicsScreen:
@@ -71,7 +81,7 @@ func helpActions(s screen) (string, []Action) {
 	return "", nil
 }
 
-var globalActions = []Action{ActHelp, ActKeyBar, ActCycleFrame, ActBack, ActSwitchEnv, ActQuit}
+var globalActions = []Action{ActHelp, ActKeyBar, ActCycleFrame, ActCommand, ActBack, ActSwitchEnv, ActQuit}
 
 func newHelpScreen(m *Model, from screen) *helpScreen {
 	title, own := helpActions(from)
@@ -81,11 +91,17 @@ func newHelpScreen(m *Model, from screen) *helpScreen {
 	if m.opts.Correlation == nil { // likewise for the correlation search
 		own = slices.DeleteFunc(slices.Clone(own), func(a Action) bool { return a == ActCorrelationFromLine || a == ActCorrelationSearch })
 	}
+	if m.opts.Browse == nil { // the resource screens are absent: so are their keys
+		own = slices.DeleteFunc(slices.Clone(own), func(a Action) bool { return a == ActPulse || a == ActSanitize })
+	}
 	h := &helpScreen{from: from}
 	h.lines = append(h.lines, helpLine{section: strings.ToUpper(title)})
 	h.lines = append(h.lines, h.grouped(m, own)...)
 	h.lines = append(h.lines, helpLine{}, helpLine{section: "GLOBAL"})
 	for _, a := range globalActions {
+		if a == ActCommand && m.opts.Browse == nil {
+			continue
+		}
 		h.lines = append(h.lines, h.line(m, a))
 	}
 	if _, ok := from.(*kafkaRecordsScreen); ok {

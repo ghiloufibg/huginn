@@ -244,7 +244,7 @@ func TestLoadDirWithoutFolderShowsTheStructure(t *testing.T) {
 
 func TestSchemas(t *testing.T) {
 	s, err := Schemas()
-	if err != nil || len(s) != 9 || !strings.Contains(string(s["format.schema.json"]), `"required"`) || !strings.Contains(string(s["kafka.schema.json"]), `"anyOf"`) {
+	if err != nil || len(s) != 10 || !strings.Contains(string(s["format.schema.json"]), `"required"`) || !strings.Contains(string(s["kafka.schema.json"]), `"anyOf"`) {
 		t.Fatalf("schemas: %d %v", len(s), err)
 	}
 }
@@ -620,4 +620,57 @@ func TestUIFrame(t *testing.T) {
 	fsys["ui.yaml"].Data = []byte("version: 1\nframe: k9s\n")
 	_, msg = load(t, fsys)
 	wantErrors(t, msg, `ui.yaml:2:1 frame: "k9s" is not one of: classic, dense`)
+}
+
+// browse.yaml is optional: without it the browser is on with its defaults;
+// with it, every value is checked.
+func TestBrowse(t *testing.T) {
+	c, msg := load(t, valid())
+	if msg != "" || !c.Browse.On() || c.Browse.Rows() != 2000 || c.Browse.RefreshEvery().Seconds() != 10 || c.Browse.Sanitize.Thresholds.Restarts != 5 {
+		t.Fatalf("defaults: %+v, %q", c.Browse, msg)
+	}
+	fsys := valid()
+	fsys["browse.yaml"] = &fstest.MapFile{Data: []byte(`version: 1
+enabled: false
+refresh: 30s
+max_rows: 500
+hide_kinds: [leases.coordination.k8s.io]
+redact: ['(?i)token=\S+']
+sanitize:
+  disable: [HG-C-004]
+  exclude:
+    - {namespace: "kube-*"}
+    - {kind: Deployment, name: "legacy-*"}
+  thresholds: {restarts: 10}
+  allowed_image_tags: [latest]
+relations:
+  - {kind: widgets, field: spec.deploymentRef.name, to: deployments.apps, label: deployment}
+`)}
+	c, msg = load(t, fsys)
+	if msg != "" || c.Browse.On() || c.Browse.Rows() != 500 || c.Browse.RefreshEvery().Seconds() != 30 {
+		t.Fatalf("set: %+v, %q", c.Browse, msg)
+	}
+	if rel := c.Browse.ConfiguredRelations(); len(rel) != 1 || rel[0].Field != "spec.deploymentRef.name" || rel[0].To != "deployments.apps" || rel[0].Label != "deployment" {
+		t.Errorf("relations: %+v", rel)
+	}
+	lc := c.Browse.LintConfig()
+	if lc.Restarts != 10 || len(lc.Disable) != 1 || len(lc.Exclude) != 2 || lc.Exclude[1].Name != "legacy-*" || lc.AllowedImageTags[0] != "latest" {
+		t.Errorf("lint config: %+v", lc)
+	}
+	fsys["browse.yaml"].Data = []byte(`version: 1
+refresh: 1s
+max_rows: 99999
+redact: ['(']
+relations: [{kind: widgets, field: "spec..x", to: ""}]
+sanitize:
+  disable: [HG-X-999]
+  exclude: [{}, {name: "[a"}]
+  thresholds: {restarts: -1}
+`)
+	_, msg = load(t, fsys)
+	for _, want := range []string{`refresh: "1s" is not a duration`, "max_rows: 99999 is not between 1 and 20000", "redact[0]: not a regular expression", `unknown rule "HG-X-999"`, "would exclude everything", "is not a glob", "restarts: must be at least 1", "kind, field and to are required", `"spec..x" is not a dotted path`} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("missing %q in:\n%s", want, msg)
+		}
+	}
 }

@@ -1,0 +1,24 @@
+ huginn  REC  gke_acme_europe-west1_main / …   services › nodes   demo · watching · synced 19:14:02 
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                         No access to nodes                                         
+                                                                                                    
+            nodes is forbidden: User "reader" cannot list resource "nodes" at the                   
+            cluster scope                                                                           
+                                                                                                    
+            Your role cannot read this here. Everything else still works: esc goes back.            
+                                                                                                    
+            press r to retry · esc to go back                                                       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+ NODES   forbidden                                                                                  
+ enter open  x tree  / filter  s sort  y copy  r reload  esc back  ? help                           

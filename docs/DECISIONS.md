@@ -1029,3 +1029,16 @@ Decisions:
 - **The use cases are `app.Browser`** (`ports.ResourceBrowser` for the TUI), tested with `portstest.FakeResources`; the demo adapter implements the reader from its own world, so `--demo` and the goldens show every screen, including a failing pod, a pending volume claim, a custom resource with default columns and a production environment whose role cannot read nodes.
 
 Status: accepted.
+
+## D-101 The resource screens: what was built of M28 and how they behave
+
+- **Screens** (`internal/adapters/driving/tui`): `browse.go` (any list), `object.go` (detail and YAML), `kindpicker.go` (the `:` prompt), `xray.go` (dependency tree), `pulse.go` (overview), `sanitize.go` (report). They draw into a `w×h` body, so both layouts of D-099 carry them; they join the layout table, the key sweep and the random walks of the tests.
+- **Keys**: `:` (global), `P` and `Z` (services), `p` (object: YAML), `x` (tree, on a list and an object), `w` (events: warnings) with `a` for all. `x`, `p` and `w` mean other things on the logs screen; keys are per screen, and `TestHelpListsEveryKeyOfItsScreen` covers the new ones. Letters are typed in the prompt, whatever they mean on a list (a kind may be called `jobs`): only the arrows and `ctrl+n`/`ctrl+p` move there.
+- **A list reads only while it is the open screen** (`browse.refresh`, default 10 s); a screen under another does not poll, and a tick of a closed screen schedules nothing (`seq` is bumped on close). A negative refresh turns polling off, for tests.
+- **Health marks come from the words of the status column** (`domain.StatusHealth`: `Running`, `CrashLoopBackOff`, `1/2`, `Init:0/2`…) and for the overview from `domain.PodHealth`/`WorkloadHealth`, so the marks agree with the services screen. A kind with no status column has no health and no group titles. Group titles (`FAILING 3`) are drawn alone on their line, as D-096 says, and only when they fit.
+- **The object cursor starts on the first link**, so `enter` follows it with no key before. `RELATED` is the API's own links (`domain.Relations`) plus those of `browse.yaml` `relations:` (phase 7). `OWNS` is found by reading the metadata of replica sets, pods, jobs and controller revisions of the object's namespace.
+- **The report skips the sidecars of `containers.yaml`** (a mesh proxy's limits are not the team's to set), judges a workload's pod template, and a pod only when no workload controls it. A kind the role cannot read is named in the status bar and its rules do not run.
+- **Not built:** node usage against capacity (needs node samples from the Metrics API), and the access review (D-100). The overview's volume and node counts read lists; they do not use a Metrics API.
+- **Seen only on fakes so far.** Before this is called done in a QA report: `:pods`, `:deploy`, a custom resource, `:nodes` with and without access, `P`, `x` and `Z` on the lab cluster (`deploy/lab`), and `max_rows` against a namespace with thousands of objects.
+
+Status: accepted.

@@ -102,6 +102,11 @@ const (
 	ActUsageView     Action = "usage_view"
 	ActIsolation     Action = "kafka_isolation"
 	ActRawRecords    Action = "kafka_raw"
+	ActCommand       Action = "command"
+	ActObjectYAML    Action = "object_yaml"
+	ActXray          Action = "xray"
+	ActPulse         Action = "pulse"
+	ActSanitize      Action = "sanitize"
 )
 
 // Actions of the correlation search (docs/plan/M24-correlation-search.md):
@@ -140,6 +145,8 @@ var defaultKeys = map[Action][]string{
 	ActFieldNext: {"tab"}, ActFieldPrev: {"shift+tab"}, ActFieldKeep: {"="}, ActFieldExclude: {"!"},
 	ActUsage: {"u"}, ActUsageLogs: {"L"}, ActUsageView: {"v"}, ActKafka: {"M"}, ActIsolation: {"i"}, ActRawRecords: {"D"},
 	ActShowMuted: {"M"}, // logs screen; M is Kafka on the services screen
+	// The resource screens (M28): p, x and w mean other things on the logs screen.
+	ActCommand: {":"}, ActObjectYAML: {"p"}, ActXray: {"x"}, ActPulse: {"P"}, ActSanitize: {"Z"},
 }
 
 // Keymap binds actions to keys.

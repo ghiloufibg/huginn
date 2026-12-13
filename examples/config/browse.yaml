@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../docs/schema/browse.schema.json
+# The resource browser (the : key). Optional: without this file it is on with
+# these defaults. Reference: docs/CONFIG.md#browseyaml
+version: 1
+
+enabled: true                  # false removes the : key and everything it reads
+refresh: 10s                   # lists, events and the overview while open (at least 5s)
+max_rows: 2000                 # a longer list is cut and says so; filter to narrow
+relations:                     # links for custom resources; the ones Kubernetes defines need no entry
+  - kind: widgets.demo.example.dev
+    field: spec.deploymentRef.name
+    to: deployments.apps
+    label: deployment
+hide_kinds: []                 # kinds left out of the picker and the tree, e.g. [leases.coordination.k8s.io]
+redact:                        # hidden on screen in the object detail and YAML (a Secret's values never show)
+  - '(?i)(password|token|secret)=\S+'
+
+# The configuration report (Z): advice about settings that are probably mistakes.
+sanitize:
+  disable: []                  # rule ids that do not run, e.g. [HG-C-004]
+  exclude: []                  # e.g. [{namespace: "kube-*"}, {kind: Deployment, name: "legacy-*"}]
+  thresholds:
+    restarts: 5                # HG-P-001: restarts above this are flagged
+  allowed_image_tags: []       # e.g. [latest] if your team accepts it

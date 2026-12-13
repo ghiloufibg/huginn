@@ -235,6 +235,10 @@ func (s *servicesScreen) key(m *Model, k tea.KeyPressMsg, rows []domain.ServiceS
 			repo = rows[s.tbl.cursor].Repo
 		}
 		return true, m.push(newUsageScreen(m, repo))
+	case keys.Is(key, ActPulse) && m.browseEnabled():
+		return true, m.push(newPulseScreen())
+	case keys.Is(key, ActSanitize) && m.browseEnabled():
+		return true, m.push(newSanitizeScreen())
 	case keys.Is(key, ActFilter):
 		s.editing = true
 	case keys.Is(key, ActSort):
