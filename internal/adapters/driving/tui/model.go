@@ -95,6 +95,9 @@ type Options struct {
 	Context context.Context
 	// KeyBar is the initial key bar size ("compact", "full", "hidden").
 	KeyBar string
+	// Frame is the initial screen layout ("classic", "dense"); the command
+	// cycle_frame changes it for the session.
+	Frame string
 	// LogColumns are the columns shown before the message (time, pod,
 	// level, thread, class); empty means automatic narrowing.
 	LogColumns []string
@@ -172,6 +175,7 @@ type Model struct {
 	flashID       int
 	flashPending  bool
 	keyBar        keyBarSize
+	framing       frameKind // how the bars surround the screens (frame.go)
 	resyncing     bool
 	watchErr      error
 	watchStart    time.Time // when the current watch was started
@@ -226,7 +230,8 @@ func NewModel(o Options) *Model {
 		o.CorrelationConfirmAbove = 20
 	}
 	kb, _ := ParseKeyBar(o.KeyBar) // validated by the composition root
-	return &Model{opts: o, width: 80, height: 24, env: o.Env, keyBar: kb, note: o.Notice, stack: []screen{newServicesScreen(o.Repo)}}
+	fk, _ := ParseFrame(o.Frame)   // likewise
+	return &Model{opts: o, width: 80, height: 24, env: o.Env, keyBar: kb, framing: fk, note: o.Notice, stack: []screen{newServicesScreen(o.Repo)}}
 }
 
 // Init implements tea.Model.
@@ -443,6 +448,8 @@ func (m *Model) dispatchKey(k tea.KeyPressMsg) tea.Cmd {
 		return tea.Quit
 	case keys.Is(key, ActKeyBar):
 		m.cycleKeyBar()
+	case keys.Is(key, ActCycleFrame):
+		m.cycleFrame()
 	case keys.Is(key, ActSwitchEnv):
 		m.popup = newEnvPicker(m)
 	case keys.Is(key, ActCorrelationSearch) && m.opts.Correlation != nil:
@@ -496,24 +503,12 @@ func (m *Model) render() string {
 	}
 	s := m.top()
 	prompt := s.prompt(m)
-	keyBar := m.keyBarLines()
-	bodyH := m.height - 2 - len(keyBar)
-	if prompt != "" {
-		bodyH--
-	}
-	if bodyH < 1 {
-		keyBar, bodyH = nil, bodyH+len(keyBar)
-	}
-	body := fitBlock(s.view(m, m.width, bodyH), m.width, bodyH)
+	g := m.planFrame(prompt != "")
+	body := fitBlock(s.view(m, m.width, g.bodyH), m.width, g.bodyH)
 	if m.popup != nil {
-		body = placeOver(body, m.popup.view(m), m.width, bodyH)
+		body = placeOver(body, m.popup.view(m), m.width, g.bodyH)
 	}
-	parts := []string{m.header(), m.opts.Theme.Body.Render(body)}
-	if prompt != "" {
-		parts = append(parts, fill(m.opts.Theme.Status, prompt, "", m.width))
-	}
-	parts = append(parts, m.statusBar())
-	return strings.Join(append(parts, keyBar...), "\n")
+	return m.composeFrame(g, body, prompt)
 }
 
 func (m *Model) header() string {

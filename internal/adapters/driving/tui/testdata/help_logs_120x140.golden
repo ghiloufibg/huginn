@@ -74,6 +74,7 @@
  GLOBAL ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      ?  f1            help for this screen                                                                              
      f2  ctrl+k       key bar: compact, full, hidden                                                                    
+     f3  ctrl+o       screen layout: classic, dense                                                                     
      esc              back, close, exit fullscreen, clear the last filter                                               
      ctrl+e           switch environment                                                                                
      q  ctrl+c        quit                                                                                              
@@ -111,7 +112,6 @@
  IN THE RANGE POP-UP (b) ───────────────────────────────────────────────────────────────────────────────────────────────
      tab              switch between from and to                                                                        
      enter / esc      load / cancel                                                                                     
-                                                                                                                        
                                                                                                                         
                                                                                                                         
                                                                                                                         

@@ -201,6 +201,10 @@ func Build(o cli.Options, e Env, log *slog.Logger) (*App, error) {
 	if auto {
 		themeName = BackgroundGuess(e.Getenv) // the TUI asks the terminal and switches (D-051)
 	}
+	frame := firstNonEmpty(o.Frame, c.UI.Frame)
+	if _, err := tui.ParseFrame(frame); err != nil {
+		return nil, fmt.Errorf("--frame: %w", err)
+	}
 	theme, err := tui.NewTheme(themeName, c.UI.PaintBackground)
 	if err != nil {
 		return nil, err
@@ -247,7 +251,7 @@ func Build(o cli.Options, e Env, log *slog.Logger) (*App, error) {
 			Releases:                releases, Notice: notice,
 			Layouts: lp.layouts, Layout: lp.fallback, Columns: lp.columns,
 			Windows: windows(c), Window: window, ContainerMode: mode,
-			BufferLines: c.Huginn.Logs.BufferLines, KeyBar: c.UI.KeyBar, LogColumns: c.UI.LogColumns,
+			BufferLines: c.Huginn.Logs.BufferLines, KeyBar: c.UI.KeyBar, Frame: frame, LogColumns: c.UI.LogColumns,
 			ClipboardOSC52: c.UI.Clipboard == "auto" || c.UI.Clipboard == "osc52",
 			Clipboard:      systemClipboard(c.UI.Clipboard), CopyMaxBytes: c.UI.Copy.MaxBytes,
 			Files: filesink.Dir{Path: c.UI.Save.Dir}, Redactor: redactor, Mouse: c.UI.Mouse == nil || *c.UI.Mouse,

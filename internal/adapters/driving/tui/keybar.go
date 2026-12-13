@@ -126,6 +126,10 @@ func (m *Model) keyBarLines() []string {
 
 // cycleKeyBar goes compact → full → hidden → compact.
 func (m *Model) cycleKeyBar() {
+	if m.framing == frameDense {
+		m.flash("no key bar in the dense layout (" + m.label(ActCycleFrame) + " changes it)")
+		return
+	}
 	m.keyBar = (m.keyBar + 1) % (keyBarHidden + 1)
 	m.flash("key bar " + m.keyBar.String())
 }

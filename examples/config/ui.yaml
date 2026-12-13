@@ -4,6 +4,7 @@ version: 1
 
 theme: auto                    # auto (from the terminal background) | light | dark | accessible | classic | none
 key_bar: compact               # compact | full | hidden
+frame: classic                 # classic | dense (one bar on top, no key bar); f3 switches in a session
 keymap: {}                     # e.g. { follow: [f, ctrl+l] }
 
 # Copying and saving log lines (y, Y, ctrl+s)

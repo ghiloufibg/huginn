@@ -21,10 +21,10 @@
  GLOBAL ────────────────────────────────────────────────────────────────────────────────────────────
      ?  f1            help for this screen                                                          
      f2  ctrl+k       key bar: compact, full, hidden                                                
+     f3  ctrl+o       screen layout: classic, dense                                                 
      esc              back, close, exit fullscreen, clear the last filter                           
      ctrl+e           switch environment                                                            
      q  ctrl+c        quit                                                                          
-                                                                                                    
                                                                                                     
  HELP   keys follow keymap in ui.yaml                                                               
  j/k scroll  / search  esc close                                                                    

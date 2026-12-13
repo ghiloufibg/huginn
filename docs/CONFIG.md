@@ -259,6 +259,7 @@ Optional. These are personal display choices, usually not shared by a team.
 version: 1
 theme: auto
 key_bar: compact
+frame: classic
 keymap:
   follow: [f, ctrl+l]
 log_columns: [time, level, logger]
@@ -270,6 +271,7 @@ log_columns: [time, level, logger]
 | `theme` | `auto`, `light`, `dark`, `accessible`, `classic`, `none` | `auto` | `auto` asks the terminal for its background color and picks `light` or `dark`. If the terminal does not answer, it uses `COLORFGBG` when set, else `dark`. `light` is for light terminal backgrounds and `dark` for dark ones. Both use fixed 256-color shades with readable contrast on common terminal palettes (VS Code, JetBrains, xterm, Solarized), whatever the terminal's own 16 colors. `accessible` keeps the terminal's 16 colors, `classic` is a k9s-like dark theme, and `none` uses no color. `--theme`, `NO_COLOR` and `HUGINN_THEME` override it. |
 | `paint_background` | bool | `false` | Paint the theme's own background (`light`: white, `dark`: near black) instead of keeping the terminal's. |
 | `key_bar` | `compact`, `full`, `hidden` | `compact` | Key bar at the bottom (`f2` cycles it). |
+| `frame` | `classic`, `dense` | `classic` | How the screen is laid out around its body. `classic`: the header, the status bar and the key bar (3 to 4 rows). `dense`: one bar on top holding the environment, the screen's state and the connection, no key bar (1 row), for small terminals and tmux panes; `?` still opens the help. `f3` switches during a session (not saved); `--frame` overrides it for one run. In `dense` the production chip stays on the bar. |
 | `keymap` | map action → keys | | Replaces all default keys of an action. Every action name is in [Keymap actions](#keymap-actions); for example `follow`, `filter`, `columns_cycle`, `field_next`, `field_prev`, `field_keep` and `field_exclude` for filtering on a field from zoom, or `select`, `mark`, `copy`, `copy_raw` and `save` for copying and saving lines. |
 | `log_columns` | list | | Columns shown when a logs screen opens: `pod` and column names from `layouts/`. Without it, every visible column is shown and narrowed automatically. |
 | `clipboard` | `auto`, `osc52`, `system`, `off` | | Where `y`/`Y` copy. `osc52`: the terminal's clipboard, through the OSC 52 sequence, which works over SSH, in tmux (`set -g set-clipboard on`), Windows Terminal, iTerm2, kitty, WezTerm and IDE terminals. `system`: the first command found among `pbcopy`, `wl-copy`, `xclip`, `xsel` and `clip.exe`. `auto`: the terminal, and the system command when one is installed. `off`: no copying. Default `auto`. |
@@ -373,6 +375,7 @@ Every shortcut of Huginn is an action. `keymap` takes these names; an entry repl
 | `usage_logs` | `L` | services: usage screen: logs of the service under the cursor |
 | `usage_view` | `v` | services: usage screen: graphic bars (use against the limit, tick at the request) or the table of numbers |
 | `back` | `esc` | global: back, close, exit fullscreen, clear the last filter |
+| `cycle_frame` | `f3` `ctrl+o` | global: screen layout: classic, dense |
 | `help` | `?` `f1` | global: help for this screen |
 | `key_bar` | `f2` `ctrl+k` | global: key bar: compact, full, hidden |
 | `quit` | `q` `ctrl+c` | global: quit |

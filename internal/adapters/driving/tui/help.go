@@ -71,7 +71,7 @@ func helpActions(s screen) (string, []Action) {
 	return "", nil
 }
 
-var globalActions = []Action{ActHelp, ActKeyBar, ActBack, ActSwitchEnv, ActQuit}
+var globalActions = []Action{ActHelp, ActKeyBar, ActCycleFrame, ActBack, ActSwitchEnv, ActQuit}
 
 func newHelpScreen(m *Model, from screen) *helpScreen {
 	title, own := helpActions(from)

@@ -16,6 +16,7 @@ var actions = map[Action]actionInfo{
 	ActBack:          {"Global", "back, close, exit fullscreen, clear the last filter"},
 	ActSwitchEnv:     {"Global", "switch environment"},
 	ActKeyBar:        {"Global", "key bar: compact, full, hidden"},
+	ActCycleFrame:    {"Global", "screen layout: classic, dense"},
 	ActUp:            {"Move", "move up one line"},
 	ActDown:          {"Move", "move down one line"},
 	ActPageUp:        {"Move", "page up"},

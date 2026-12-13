@@ -58,6 +58,7 @@ const (
 	ActColumns       Action = "columns"
 	ActFocus         Action = "focus"
 	ActKeyBar        Action = "key_bar"
+	ActCycleFrame    Action = "cycle_frame"
 	ActNextMatch     Action = "next_match"
 	ActPrevMatch     Action = "prev_match"
 	ActNextError     Action = "next_error"
@@ -128,7 +129,7 @@ var defaultKeys = map[Action][]string{
 	ActWindowRange: {"b"}, ActPageNext: {"]"}, ActPagePrev: {"["},
 	ActFollow: {"f"}, ActPause: {"space"}, ActOrder: {"o"},
 	ActLevels: {"l"}, ActErrorsOnly: {"e"}, ActWarnAndError: {"w"}, ActAllLevels: {"a"},
-	ActFilterMode: {"x"}, ActRegex: {"ctrl+r"}, ActAddFilter: {"ctrl+a"}, ActContext: {"X"}, ActColumns: {"C"}, ActFocus: {"z"}, ActKeyBar: {"f2", "ctrl+k"},
+	ActFilterMode: {"x"}, ActRegex: {"ctrl+r"}, ActAddFilter: {"ctrl+a"}, ActContext: {"X"}, ActColumns: {"C"}, ActFocus: {"z"}, ActKeyBar: {"f2", "ctrl+k"}, ActCycleFrame: {"f3", "ctrl+o"},
 	ActNextMatch: {"n"}, ActPrevMatch: {"N"}, ActNextError: {">"}, ActPrevError: {"<"},
 	ActPanLeft: {"left"}, ActPanRight: {"right"}, ActPanLeftHalf: {"H"}, ActPanRightHalf: {"L"},
 	ActNextEntry: {"J"}, ActPrevEntry: {"K"},

@@ -95,9 +95,12 @@ func kafka(records bool, keys ...string) func(t *testing.T) *Model {
 	return func(t *testing.T) *Model {
 		m, _ := newKafkaModel(t)
 		selectRepo(t, m, "payment-service")
-		press(m, "M")
+		// The commands that open a screen are waited for much longer than
+		// run does: under the load of the parallel key sweep 20 ms is not
+		// enough, the open is abandoned and the next key lands on another screen.
+		pressWithin(m, openWait, "M")
 		if records {
-			press(m, "enter")
+			pressWithin(m, openWait, "enter")
 			feedKafka(m, m.top().(*kafkaRecordsScreen), ports.KafkaBatch{Records: kafkaRecords(8), HistoryDone: true})
 		}
 		press(m, keys...)

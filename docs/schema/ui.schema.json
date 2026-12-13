@@ -23,6 +23,14 @@
       },
       "type": "object"
     },
+    "frame": {
+      "description": "How the screen is laid out around its body: classic (header, status bar and key bar) or dense (one bar on top, no key bar, the most rows for the body). Key f3 switches during a session. Default classic.",
+      "enum": [
+        "classic",
+        "dense"
+      ],
+      "type": "string"
+    },
     "key_bar": {
       "description": "Key bar at the bottom. Default compact.",
       "enum": [

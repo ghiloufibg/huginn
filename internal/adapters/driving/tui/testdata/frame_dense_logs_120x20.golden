@@ -1,0 +1,20 @@
+ huginn  REC   sort name  services › payment-service › logs   LIVE   2 errors · 1 warning … watching · 19:14:02  ? help 
+ pods  all 3   │  m8q7v ✓ Healthy 1 restart v2.14.3  │  x4k2p ✓ Healthy v2.14.3  │  p3w1n ✓ Healthy v2.14.4 new         
+ x4k2p 19:13:02.000  INFO i.g.p.PaymentController : request completed POST /v1/payments status=201 duration=96ms        
+ m8q7v 19:13:04.000 DEBUG c.z.hikari.pool.HikariPool : HikariPool-1 - Pool stats (total=40, active=12, idle=28, waiting…
+▏x4k2p 19:13:07.000  WARN i.g.p.gateway.GatewayClient : gateway latency above threshold provider=adyen p95=842ms        
+▌m8q7v 19:13:12.000 ERROR i.g.p.PaymentService : Payment authorization failed orderId=ord_8f91a2 traceId=7fd28c90       
+▌  ↳ io.gimle.payment.PaymentGatewayException: upstream request timed out   [+3 lines, enter to open]                   
+ x4k2p 19:13:17.000  INFO i.g.p.PaymentController : request completed GET /v1/payments/pay_802ae status=200 duration=14…
+ p3w1n 19:13:18.000  :: Spring Boot ::                (v3.4.1)                                                          
+ p3w1n 19:13:22.000  INFO i.g.p.PaymentApplication : Started PaymentApplication in 7.412 seconds                        
+▌m8q7v 19:13:32.000 ERROR i.g.p.card.CardController : Card declined by issuer orderId=ord_72bf10 retryable=false        
+ x4k2p 19:13:42.000  INFO i.g.p.HealthReporter : health probe succeeded components=db,redis,gateway                     
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        

@@ -53,6 +53,9 @@ func applyDefaults(c *Config) {
 	if c.UI.KeyBar == "" {
 		c.UI.KeyBar = "compact"
 	}
+	if c.UI.Frame == "" {
+		c.UI.Frame = "classic"
+	}
 	if c.UI.Clipboard == "" {
 		c.UI.Clipboard = "auto"
 	}

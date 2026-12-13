@@ -130,12 +130,23 @@ func press(m *Model, keys ...string) {
 	}
 }
 
+// openWait is how long a fixture waits for the command that opens a screen.
+// It returns as soon as the command does: only a loaded machine uses it.
+const openWait = 5 * time.Second
+
+// pressWithin presses keys, waiting up to wait for each one's command.
+func pressWithin(m *Model, wait time.Duration, keys ...string) {
+	for _, k := range keys {
+		runWithin(m, m.handleKey(keyMsg(k)), wait)
+	}
+}
+
 // namedKeys are the keys a binding names by word.
 var namedKeys = map[string]rune{
 	"enter": tea.KeyEnter, "esc": tea.KeyEscape, "backspace": tea.KeyBackspace, "tab": tea.KeyTab,
 	"up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight,
 	"pgup": tea.KeyPgUp, "pgdown": tea.KeyPgDown, "home": tea.KeyHome, "end": tea.KeyEnd,
-	"f1": tea.KeyF1, "f2": tea.KeyF2, "delete": tea.KeyDelete,
+	"f1": tea.KeyF1, "f2": tea.KeyF2, "f3": tea.KeyF3, "delete": tea.KeyDelete,
 }
 
 // keyMsg is the key press whose String() is k: "j", "G", "enter", "pgup",

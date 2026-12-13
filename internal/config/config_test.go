@@ -604,3 +604,20 @@ layout: basic
 		}
 	}
 }
+
+// ui.yaml frame is the starting screen layout: classic unless set, and only
+// the layouts the TUI knows are accepted.
+func TestUIFrame(t *testing.T) {
+	c, msg := load(t, valid())
+	if msg != "" || c.UI.Frame != "classic" {
+		t.Fatalf("default: %q, %q", c.UI.Frame, msg)
+	}
+	fsys := valid()
+	fsys["ui.yaml"] = &fstest.MapFile{Data: []byte("version: 1\nframe: dense\n")}
+	if c, msg = load(t, fsys); msg != "" || c.UI.Frame != "dense" {
+		t.Fatalf("dense: %q, %q", c.UI.Frame, msg)
+	}
+	fsys["ui.yaml"].Data = []byte("version: 1\nframe: k9s\n")
+	_, msg = load(t, fsys)
+	wantErrors(t, msg, `ui.yaml:2:1 frame: "k9s" is not one of: classic, dense`)
+}

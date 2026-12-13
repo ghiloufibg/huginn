@@ -997,3 +997,14 @@ Status: accepted.
 - The usage screen no longer writes `no limit` (the NOTE column and the namespace summary) or `no lim` (the figure beside a bar): the owner wants an unbounded resource read from what is absent. The figure beside the bar is blank, the bar stays dim and ends in `▸`, and the numbers view keeps its `—` for the share of a limit. The legend and the glossary (`?`) still explain the `▸`; `TestUsageNoLimitComesFirstInTheNote` goes with the note it tested.
 
 Status: accepted.
+
+## D-099 Frame layouts: a command that switches how the screen is laid out (M27, phase 1)
+
+- **A frame is what surrounds a screen's body** (`frame.go`: `frameKind`, `planFrame`, `composeFrame`). Screens still draw into a `w×h` body and know nothing of it. Two layouts: `classic` (today's header, status bar and key bar, byte for byte: no golden of the existing screens moved) and `dense` (one bar on top, no key bar: 3 to 4 rows of chrome become 1). Named *frame*, not *layout*, in code and config: `layouts/<name>.yaml` already means how a log line is drawn.
+- **The command is `cycle_frame`, `f3` and `ctrl+o`** (both were free), flashing `layout dense`. It lasts for the session and is never written to `ui.yaml`, which Huginn only reads. The start is `ui.yaml` `frame` (enum, default `classic`) or `--frame` for one run. `f2` in `dense` says there is no key bar instead of cycling one nobody sees.
+- **The dense bar uses the status bar's style, not the header's.** The screens write their status text for the status bar's background; in production the header is red, which would put red words on red. Production stays unmistakable by the `PRODUCTION` chip and the red environment tag, which are the last things to yield (the connection state and the help hint go first; `TestFrameGeometry` checks the marker down to 30 columns). The path (`services › logs`) shows only below the first screen, where the screen's own chip does not say it; the cluster context shows from 140 columns.
+- **No mouse shift was needed.** The plan expected one, for the k9s layout. Both layouts start the body at row 1, so the screens' hard-coded offsets (`listTop`, `linesTop`, the journal call's `top`) hold, and `frameGeom.bodyY` says so. A layout that moves the body (`k9s`, not built) must add the translation in `Model.Update`.
+- **Not built:** the `k9s` layout (info block, hint columns, bordered body) and `boxed`; see `docs/plan/M27-frame-layouts.md` phases 3 and 4.
+- **A flaky fixture fixed on the way.** The Kafka fixtures of the layout table waited 20 ms for the command that opens a screen; under the load of the parallel key sweep it was abandoned and the next key landed on another screen (`interface conversion: screen is *logsScreen, not *kafkaRecordsScreen`, about one run in three, before this change too). Those two presses now wait up to 5 s, which costs nothing when the command is quick.
+
+Status: accepted.
