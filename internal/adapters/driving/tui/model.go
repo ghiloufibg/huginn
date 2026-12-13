@@ -105,9 +105,11 @@ type Options struct {
 	Context context.Context
 	// KeyBar is the initial key bar size ("compact", "full", "hidden").
 	KeyBar string
-	// Frame is the initial screen layout ("classic", "dense"); the command
-	// cycle_frame changes it for the session.
+	// Frame is the initial screen layout ("classic", "dense", "k9s",
+	// "boxed"); the command cycle_frame changes it for the session.
 	Frame string
+	// Version is shown in the k9s layout's block (the build's version).
+	Version string
 	// LogColumns are the columns shown before the message (time, pod,
 	// level, thread, class); empty means automatic narrowing.
 	LogColumns []string
@@ -405,13 +407,21 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 		}
 		return nil
 	case tea.MouseWheelMsg:
-		_, cmd := m.top().update(m, msg)
+		rebased, ok := m.rebaseMouse(msg)
+		if !ok {
+			return nil
+		}
+		_, cmd := m.top().update(m, rebased)
 		return cmd
 	case tea.MouseClickMsg, tea.MouseMotionMsg, tea.MouseReleaseMsg:
 		if m.popup != nil {
 			return nil // a popup is modal
 		}
-		_, cmd := m.top().update(m, msg)
+		rebased, ok := m.rebaseMouse(msg)
+		if !ok {
+			return nil // on the border or the bars of a framed layout
+		}
+		_, cmd := m.top().update(m, rebased)
 		return cmd
 	}
 	return m.broadcast(msg)
@@ -531,9 +541,9 @@ func (m *Model) render() string {
 	s := m.top()
 	prompt := s.prompt(m)
 	g := m.planFrame(prompt != "")
-	body := fitBlock(s.view(m, m.width, g.bodyH), m.width, g.bodyH)
+	body := fitBlock(s.view(m, g.bodyW, g.bodyH), g.bodyW, g.bodyH)
 	if m.popup != nil {
-		body = placeOver(body, m.popup.view(m), m.width, g.bodyH)
+		body = placeOver(body, m.popup.view(m), g.bodyW, g.bodyH)
 	}
 	return m.composeFrame(g, body, prompt)
 }

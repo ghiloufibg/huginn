@@ -617,9 +617,15 @@ func TestUIFrame(t *testing.T) {
 	if c, msg = load(t, fsys); msg != "" || c.UI.Frame != "dense" {
 		t.Fatalf("dense: %q, %q", c.UI.Frame, msg)
 	}
-	fsys["ui.yaml"].Data = []byte("version: 1\nframe: k9s\n")
+	for _, ok := range []string{"k9s", "boxed"} {
+		fsys["ui.yaml"].Data = []byte("version: 1\nframe: " + ok + "\n")
+		if c, msg = load(t, fsys); msg != "" || c.UI.Frame != ok {
+			t.Fatalf("%s: %q, %q", ok, c.UI.Frame, msg)
+		}
+	}
+	fsys["ui.yaml"].Data = []byte("version: 1\nframe: wide\n")
 	_, msg = load(t, fsys)
-	wantErrors(t, msg, `ui.yaml:2:1 frame: "k9s" is not one of: classic, dense`)
+	wantErrors(t, msg, `ui.yaml:2:1 frame: "wide" is not one of: classic, dense, k9s, boxed`)
 }
 
 // browse.yaml is optional: without it the browser is on with its defaults;

@@ -120,7 +120,7 @@ func NewRootCommand(h Handlers, version string) *cobra.Command {
 	f.StringVar(&o.ConfigPath, "config", "", "config folder (default: $HUGINN_CONFIG, else <user config dir>/huginn); see docs/CONFIG.md")
 	f.BoolVar(&o.Demo, "demo", false, "use a synthetic in-memory cluster and, without --config, the embedded example folder")
 	f.StringVar(&o.Theme, "theme", "", "color theme: auto (from the terminal's background), light, dark, accessible, classic or none (NO_COLOR forces none)")
-	f.StringVar(&o.Frame, "frame", "", "screen layout: classic (header, status bar, key bar) or dense (one bar on top, no key bar); default from ui.yaml; f3 switches")
+	f.StringVar(&o.Frame, "frame", "", "screen layout: classic, dense, k9s or boxed; default from ui.yaml; f3 switches")
 	f.StringVar(&o.LogLevel, "log-level", "", "write Huginn's diagnostic log at this level (debug, info, warn, error)")
 	root.SetVersionTemplate("huginn {{.Version}}\n")
 	root.AddCommand(kafkaCommand(h))

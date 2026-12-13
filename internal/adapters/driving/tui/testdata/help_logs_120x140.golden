@@ -74,7 +74,7 @@
  GLOBAL ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
      ?  f1            help for this screen                                                                              
      f2  ctrl+k       key bar: compact, full, hidden                                                                    
-     f3  ctrl+o       screen layout: classic, dense                                                                     
+     f3  ctrl+o       screen layout: classic, dense, k9s, boxed                                                         
      esc              back, close, exit fullscreen, clear the last filter                                               
      ctrl+e           switch environment                                                                                
      q  ctrl+c        quit                                                                                              

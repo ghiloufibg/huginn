@@ -1,4 +1,4 @@
-# M27 — Frame layouts: one command that switches how the screen is laid out (status: phase 1 and `dense` built, D-099; `k9s` and `boxed` not built)
+# M27 — Frame layouts: one command that switches how the screen is laid out (status: all four layouts built: `classic`, `dense` (D-099), `k9s` and `boxed` (D-102))
 
 **Question it answers:** "I want the screen arranged another way (a k9s-like header, more rows, a boxed body) without changing what the screens show."
 

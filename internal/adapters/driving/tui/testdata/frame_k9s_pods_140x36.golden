@@ -1,0 +1,36 @@
+ Env:         REC                        ┌ keys ────────────────────────────────────────────────────────────────┐               huginn      
+ Context:    gke_acme_europe-west1_main  │ enter open  y copy                                                   │              read only    
+ Namespaces: app-rec                     │ x tree      r reload                                                 │                           
+ Source:     demo                        │ / filter    esc back                                                 │                           
+ State:      watching · 19:14:02         │ s sort      ? help                                                   │                           
+ Version:                                └──────────────────────────────────────────────────────────────────────┘                           
+┌──────────────────────────────────────────────────────────── pods(app-rec)[3] ────────────────────────────────────────────────────────────┐
+│    NAME                              READY  STATUS            RESTARTS  AGE  NODE                                                        │
+│ FAILING 1                                                                                                                                │
+│ ✗  catalog-indexer-6c9f4d7b8-x2k9z   0/1    CrashLoopBackOff  23        21m  gke-main-pool-1                                             │
+│ WARNING 1                                                                                                                                │
+│ ▲  ledger-writer-5b8d6c9f4-q7w2e     0/1    Pending           0         4m   <none>                                                      │
+│ HEALTHY 1                                                                                                                                │
+│ ✓  payment-service-7d9f8b6c5d-m8q7v  1/1    Running           0         3h   gke-main-pool-2                                             │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+│                                                                                                                                          │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+services › pods   PODS   3 pods  ·  1 failing  ·  1 warning  ·  sort status                                             watching · 19:14:02 

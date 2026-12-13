@@ -16,7 +16,7 @@ var actions = map[Action]actionInfo{
 	ActBack:          {"Global", "back, close, exit fullscreen, clear the last filter"},
 	ActSwitchEnv:     {"Global", "switch environment"},
 	ActKeyBar:        {"Global", "key bar: compact, full, hidden"},
-	ActCycleFrame:    {"Global", "screen layout: classic, dense"},
+	ActCycleFrame:    {"Global", "screen layout: classic, dense, k9s, boxed"},
 	ActCommand:       {"Global", "open a kind: pods, deploy, svc, ing, cm, pvc, node, events, a custom resource (tab completes; pulse and report open those screens)"},
 	ActObjectYAML:    {"Inspect", "object: the YAML as stored (secret values removed) or the detail"},
 	ActXray:          {"Inspect", "dependency tree of the object under the cursor: owners and what points at it above, what it owns and selects below"},

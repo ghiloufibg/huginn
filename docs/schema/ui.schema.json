@@ -24,10 +24,12 @@
       "type": "object"
     },
     "frame": {
-      "description": "How the screen is laid out around its body: classic (header, status bar and key bar) or dense (one bar on top, no key bar, the most rows for the body). Key f3 switches during a session. Default classic.",
+      "description": "How the screen is laid out around its body: classic (header, status bar and key bar), dense (one bar on top, no key bar, the most rows for the body), k9s (a block of facts and keys on top, a bordered body with its title, one bar below; needs 100 columns by 30 rows, classic below) or boxed (the classic bars around a bordered body). Key f3 switches during a session. Default classic.",
       "enum": [
         "classic",
-        "dense"
+        "dense",
+        "k9s",
+        "boxed"
       ],
       "type": "string"
     },

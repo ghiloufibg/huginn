@@ -1004,7 +1004,7 @@ Status: accepted.
 - **The command is `cycle_frame`, `f3` and `ctrl+o`** (both were free), flashing `layout dense`. It lasts for the session and is never written to `ui.yaml`, which Huginn only reads. The start is `ui.yaml` `frame` (enum, default `classic`) or `--frame` for one run. `f2` in `dense` says there is no key bar instead of cycling one nobody sees.
 - **The dense bar uses the status bar's style, not the header's.** The screens write their status text for the status bar's background; in production the header is red, which would put red words on red. Production stays unmistakable by the `PRODUCTION` chip and the red environment tag, which are the last things to yield (the connection state and the help hint go first; `TestFrameGeometry` checks the marker down to 30 columns). The path (`services › logs`) shows only below the first screen, where the screen's own chip does not say it; the cluster context shows from 140 columns.
 - **No mouse shift was needed.** The plan expected one, for the k9s layout. Both layouts start the body at row 1, so the screens' hard-coded offsets (`listTop`, `linesTop`, the journal call's `top`) hold, and `frameGeom.bodyY` says so. A layout that moves the body (`k9s`, not built) must add the translation in `Model.Update`.
-- **Not built:** the `k9s` layout (info block, hint columns, bordered body) and `boxed`; see `docs/plan/M27-frame-layouts.md` phases 3 and 4.
+- **`k9s` and `boxed` were built after this: see D-102.**
 - **A flaky fixture fixed on the way.** The Kafka fixtures of the layout table waited 20 ms for the command that opens a screen; under the load of the parallel key sweep it was abandoned and the next key landed on another screen (`interface conversion: screen is *logsScreen, not *kafkaRecordsScreen`, about one run in three, before this change too). Those two presses now wait up to 5 s, which costs nothing when the command is quick.
 
 Status: accepted.
@@ -1040,5 +1040,19 @@ Status: accepted.
 - **The report skips the sidecars of `containers.yaml`** (a mesh proxy's limits are not the team's to set), judges a workload's pod template, and a pod only when no workload controls it. A kind the role cannot read is named in the status bar and its rules do not run.
 - **Not built:** node usage against capacity (needs node samples from the Metrics API), and the access review (D-100). The overview's volume and node counts read lists; they do not use a Metrics API.
 - **Seen only on fakes so far.** Before this is called done in a QA report: `:pods`, `:deploy`, a custom resource, `:nodes` with and without access, `P`, `x` and `Z` on the lab cluster (`deploy/lab`), and `max_rows` against a namespace with thousands of objects.
+
+Status: accepted.
+
+## D-102 Frame layouts: `k9s` and `boxed` (M27, phases 3 and 4)
+
+- **Four layouts**, cycled by `f3`/`ctrl+o` in this order: `classic`, `dense`, `k9s`, `boxed`. `ui.yaml` `frame` and `--frame` take any of them.
+- **`k9s`** (`frame_k9s.go`): six rows of block on top (environment with its production chip, context, namespaces, source, state, version; the keys of the screen in columns in a box of at most 72 cells; a right column with the name and the version from 130 columns), a body in a border whose title reads `name(namespaces)[rows]` and ` /filter` (screens implement `frameTitler`, the others title themselves with their last crumb), and one bar below with the path and what the screen says. Nine rows and two columns of chrome. The keys are the ones the key bar would show (`keyBarItems`), the help hint always kept; `f2` says that the keys are in the block.
+- **`boxed`**: the classic bars around a titled border; two rows and two columns more than classic.
+- **Fallback, not failure**: below 100×30 `k9s` and below 40×12 `boxed` draw `classic` (`frameKind.effective`); the setting is kept, so a larger terminal brings the layout back, and `f3` says "too small" when it lands on one.
+- **Production** stays unmistakable: the chip is in the facts (k9s) or the bar (boxed), and the border turns red in both.
+- **The mouse is rebased in one place** (`rebaseMouse`, `Model.update`): a message is translated into the cells of the classic body (column 0, row 1), which is what every screen reads, and a click on a border, a bar or the block is dropped. No screen changed and `TestMouse*` run unchanged; `TestMouseClickInEveryLayout` clicks the same line in all four.
+- **Side effects, accepted as planned**: in the framed layouts the body is two columns narrower, so the width thresholds (the thread column at 140, the class at 110, the side preview at 200) are met two columns later; logs fullscreen hides the chrome as before.
+- **Tests**: geometry per layout, the fallback table, the block's content, production, the mouse, goldens for services, logs and a resource list, and sweeps of every size and every key on the main screens of the three other layouts (`TestFramedLayoutsFitEverySize`, `TestEveryKeyInTheOtherLayouts`). Classic's goldens did not move.
+- **Not done**: a real-terminal check on Windows Terminal and a 100-column tmux pane (the plan's last item); the layouts are seen only through the test renderer.
 
 Status: accepted.
