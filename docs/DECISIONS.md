@@ -1008,3 +1008,24 @@ Status: accepted.
 - **A flaky fixture fixed on the way.** The Kafka fixtures of the layout table waited 20 ms for the command that opens a screen; under the load of the parallel key sweep it was abandoned and the next key landed on another screen (`interface conversion: screen is *logsScreen, not *kafkaRecordsScreen`, about one run in three, before this change too). Those two presses now wait up to 5 s, which costs nothing when the command is quick.
 
 Status: accepted.
+
+## D-100 The resource browser: one generic reader, read-only, secrets stripped in the core (M28, phase 0 and 1)
+
+Spike results (`docs/plan/M28-resource-browser.md` §10), measured on a fake API server driven by the real client-go code, **not on a real cluster**; each point is to be seen on the lab cluster before M28 is called done in the QA report:
+
+- **Table requests work as designed.** `Accept: application/json;as=Table;g=meta.k8s.io;v=v1,application/json` on a collection returns the server's columns and rows; a server that cannot print answers a plain list, which is shown as `Name` and `Created At` (tested). The columns the server marks priority 1 (a pod's IP and node) are the `-o wide` ones: Huginn drops them unless asked (`ListOptions.Wide`).
+- **`limit` is sent with the Table request**, and the `remainingItemCount` in the response says how many objects are left: the list says "first N of M". `continue` is not followed (a cut list is cut). Unconfirmed on a real server: that `remainingItemCount` is always present (it is when the server knows it); without it the screen shows "more than N".
+- **Discovery** is client-go's `ServerGroupsAndResources`; a group that fails to answer (a broken aggregated API) leaves the others usable. Kinds are kept five minutes per context. Short names and scope are the server's.
+- **The binary grows by 0.2 MB** (52.20 to 52.40 MB, Windows, stripped): `rest` was already linked by the typed clients; only `discovery` is new. The 3 MB budget of the plan is far from reached. No `dynamic` client is used: requests are GETs on a path through `rest.RESTClient`, which cannot send anything else (a test checks the methods a real server receives).
+- **A request's error keeps the API's own message** (it names the resource and the permission): `Do(ctx).Error()`, not `DoRaw`, which replaces it with "unknown".
+- **Not measured:** a review request (`SelfSubjectRulesReview`) is not sent (the decision of 8b below), so whether it is stored is moot.
+
+Decisions:
+
+- **One generic reader** (`ports.ResourceReader`: `Kinds`, `List`, `Metadata`, `Objects`, `Get`), with the kinds, columns and short names from the server. Typed knowledge is only what the Kubernetes API itself fixes: health words (`domain.StatusHealth`), the table of core links (`domain.Relations`, each row tested), the report's rules (`domain.LintRules`).
+- **Secrets never leave the core readers with a value**: `domain.StripSensitive` (a Secret's `data` and `stringData` become `<N bytes>`; `managedFields` and the last-applied annotation are dropped) is called by every reader before an object is returned; the contract suite and each reader's tests check it. There is no setting to show values.
+- **"Events across the cluster" means the environment's namespaces** (D-004: Huginn never reads cluster-wide for namespaced kinds). Cluster-scoped kinds (nodes, volumes, storage classes, cluster roles) are read at the cluster level when opened, and a role that cannot says so on that screen only.
+- **No access review (phase 8b).** Huginn sends no `create`; the read-only statement stays "get, list, watch and pod logs". Who can do what is read from the roles and bindings the role can list (phase 8a).
+- **The use cases are `app.Browser`** (`ports.ResourceBrowser` for the TUI), tested with `portstest.FakeResources`; the demo adapter implements the reader from its own world, so `--demo` and the goldens show every screen, including a failing pod, a pending volume claim, a custom resource with default columns and a production environment whose role cannot read nodes.
+
+Status: accepted.

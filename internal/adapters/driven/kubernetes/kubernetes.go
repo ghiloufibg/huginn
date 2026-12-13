@@ -25,6 +25,7 @@ import (
 	appsv1client "k8s.io/client-go/kubernetes/typed/apps/v1"
 	batchv1client "k8s.io/client-go/kubernetes/typed/batch/v1"
 	corev1client "k8s.io/client-go/kubernetes/typed/core/v1"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 	"k8s.io/klog/v2"
 	metricsv1beta1 "k8s.io/metrics/pkg/client/clientset/versioned/typed/metrics/v1beta1"
@@ -68,6 +69,9 @@ type Options struct {
 	// NewClientset builds the clientset of a kube context; tests inject a
 	// fake. Default: from the kubeconfig.
 	NewClientset func(context string) (API, error)
+	// NewTransport builds the generic reader's transport of a kube context
+	// (resources.go); tests inject a server. Default: from the kubeconfig.
+	NewTransport func(context string) (Transport, error)
 	// Log receives client-go's own messages (watch failures, throttling),
 	// which would otherwise be written to stderr, over the screen.
 	// Default: discarded.
@@ -81,6 +85,9 @@ type Client struct {
 
 	mu         sync.Mutex
 	clientsets map[string]API
+
+	rdOnce sync.Once
+	rd     *resourceReader
 }
 
 // New returns a client; nothing is contacted until a method is called.
@@ -114,24 +121,10 @@ func (c *Client) clientset(context string) (API, error) {
 // fromKubeconfig loads the kubeconfig with the standard rules (KUBECONFIG,
 // then ~/.kube/config) for one context.
 func fromKubeconfig(context, userAgent string, log *slog.Logger) (API, error) {
-	rules := clientcmd.NewDefaultClientConfigLoadingRules()
-	name := context
-	if name == "" {
-		name = "(current context)"
-	}
-	if !anyExists(rules.GetLoadingPrecedence()) {
-		return nil, domain.KindError(domain.ErrConfig, fmt.Sprintf("no kubeconfig found (looked for %s)", strings.Join(rules.GetLoadingPrecedence(), ", ")))
-	}
-	overrides := &clientcmd.ConfigOverrides{CurrentContext: context}
-	cfg, err := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(rules, overrides).ClientConfig()
+	cfg, name, err := restConfig(context, userAgent)
 	if err != nil {
-		return nil, domain.KindError(domain.ErrConfig, fmt.Sprintf("kube context %s: %v", name, err))
+		return nil, err
 	}
-	cfg.UserAgent = userAgent
-	cfg.QPS, cfg.Burst = 20, 40 // one watch per namespace plus log streams
-	// Fail fast when the cluster cannot be reached (the default waits for
-	// the system's TCP timeout, about 30 s); streams are not limited.
-	cfg.Dial = (&net.Dialer{Timeout: dialTimeout, KeepAlive: 30 * time.Second}).DialContext
 	var cs clients
 	err = quietPlugin(cfg, log, func() (err error) {
 		if cs.core, err = corev1client.NewForConfig(cfg); err == nil {
@@ -147,6 +140,31 @@ func fromKubeconfig(context, userAgent string, log *slog.Logger) (API, error) {
 		return nil, domain.KindError(domain.ErrConfig, fmt.Sprintf("kube context %s: %v", name, err))
 	}
 	return cs, nil
+}
+
+// restConfig loads the kubeconfig with the standard rules (KUBECONFIG, then
+// ~/.kube/config) for one context and sets what every client of Huginn
+// shares. name is the context as the messages call it.
+func restConfig(context, userAgent string) (cfg *rest.Config, name string, err error) {
+	rules := clientcmd.NewDefaultClientConfigLoadingRules()
+	name = context
+	if name == "" {
+		name = "(current context)"
+	}
+	if !anyExists(rules.GetLoadingPrecedence()) {
+		return nil, name, domain.KindError(domain.ErrConfig, fmt.Sprintf("no kubeconfig found (looked for %s)", strings.Join(rules.GetLoadingPrecedence(), ", ")))
+	}
+	overrides := &clientcmd.ConfigOverrides{CurrentContext: context}
+	cfg, err = clientcmd.NewNonInteractiveDeferredLoadingClientConfig(rules, overrides).ClientConfig()
+	if err != nil {
+		return nil, name, domain.KindError(domain.ErrConfig, fmt.Sprintf("kube context %s: %v", name, err))
+	}
+	cfg.UserAgent = userAgent
+	cfg.QPS, cfg.Burst = 20, 40 // one watch per namespace plus log streams
+	// Fail fast when the cluster cannot be reached (the default waits for
+	// the system's TCP timeout, about 30 s); streams are not limited.
+	cfg.Dial = (&net.Dialer{Timeout: dialTimeout, KeepAlive: 30 * time.Second}).DialContext
+	return cfg, name, nil
 }
 
 const dialTimeout = 10 * time.Second
