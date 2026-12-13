@@ -4,7 +4,7 @@
      order-orchestr…  6/6    2.40    40%    9.6Gi    60%                        
    ▸ payment-service  4/4    1.90    63%    7.2Gi    96%    MEM 96% of limit    
      pricing-engine   3/3    200m    7%     1.1Gi    9%     over-provisioned    
-     ledger-writer    2/3    400m    —      1.0Gi    —      no limit · 1 pod no…
+     ledger-writer    2/3    400m    —      1.0Gi    —      1 pod not reporting 
      orphan-job (no…  1/1    50m     25%    100Mi    20%                        
      (not in the ca…  3/3    100m    —      400Mi    —      other pods of the n…
  ▾ app-rec-2          9/9    1.10    22%    5.0Gi    45%                        

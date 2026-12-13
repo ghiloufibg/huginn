@@ -173,7 +173,7 @@ func TestUsageValuesAreInTheRows(t *testing.T) {
 	out := render(m, 160, 24)
 	for _, want := range []string{
 		"app-rec", "payment-service", "7.2Gi", "96%", "MEM 96% of limit", // near the limit, said in words
-		"over-provisioned", "no limit", "1 pod not reporting", "(not in the catalog)",
+		"over-provisioned", "1 pod not reporting", "(not in the catalog)",
 		"no access: pods.metrics.k8s.io", "orphan-job (no repo)",
 		"sampled 12s ago", "1m window", usageFootnote,
 	} {
@@ -515,27 +515,6 @@ func TestUsageRealClusterFindings(t *testing.T) {
 	})
 }
 
-// At 80 columns the note is cut after its first words: "no limit" explains the
-// dash of the %LIM column, so it comes before "over-provisioned" (M22 F-6).
-func TestUsageNoLimitComesFirstInTheNote(t *testing.T) {
-	m, s, _ := openUsage(t, "")
-	snap := usageSnapshot()
-	r := rollup(2, 2, 10, 1000, 0, 10*mi, 1*gi, 0)
-	r.LimitSet, r.Limit = domain.Coverage{}, domain.Amount{}
-	snap.Namespaces[0].Services = append(snap.Namespaces[0].Services, domain.ServiceUsage{Repo: "idle-no-limit", Rollup: r})
-	feedUsage(m, s, snap)
-	out := render(m, 160, 24)
-	if !strings.Contains(out, "no limit · over-provisioned") {
-		t.Errorf("note order:\n%s", out)
-	}
-	narrow := render(m, 80, 24)
-	for _, l := range strings.Split(narrow, "\n") {
-		if strings.Contains(l, "idle-no-limit") && !strings.Contains(l, "no limit") {
-			t.Errorf("at 80 columns the dash has no explanation: %q", l)
-		}
-	}
-}
-
 // Rows that read the same must not swap places when their hidden digits move
 // from one sample to the next (M22 O-6): the sort compares what is displayed.
 func TestUsageSortIgnoresDigitsThatAreNotShown(t *testing.T) {
@@ -598,7 +577,7 @@ func TestUsageInEveryTheme(t *testing.T) {
 			} else if text != plain {
 				t.Errorf("theme %s (dark %v): the words differ from the first theme's", name, dark)
 			}
-			if !strings.Contains(text, "near its limit") && !strings.Contains(text, "of limit") && !strings.Contains(text, "no limit") {
+			if !strings.Contains(text, "near its limit") && !strings.Contains(text, "of limit") {
 				t.Errorf("theme %s: no severity words on screen:\n%s", name, text)
 			}
 			colored := sgrColor.MatchString(raw)

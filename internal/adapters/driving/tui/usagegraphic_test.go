@@ -50,7 +50,7 @@ func TestUsageGraphicIsTheDefaultAndShowsStateAndBars(t *testing.T) {
 		// The state of each service, in words, beside its bars.
 		"✗ CrashLoopBackOff", "✓ Healthy", "↻ Progressing",
 		// A bar, a tick for the request, an open end without a limit.
-		"█", "│", "▸ no lim",
+		"█", "│", "▸",
 		// The legend and the way to the glossary.
 		"bar = use ÷ limit", "what do these mean", "view graphic",
 	} {

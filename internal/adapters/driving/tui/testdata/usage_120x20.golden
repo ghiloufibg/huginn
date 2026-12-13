@@ -4,7 +4,7 @@
      order-orchestrator   6/6    2.40    80%    40%    9.6Gi    81%    60%    q1                                        
    ▸ payment-service      4/4    1.90    95%    63%    7.2Gi    99%    96%    x2        ▁▂▃▄▄▅▆▇██  MEM 96% of limit    
      pricing-engine       3/3    200m    13%    7%     1.1Gi    18%    9%     c7                    over-provisioned    
-     ledger-writer        2/3    400m    67%    —      1.0Gi    67%    —      a0                    no limit · 1 pod no…
+     ledger-writer        2/3    400m    67%    —      1.0Gi    67%    —      a0                    1 pod not reporting 
      orphan-job (no rep…  1/1    50m     50%    25%    100Mi    39%    20%                                              
      (not in the catalo…  3/3    100m    —      —      400Mi    —      —                            other pods of the n…
  ▾ app-rec-2              9/9    1.10    40%    22%    5.0Gi    62%    45%                                              

@@ -8,7 +8,7 @@
            istio-proxy                   —       —      —      —        —      —                            not measured (not running)                          
        ▸ payment-service-7c9f-k8  1/1    480m    96%    64%    1.6Gi    84%    78%                                                                              
      pricing-engine               3/3    200m    13%    7%     1.1Gi    18%    9%     c7                    over-provisioned                                    
-     ledger-writer                2/3    400m    67%    —      1.0Gi    67%    —      a0                    no limit · 1 pod not reporting                      
+     ledger-writer                2/3    400m    67%    —      1.0Gi    67%    —      a0                    1 pod not reporting                                 
      orphan-job (no repo)         1/1    50m     50%    25%    100Mi    39%    20%                                                                              
      (not in the catalog)         3/3    100m    —      —      400Mi    —      —                            other pods of the namespace                         
  ▾ app-rec-2                      9/9    1.10    40%    22%    5.0Gi    62%    45%                                                                              

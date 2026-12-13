@@ -97,8 +97,6 @@ func (s *usageScreen) band(m *Model, th domain.Thresholds, w int) []string {
 		}
 		if lim != "" {
 			text += " · " + lim + " limit"
-		} else {
-			text += " · no limit"
 		}
 		return " " + t.Dim.Render(fmt.Sprintf("%-7s", label)) + styled + "  " + t.Dim.Render(text)
 	}
@@ -202,7 +200,7 @@ func usageGlossary(m *Model, th domain.Thresholds) []helpLine {
 		{keys: "limit", desc: "the cap: a container above its memory limit is killed (OOMKilled), above its CPU limit it is slowed down"},
 		{keys: "bar", desc: "the use, scaled to the limit: the fuller it is, the closer to the cap"},
 		{keys: string(barTick), desc: "the request, on the bar: a fill past it uses more than was reserved, a fill far short of it wastes the reservation"},
-		{keys: string(barOpen) + " no lim", desc: "no limit is set: there is no cap to scale to, so the bar is dim"},
+		{keys: string(barOpen) + " open end", desc: "no limit is set (the figure beside the bar is blank): there is no cap to scale to, so the bar is dim"},
 		{keys: "colours", desc: fmt.Sprintf("green below %.0f%% of the limit, yellow from %.0f%%, red from %.0f%% (ui.yaml usage.thresholds)", th.Warn, th.Warn, th.Crit)},
 		{keys: "STATE", desc: "✓ healthy  ↻ starting or rolling out  ▲ degraded  ○ pending or unknown  ✗ crash-looping, killed or cannot pull its image"},
 		{keys: "PODS 2/3", desc: "pods with a metrics sample out of the pods counted; a missing one is a pod metrics-server has not measured yet"},

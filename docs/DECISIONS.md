@@ -991,3 +991,9 @@ Status: accepted.
 - The accepted list stays the three `hamba/avro` findings (GO-2026-5046 to 5048), which have no fix.
 
 Status: accepted.
+
+## D-098 An unbounded resource shows nothing, not "no limit"
+
+- The usage screen no longer writes `no limit` (the NOTE column and the namespace summary) or `no lim` (the figure beside a bar): the owner wants an unbounded resource read from what is absent. The figure beside the bar is blank, the bar stays dim and ends in `▸`, and the numbers view keeps its `—` for the share of a limit. The legend and the glossary (`?`) still explain the `▸`; `TestUsageNoLimitComesFirstInTheNote` goes with the note it tested.
+
+Status: accepted.

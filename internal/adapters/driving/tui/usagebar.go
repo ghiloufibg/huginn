@@ -97,7 +97,7 @@ func drawBar(th domain.Thresholds, spec barSpec, width int) barDraw {
 			d.cells[i] = barNone
 		}
 		d.cells[width-1] = barOpen
-		d.kind, d.text = barDim, "no lim"
+		d.kind, d.text = barDim, "" // blank: an empty figure says there is no limit
 		if spec.Request > 0 {
 			d.filled = drawFill(d.cells[:width-1], math.Min(float64(spec.Use)/float64(spec.Request), 1))
 		}
