@@ -1,0 +1,9 @@
+version: 1
+environments:
+  rec:
+    context: gke_huginn-kube-tui_us-east1_huginn-qa
+    namespaces: [qa-m26]
+  prd:
+    context: gke_huginn-kube-tui_us-east1_huginn-qa
+    namespaces: [qa-m26-prd]
+    production: true

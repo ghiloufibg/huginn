@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../docs/schema/format.schema.json
+# M26 QA: an access log, one line a call, written when it ended (SJ-2): the "line" rule, no request/reply pair.
+version: 1
+decoder: regex
+match: { repos: ["access-api"] }
+pattern: '^(?P<time>\S+) (?P<level>\w+) \[(?P<thread>[^\]]+)\] (?P<logger>\S+) - (?P<message>.*)$'
+exchanges:
+  - name: access
+    direction: inbound
+    line: { pattern: '^completed (?P<method>[A-Z]+) (?P<target>\S+) for (?P<caller>\S+), (?P<status>\d{3}) .* in (?P<duration>[\d.]+ms)$' }
+    skip: ["/actuator/**"]
+layout: spring

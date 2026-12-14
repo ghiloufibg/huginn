@@ -1,0 +1,101 @@
+# M26 QA fixtures: services that only write logs (emit.awk), on a public busybox: no image to build or push.
+#   qa-m26      shop-api (3 pods, JSON + traceId), access-api (one-line access log), legacy-api (no trace, threads),
+#               shop-burst (0 replicas: scaled for the 20 calls/s case, SJ-7)
+#   qa-m26-prd  shop-api, one pod: the production environment, whose search must ask first and never read qa-m26
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-m26, labels: {m26/fixture: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: qa-m26-prd, labels: {m26/fixture: "true"}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop-api, namespace: qa-m26, labels: {app.kubernetes.io/part-of: shop-api, m26/fixture: "true"}}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: shop-api}}
+  template:
+    metadata: {labels: {app: shop-api, app.kubernetes.io/part-of: shop-api, m26/fixture: "true"}}
+    spec:
+      containers:
+        - name: shop-api
+          image: busybox:1.37
+          command: ["/bin/sh", "/emit/run.sh"]
+          env: [{name: MODE, value: shop}, {name: RATE, value: "2"}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}}
+          volumeMounts: [{name: emit, mountPath: /emit}]
+      volumes: [{name: emit, configMap: {name: m26-emitter}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop-burst, namespace: qa-m26, labels: {app.kubernetes.io/part-of: shop-burst, m26/fixture: "true"}}
+spec:
+  replicas: 0
+  selector: {matchLabels: {app: shop-burst}}
+  template:
+    metadata: {labels: {app: shop-burst, app.kubernetes.io/part-of: shop-burst, m26/fixture: "true"}}
+    spec:
+      containers:
+        - name: shop-burst
+          image: busybox:1.37
+          command: ["/bin/sh", "/emit/run.sh"]
+          env: [{name: MODE, value: shop}, {name: RATE, value: "10"}]
+          resources: {requests: {cpu: 100m, memory: 64Mi}}
+          volumeMounts: [{name: emit, mountPath: /emit}]
+      volumes: [{name: emit, configMap: {name: m26-emitter}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: access-api, namespace: qa-m26, labels: {app.kubernetes.io/part-of: access-api, m26/fixture: "true"}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: access-api}}
+  template:
+    metadata: {labels: {app: access-api, app.kubernetes.io/part-of: access-api, m26/fixture: "true"}}
+    spec:
+      containers:
+        - name: access-api
+          image: busybox:1.37
+          command: ["/bin/sh", "/emit/run.sh"]
+          env: [{name: MODE, value: access}, {name: RATE, value: "3"}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}}
+          volumeMounts: [{name: emit, mountPath: /emit}]
+      volumes: [{name: emit, configMap: {name: m26-emitter}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: legacy-api, namespace: qa-m26, labels: {app.kubernetes.io/part-of: legacy-api, m26/fixture: "true"}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: legacy-api}}
+  template:
+    metadata: {labels: {app: legacy-api, app.kubernetes.io/part-of: legacy-api, m26/fixture: "true"}}
+    spec:
+      containers:
+        - name: legacy-api
+          image: busybox:1.37
+          command: ["/bin/sh", "/emit/run.sh"]
+          env: [{name: MODE, value: legacy}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}}
+          volumeMounts: [{name: emit, mountPath: /emit}]
+      volumes: [{name: emit, configMap: {name: m26-emitter}}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop-api, namespace: qa-m26-prd, labels: {app.kubernetes.io/part-of: shop-api, m26/fixture: "true"}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: shop-api}}
+  template:
+    metadata: {labels: {app: shop-api, app.kubernetes.io/part-of: shop-api, m26/fixture: "true"}}
+    spec:
+      containers:
+        - name: shop-api
+          image: busybox:1.37
+          command: ["/bin/sh", "/emit/run.sh"]
+          env: [{name: MODE, value: shop}, {name: RATE, value: "1"}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}}
+          volumeMounts: [{name: emit, mountPath: /emit}]
+      volumes: [{name: emit, configMap: {name: m26-emitter}}]

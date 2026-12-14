@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../../docs/schema/format.schema.json
+# M26 QA: a service whose lines carry NO trace id, only a thread (SJ-4b). The journal may give a call the lines
+# of its thread (lines_by thread, inferred and marked), and must refuse when two calls ran on the thread at once.
+version: 1
+decoder: json
+match: { repos: ["legacy-api"] }
+fields:
+  time:    ["@timestamp"]
+  level:   [level]
+  logger:  [logger_name]
+  thread:  [thread_name]
+  message: [message]
+hidden: ["http.*"]
+exchanges:
+  - name: http in
+    direction: inbound
+    request:  { when: { http.type: request,  http.origin: remote } }
+    response: { when: { http.type: response, http.origin: local } }
+    fields: { method: http.method, target: http.uri, status: http.status, duration: http.duration, caller: http.remote }
+    pair_by: [http.correlation]
+    lines_by: [trace_id, thread]
+layout: spring
